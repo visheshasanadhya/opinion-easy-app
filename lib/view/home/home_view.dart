@@ -499,7 +499,7 @@ class _HomeViewState extends State<HomeView> {
                               Text(
                                 category.description!,
                                 style: AppText.captionSm,
-                                maxLines: 1,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ],
