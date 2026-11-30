@@ -112,8 +112,17 @@ class _HomeViewState extends State<HomeView> {
                           _buildStreakSaverBanner(),
                           _buildBanners(sw),
                           VS(20),
-                          Obx(() => FlashPollSection(polls: flashPollController.flashPolls)),
-                          Obx(() => flashPollController.flashPolls.isNotEmpty ? VS(20) : const SizedBox.shrink()),
+                          Obx(() {
+                            final polls = flashPollController.flashPolls.toList();
+                            if (polls.isEmpty) return const SizedBox.shrink();
+                            return Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                FlashPollSection(polls: polls),
+                                VS(20),
+                              ],
+                            );
+                          }),
                           _buildCategories(),
                           VS(24),
                         ]),
