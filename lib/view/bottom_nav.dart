@@ -83,21 +83,21 @@ class _BottomNavState extends State<BottomNav>
       ProfileView(),
     ];
 
-    // Smooth bounce micro-interaction on tab switch
+    // Responsive spring bounce physics on tab switch
     _animControllers = List.generate(
       _navItems.length,
       (i) => AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 280),
+        duration: const Duration(milliseconds: 320),
       ),
     );
 
     _bounceAnims = _animControllers.map((c) {
       return TweenSequence<double>([
-        TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.88), weight: 35),
-        TweenSequenceItem(tween: Tween(begin: 0.88, end: 1.08), weight: 35),
-        TweenSequenceItem(tween: Tween(begin: 1.08, end: 1.0), weight: 30),
-      ]).animate(CurvedAnimation(parent: c, curve: Curves.easeInOut));
+        TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.84), weight: 30),
+        TweenSequenceItem(tween: Tween(begin: 0.84, end: 1.14), weight: 40),
+        TweenSequenceItem(tween: Tween(begin: 1.14, end: 1.0), weight: 30),
+      ]).animate(CurvedAnimation(parent: c, curve: Curves.easeOutCubic));
     }).toList();
   }
 
@@ -127,10 +127,11 @@ class _BottomNavState extends State<BottomNav>
   }
 
   void _onTap(int index) {
-    if (bottomNavController.selectedIndex.value == index) return;
     HapticFeedback.lightImpact();
     _animControllers[index].forward(from: 0.0);
-    bottomNavController.changeIndex(index);
+    if (bottomNavController.selectedIndex.value != index) {
+      bottomNavController.changeIndex(index);
+    }
   }
 
   @override
@@ -170,134 +171,181 @@ class _BottomNavState extends State<BottomNav>
       final selected = bottomNavController.selectedIndex.value;
       final isDark = AppColor.isDark;
 
+      // X-Alignment calculation: index 0 -> -1.0, index 4 -> 1.0
+      final double targetX = -1.0 + (selected / (_navItems.length - 1)) * 2.0;
+
       return ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
           child: Container(
             decoration: BoxDecoration(
               color: isDark
-                  ? const Color(0xEB111116)
+                  ? const Color(0xF2121218)
                   : Colors.white.withValues(alpha: 0.94),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(26)),
               border: Border(
                 top: BorderSide(
                   color: isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.05),
-                  width: 1,
+                      ? const Color(0xFF6F63FF).withValues(alpha: 0.25)
+                      : const Color(0xFF6F63FF).withValues(alpha: 0.15),
+                  width: 1.2,
                 ),
               ),
               boxShadow: [
                 BoxShadow(
                   color: isDark
-                      ? Colors.black.withValues(alpha: 0.45)
+                      ? const Color(0xFF6F63FF).withValues(alpha: 0.15)
                       : const Color(0xFF6F63FF).withValues(alpha: 0.08),
-                  blurRadius: 20,
-                  offset: const Offset(0, -4),
+                  blurRadius: 24,
+                  offset: const Offset(0, -6),
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, -2),
                 ),
               ],
             ),
             child: SafeArea(
               top: false,
               child: SizedBox(
-                height: 66,
-                child: Row(
-                  children: List.generate(_navItems.length, (i) {
-                    final isSelected = selected == i;
-                    final item = _navItems[i];
-
-                    return Expanded(
-                      child: GestureDetector(
-                        onTap: () => _onTap(i),
-                        behavior: HitTestBehavior.opaque,
-                        child: ScaleTransition(
-                          scale: _bounceAnims[i],
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              // Active capsule pill around icon
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 240),
-                                curve: Curves.easeOutCubic,
-                                width: isSelected ? 52 : 44,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? (isDark
-                                          ? const Color(0xFF6F63FF)
-                                              .withValues(alpha: 0.22)
-                                          : const Color(0xFF6F63FF)
-                                              .withValues(alpha: 0.12))
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: isSelected
-                                      ? Border.all(
-                                          color: isDark
-                                              ? const Color(0xFF6F63FF)
-                                                  .withValues(alpha: 0.35)
-                                              : const Color(0xFF6F63FF)
-                                                  .withValues(alpha: 0.20),
-                                          width: 1,
-                                        )
-                                      : null,
-                                ),
-                                child: Center(
-                                  child: Icon(
-                                    isSelected ? item.activeIcon : item.icon,
-                                    size: isSelected ? 23 : 22,
-                                    color: isSelected
-                                        ? const Color(0xFF6F63FF)
-                                        : AppColor.textGrey,
-                                  ),
-                                ),
+                height: 68,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // ── Top Spotlight Glow Line ──
+                    AnimatedAlign(
+                      duration: const Duration(milliseconds: 320),
+                      curve: Curves.easeOutBack,
+                      alignment: Alignment(targetX, -1.0),
+                      child: FractionallySizedBox(
+                        widthFactor: 1.0 / _navItems.length,
+                        child: Center(
+                          child: Container(
+                            width: 28,
+                            height: 3,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  Color(0xFF6F63FF),
+                                  Color(0xFFA78BFA),
+                                ],
                               ),
-                              const SizedBox(height: 3),
-
-                              // Animated Label
-                              AnimatedDefaultTextStyle(
-                                duration: const Duration(milliseconds: 220),
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: isSelected
-                                      ? const Color(0xFF6F63FF)
-                                      : AppColor.textGrey,
-                                  letterSpacing: 0.15,
+                              borderRadius: BorderRadius.circular(2),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF6F63FF)
+                                      .withValues(alpha: 0.8),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 1),
                                 ),
-                                child: Text(item.label),
-                              ),
-
-                              // Micro indicator dot/pill below label
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 240),
-                                curve: Curves.easeOutCubic,
-                                height: 2.5,
-                                width: isSelected ? 14 : 0,
-                                margin: const EdgeInsets.only(top: 2.5),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? const Color(0xFF6F63FF)
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(2),
-                                  boxShadow: isSelected
-                                      ? [
-                                          BoxShadow(
-                                            color: const Color(0xFF6F63FF)
-                                                .withValues(alpha: 0.6),
-                                            blurRadius: 4,
-                                            offset: const Offset(0, 1),
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    );
-                  }),
+                    ),
+
+                    // ── Sliding Gradient Capsule Behind Active Icon ──
+                    AnimatedAlign(
+                      duration: const Duration(milliseconds: 320),
+                      curve: Curves.easeOutBack,
+                      alignment: Alignment(targetX, -0.42),
+                      child: FractionallySizedBox(
+                        widthFactor: 1.0 / _navItems.length,
+                        child: Center(
+                          child: Container(
+                            width: 52,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  Color(0xFF6F63FF),
+                                  Color(0xFF8B5CF6),
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(17),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF6F63FF)
+                                      .withValues(alpha: 0.50),
+                                  blurRadius: 14,
+                                  spreadRadius: 1,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.35),
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // ── Interactive Nav Items Row ──
+                    Row(
+                      children: List.generate(_navItems.length, (i) {
+                        final isSelected = selected == i;
+                        final item = _navItems[i];
+
+                        return Expanded(
+                          child: GestureDetector(
+                            onTap: () => _onTap(i),
+                            behavior: HitTestBehavior.opaque,
+                            child: ScaleTransition(
+                              scale: _bounceAnims[i],
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  // Icon slot
+                                  SizedBox(
+                                    height: 34,
+                                    child: Center(
+                                      child: Icon(
+                                        isSelected
+                                            ? item.activeIcon
+                                            : item.icon,
+                                        size: isSelected ? 24 : 22,
+                                        color: isSelected
+                                            ? Colors.white
+                                            : AppColor.textGrey,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+
+                                  // Label
+                                  AnimatedDefaultTextStyle(
+                                    duration:
+                                        const Duration(milliseconds: 220),
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w800
+                                          : FontWeight.w500,
+                                      color: isSelected
+                                          ? (isDark
+                                              ? const Color(0xFFA78BFA)
+                                              : const Color(0xFF6F63FF))
+                                          : AppColor.textGrey,
+                                      letterSpacing: isSelected ? 0.2 : 0.1,
+                                    ),
+                                    child: Text(item.label),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
                 ),
               ),
             ),
