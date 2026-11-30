@@ -1,11 +1,9 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/nav_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
-import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:opinion_easy/view/home/home_view.dart';
 import 'package:opinion_easy/view/home/widgets/back_press_exit_handler.dart';
 import 'package:opinion_easy/view/leaderboard/leaderboard_view.dart';
@@ -21,11 +19,9 @@ class BottomNav extends StatefulWidget {
   State<BottomNav> createState() => _BottomNavState();
 }
 
-class _BottomNavState extends State<BottomNav> with WidgetsBindingObserver {
+class _BottomNavState extends State<BottomNav> {
   late final BottomNavController bottomNavController;
   late final List<Widget> pages;
-
-  final RxBool _isBlurred = false.obs;
 
   final List<_NavItem> _navItems = const [
     _NavItem(
@@ -58,7 +54,6 @@ class _BottomNavState extends State<BottomNav> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
 
     bottomNavController = Get.isRegistered<BottomNavController>()
         ? Get.find<BottomNavController>()
@@ -81,28 +76,6 @@ class _BottomNavState extends State<BottomNav> with WidgetsBindingObserver {
     ];
   }
 
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    switch (state) {
-      case AppLifecycleState.inactive:
-      case AppLifecycleState.paused:
-      case AppLifecycleState.hidden:
-        _isBlurred.value = true;
-        break;
-      case AppLifecycleState.resumed:
-        _isBlurred.value = false;
-        break;
-      default:
-        break;
-    }
-  }
-
   void _onTap(int index) {
     if (bottomNavController.selectedIndex.value == index) return;
     HapticFeedback.lightImpact();
@@ -117,31 +90,19 @@ class _BottomNavState extends State<BottomNav> with WidgetsBindingObserver {
       return BackPressExitHandler(
         isHomeTab: currentIndex == 0,
         onGoHome: () => bottomNavController.changeIndex(0),
-        child: Stack(
-          children: [
-            Scaffold(
-              backgroundColor: AppColor.scaffold,
-              body: IndexedStack(
-                index: currentIndex,
-                children: pages,
-              ),
-              bottomNavigationBar: _buildModernNavBar(),
-            ),
-            Obx(
-              () => AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: _isBlurred.value
-                    ? const _BlurOverlay(key: ValueKey('blur'))
-                    : const SizedBox.shrink(key: ValueKey('none')),
-              ),
-            ),
-          ],
+        child: Scaffold(
+          backgroundColor: AppColor.scaffold,
+          body: IndexedStack(
+            index: currentIndex,
+            children: pages,
+          ),
+          bottomNavigationBar: _buildNavBar(),
         ),
       );
     });
   }
 
-  Widget _buildModernNavBar() {
+  Widget _buildNavBar() {
     return Obx(() {
       final selected = bottomNavController.selectedIndex.value;
       final isDark = AppColor.isDark;
@@ -250,57 +211,6 @@ class _BottomNavState extends State<BottomNav> with WidgetsBindingObserver {
         ),
       );
     });
-  }
-}
-
-class _BlurOverlay extends StatelessWidget {
-  const _BlurOverlay({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox.expand(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          color: AppColor.blackOp(0.60),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColor.whiteOp(0.06),
-                    border: Border.all(
-                      color: AppColor.whiteOp(0.14),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: const Icon(
-                    Icons.lock_outline_rounded,
-                    color: AppColor.white,
-                    size: 30,
-                  ),
-                ),
-                const VS(16),
-                Text(
-                  "Opinion Easy",
-                  style: AppText.h2.copyWith(letterSpacing: 0.4),
-                ),
-                const VS(6),
-                Text(
-                  "Resume to continue",
-                  style: AppText.caption.copyWith(
-                    color: AppColor.whiteOp(0.45),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 
