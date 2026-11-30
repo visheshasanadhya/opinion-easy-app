@@ -7,6 +7,7 @@ import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
 import 'package:opinion_easy/games/free_bonus/controller/free_bonus_controller.dart';
+import 'package:opinion_easy/games/scratch_card/controller/scratch_card_controller.dart';
 import 'package:opinion_easy/games/spinning_wheel/view/spinning_wheel_view.dart';
 import 'package:opinion_easy/view/reward/widgets/daily_reward_widget.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +37,10 @@ class _RewardViewState extends State<RewardView> {
       Get.isRegistered<FreeBonusController>()
           ? Get.find<FreeBonusController>()
           : Get.put(FreeBonusController());
+  final ScratchCardController scratchCardController =
+      Get.isRegistered<ScratchCardController>()
+          ? Get.find<ScratchCardController>()
+          : Get.put(ScratchCardController());
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +61,7 @@ class _RewardViewState extends State<RewardView> {
                     profileController.fetchProfile(),
                     dailyRewardController.fetchStatus(),
                     freeBonusController.fetchStatus(),
+                    scratchCardController.fetchStatus(),
                   ]);
                 },
                 child: CustomScrollView(
@@ -284,6 +290,97 @@ class _RewardViewState extends State<RewardView> {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 14),
+
+          // Scratch & Win Card
+          InkWell(
+            onTap: () {
+              scratchCardController.onScratchCardTap();
+            },
+            borderRadius: BorderRadius.circular(20),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF4C1D95), Color(0xFF6D28D9)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF6D28D9).withValues(alpha: 0.35),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.15),
+                      border: Border.all(
+                        color: const Color(0xFFFFD700),
+                        width: 2.5,
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.style_rounded,
+                      color: Color(0xFFFFD700),
+                      size: 32,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          "Scratch & Win",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFFFD700),
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "Watch ad & scratch to win guaranteed points!",
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.white.withValues(alpha: 0.8),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFD700),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      "Scratch",
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF4C1D95),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
