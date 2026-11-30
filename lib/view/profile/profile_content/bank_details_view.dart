@@ -25,6 +25,9 @@ class _BankDetailsViewState extends State<BankDetailsView> {
     controller = Get.isRegistered<BankDetailsController>()
         ? Get.find<BankDetailsController>()
         : Get.put(BankDetailsController());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.fetchBankDetails();
+    });
   }
 
   @override

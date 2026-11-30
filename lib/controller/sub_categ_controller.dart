@@ -8,14 +8,16 @@ class SubCategController extends GetxController {
   var subCategList = <SubCategModel>[].obs;
   final SubCategService subCategService = SubCategService();
 
-  Future<void> fetchSubCateg(int categId, String categName) async {
+  Future<void> fetchSubCateg(int categId, [String? categName, bool navigate = false]) async {
     try {
       isLoading.value = true;
 
       var response = await subCategService.fetchSubCateg(categId);
       subCategList.assignAll(response);
 
-      Get.toNamed('/sub-categ');
+      if (navigate && Get.currentRoute != '/sub-categ') {
+        Get.toNamed('/sub-categ');
+      }
     } catch (e) {
       if (InternetMonitor.isNetworkError(e)) return;
       if (e.toString().contains("AUTHENTICATION_REQUIRED") ||

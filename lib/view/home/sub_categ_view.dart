@@ -1,3 +1,4 @@
+import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:opinion_easy/view/home/widgets/sub_category_card_widget.dart';
@@ -25,11 +26,15 @@ class _SubCategViewState extends State<SubCategView> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      subCategController.fetchSubCateg(
-        categoryController.categId,
-        categoryController.categName.toString(),
-      );
+      _refreshData();
     });
+  }
+
+  Future<void> _refreshData() async {
+    await subCategController.fetchSubCateg(
+      categoryController.categId,
+      categoryController.categName.toString(),
+    );
   }
 
   @override
@@ -56,26 +61,36 @@ class _SubCategViewState extends State<SubCategView> {
           child: Obx(() {
             final subCateg = subCategController.subCategList;
 
-            if (subCategController.isLoading.value) {
+            if (subCategController.isLoading.value && subCateg.isEmpty) {
               return AppShimmer.subCategoryList();
             }
 
             if (subCateg.isEmpty) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+              return AppRefresh(
+                onRefresh: () async => await _refreshData(),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: AppDeco.circleBorder,
-                      child: Icon(
-                        Icons.category_outlined,
-                        size: 40,
-                        color: AppColor.textWhite,
+                    SizedBox(height: MediaQuery.of(context).size.height * 0.25),
+                    Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: AppDeco.circleBorder,
+                            child: Icon(
+                              Icons.category_outlined,
+                              size: 40,
+                              color: AppColor.textWhite,
+                            ),
+                          ),
+                          VS(16),
+                          Text('No subcategories available',
+                              style: AppText.caption),
+                        ],
                       ),
                     ),
-                    VS(16),
-                    Text('No subcategories available', style: AppText.caption),
                   ],
                 ),
               );
@@ -104,7 +119,13 @@ class _SubCategViewState extends State<SubCategView> {
               children.add(const AppNativeAd());
             }
 
-            return ListView(children: children);
+            return AppRefresh(
+              onRefresh: () async => await _refreshData(),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: children,
+              ),
+            );
           }),
         ),
       ),

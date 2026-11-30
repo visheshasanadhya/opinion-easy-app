@@ -39,6 +39,16 @@ class _WalletViewState extends State<WalletView> {
     super.initState();
     _scrollController = ScrollController();
     _scrollController.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshData();
+    });
+  }
+
+  Future<void> _refreshData() async {
+    await Future.wait([
+      historyController.fetchHistory(isRefresh: true),
+      profileController.fetchProfile(),
+    ]);
   }
 
   @override
@@ -78,10 +88,7 @@ class _WalletViewState extends State<WalletView> {
                 }
 
                 return AppRefresh(
-                  onRefresh: () async {
-                    await historyController.fetchHistory(isRefresh: true);
-                    await profileController.fetchProfile();
-                  },
+                  onRefresh: () async => await _refreshData(),
                   child: noData ? _buildEmptyState() : _buildContent(),
                 );
               }),

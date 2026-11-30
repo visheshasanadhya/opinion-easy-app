@@ -9,13 +9,27 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-class EditProfileView extends StatelessWidget {
-  final ProfileController profileController =
-      Get.isRegistered<ProfileController>()
-          ? Get.find<ProfileController>()
-          : Get.put(ProfileController());
+class EditProfileView extends StatefulWidget {
+  const EditProfileView({super.key});
 
-  EditProfileView({super.key});
+  @override
+  State<EditProfileView> createState() => _EditProfileViewState();
+}
+
+class _EditProfileViewState extends State<EditProfileView> {
+  late final ProfileController profileController;
+
+  @override
+  void initState() {
+    super.initState();
+    profileController = Get.isRegistered<ProfileController>()
+        ? Get.find<ProfileController>()
+        : Get.put(ProfileController(), permanent: true);
+    profileController.ensureControllersActive();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      profileController.fetchProfile();
+    });
+  }
 
   // ── Section label ─────────────────────────────────────────
   Widget _label(String text) {

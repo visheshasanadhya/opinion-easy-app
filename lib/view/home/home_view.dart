@@ -47,6 +47,19 @@ class _HomeViewState extends State<HomeView> {
         : Get.put(ProfileController(), permanent: true);
     notificationController = Get.put(NotificationController());
     _initializeFCM();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshData();
+    });
+  }
+
+  Future<void> _refreshData() async {
+    await Future.wait([
+      categoryController.fetchCategories(),
+      bannerController.fetchBanners(),
+      profileController.fetchProfile(),
+      notificationController.fetchUnreadCount(),
+    ]);
   }
 
   void _initializeFCM() async {
@@ -82,14 +95,7 @@ class _HomeViewState extends State<HomeView> {
             ),
             Expanded(
               child: AppRefresh(
-                onRefresh: () async {
-                  await Future.wait([
-                    categoryController.fetchCategories(),
-                    bannerController.fetchBanners(),
-                    profileController.fetchProfile(),
-                    notificationController.fetchUnreadCount(),
-                  ]);
-                },
+                onRefresh: () async => await _refreshData(),
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
@@ -433,10 +439,7 @@ class _HomeViewState extends State<HomeView> {
                     category.name.toString(),
                     category.id ?? 0,
                   );
-                  subCategController.fetchSubCateg(
-                    category.id ?? 0,
-                    category.name.toString(),
-                  );
+                  Get.toNamed('/sub-categ');
                 },
                 borderRadius: BorderRadius.circular(AppDeco.radius),
                 child: Padding(

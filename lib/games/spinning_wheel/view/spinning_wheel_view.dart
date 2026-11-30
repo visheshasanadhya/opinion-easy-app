@@ -6,12 +6,29 @@ import 'package:opinion_easy/games/spinning_wheel/controller/spinning_wheel_cont
 import 'package:opinion_easy/games/spinning_wheel/model/spinning_wheel_model.dart';
 import 'package:spinning_wheel/spinning_wheel.dart';
 
-class SpinningWheelView extends StatelessWidget {
+class SpinningWheelView extends StatefulWidget {
   const SpinningWheelView({super.key});
 
   @override
+  State<SpinningWheelView> createState() => _SpinningWheelViewState();
+}
+
+class _SpinningWheelViewState extends State<SpinningWheelView> {
+  late final SpinningWheelController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.isRegistered<SpinningWheelController>()
+        ? Get.find<SpinningWheelController>()
+        : Get.put(SpinningWheelController());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.fetchWheelData();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final controller = Get.put(SpinningWheelController());
     final bgColor = AppColor.isDark ? AppColor.scaffold : const Color(0xFFF5EEFD);
 
     return Scaffold(

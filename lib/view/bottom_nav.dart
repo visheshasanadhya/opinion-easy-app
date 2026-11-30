@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:opinion_easy/controller/banner_controller.dart';
+import 'package:opinion_easy/controller/category_controller.dart';
+import 'package:opinion_easy/controller/daily_reward_controller.dart';
+import 'package:opinion_easy/controller/history_controller.dart';
+import 'package:opinion_easy/controller/leaderboard_controller.dart';
 import 'package:opinion_easy/controller/nav_controller.dart';
+import 'package:opinion_easy/controller/notification_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
+import 'package:opinion_easy/controller/reward_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:opinion_easy/games/free_bonus/controller/free_bonus_controller.dart';
+import 'package:opinion_easy/games/scratch_card/controller/scratch_card_controller.dart';
 import 'package:opinion_easy/view/home/home_view.dart';
 import 'package:opinion_easy/view/home/widgets/back_press_exit_handler.dart';
 import 'package:opinion_easy/view/leaderboard/leaderboard_view.dart';
@@ -22,6 +31,7 @@ class BottomNav extends StatefulWidget {
 class _BottomNavState extends State<BottomNav> {
   late final BottomNavController bottomNavController;
   late final List<Widget> pages;
+  Worker? _tabWorker;
 
   final List<_NavItem> _navItems = const [
     _NavItem(
@@ -72,13 +82,133 @@ class _BottomNavState extends State<BottomNav> {
       const WalletView(),
       const RewardView(),
       const LeaderboardView(),
-      ProfileView(),
+      const ProfileView(),
     ];
+
+    // Trigger API calls whenever the active bottom navigation tab changes
+    _tabWorker = ever(bottomNavController.selectedIndex, (index) {
+      _refreshTabApis(index);
+    });
+
+    // Hit APIs for the initial tab on startup
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshTabApis(bottomNavController.selectedIndex.value);
+    });
+  }
+
+  @override
+  void dispose() {
+    _tabWorker?.dispose();
+    super.dispose();
+  }
+
+  /// Hits all APIs and refreshes data for the given tab index
+  void _refreshTabApis(int index) {
+    switch (index) {
+      case 0:
+        // Home tab
+        if (Get.isRegistered<CategoryController>()) {
+          Get.find<CategoryController>().fetchCategories();
+        } else {
+          Get.put(CategoryController());
+        }
+        if (Get.isRegistered<BannerController>()) {
+          Get.find<BannerController>().fetchBanners();
+        } else {
+          Get.put(BannerController());
+        }
+        if (Get.isRegistered<ProfileController>()) {
+          Get.find<ProfileController>().fetchProfile();
+        } else {
+          Get.put(ProfileController(), permanent: true);
+        }
+        if (Get.isRegistered<NotificationController>()) {
+          Get.find<NotificationController>().fetchUnreadCount();
+        } else {
+          Get.put(NotificationController());
+        }
+        break;
+
+      case 1:
+        // Wallet tab
+        if (Get.isRegistered<ProfileController>()) {
+          Get.find<ProfileController>().fetchProfile();
+        } else {
+          Get.put(ProfileController(), permanent: true);
+        }
+        if (Get.isRegistered<HistoryController>()) {
+          Get.find<HistoryController>().fetchHistory(isRefresh: true);
+        } else {
+          Get.put(HistoryController());
+        }
+        break;
+
+      case 2:
+        // Reward tab
+        if (Get.isRegistered<RewardController>()) {
+          Get.find<RewardController>().fetchRewards();
+        } else {
+          Get.put(RewardController());
+        }
+        if (Get.isRegistered<ProfileController>()) {
+          Get.find<ProfileController>().fetchProfile();
+        } else {
+          Get.put(ProfileController(), permanent: true);
+        }
+        if (Get.isRegistered<DailyRewardController>()) {
+          Get.find<DailyRewardController>().fetchStatus();
+        } else {
+          Get.put(DailyRewardController());
+        }
+        if (Get.isRegistered<FreeBonusController>()) {
+          Get.find<FreeBonusController>().fetchStatus();
+        } else {
+          Get.put(FreeBonusController());
+        }
+        if (Get.isRegistered<ScratchCardController>()) {
+          Get.find<ScratchCardController>().fetchStatus();
+        } else {
+          Get.put(ScratchCardController());
+        }
+        break;
+
+      case 3:
+        // Leaderboard tab
+        if (Get.isRegistered<LeaderboardController>()) {
+          Get.find<LeaderboardController>().fetchTodayList();
+        } else {
+          Get.put(LeaderboardController());
+        }
+        if (Get.isRegistered<ProfileController>()) {
+          Get.find<ProfileController>().fetchProfile();
+        } else {
+          Get.put(ProfileController(), permanent: true);
+        }
+        break;
+
+      case 4:
+        // Profile tab
+        if (Get.isRegistered<ProfileController>()) {
+          Get.find<ProfileController>().fetchProfile();
+        } else {
+          Get.put(ProfileController(), permanent: true);
+        }
+        if (Get.isRegistered<HistoryController>()) {
+          Get.find<HistoryController>().fetchHistory(isRefresh: true);
+        } else {
+          Get.put(HistoryController());
+        }
+        break;
+    }
   }
 
   void _onTap(int index) {
-    if (bottomNavController.selectedIndex.value == index) return;
     HapticFeedback.lightImpact();
+    if (bottomNavController.selectedIndex.value == index) {
+      // Re-tapping the active tab also triggers a data refresh
+      _refreshTabApis(index);
+      return;
+    }
     bottomNavController.changeIndex(index);
   }
 

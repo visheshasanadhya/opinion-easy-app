@@ -27,6 +27,9 @@ class _HistoryViewState extends State<HistoryView> {
     super.initState();
     _scrollController = ScrollController();
     _scrollController.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      historyController.fetchHistory(isRefresh: true);
+    });
   }
 
   @override

@@ -43,6 +43,24 @@ class _RewardViewState extends State<RewardView> {
           : Get.put(ScratchCardController());
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshData();
+    });
+  }
+
+  Future<void> _refreshData() async {
+    await Future.wait([
+      rewardController.fetchRewards(),
+      profileController.fetchProfile(),
+      dailyRewardController.fetchStatus(),
+      freeBonusController.fetchStatus(),
+      scratchCardController.fetchStatus(),
+    ]);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColor.scaffold,
@@ -55,15 +73,7 @@ class _RewardViewState extends State<RewardView> {
           children: [
             Expanded(
               child: AppRefresh(
-                onRefresh: () async {
-                  await Future.wait([
-                    rewardController.fetchRewards(),
-                    profileController.fetchProfile(),
-                    dailyRewardController.fetchStatus(),
-                    freeBonusController.fetchStatus(),
-                    scratchCardController.fetchStatus(),
-                  ]);
-                },
+                onRefresh: () async => await _refreshData(),
                 child: CustomScrollView(
                   slivers: [
                     // ── Balance card ─────────────────────────────

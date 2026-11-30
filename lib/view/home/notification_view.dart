@@ -25,6 +25,10 @@ class _NotificationViewState extends State<NotificationView> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.fetchNotifications(isRefresh: true);
+      controller.fetchUnreadCount();
+    });
     scrollController.addListener(() {
       if (scrollController.position.pixels >=
               scrollController.position.maxScrollExtent - 150 &&

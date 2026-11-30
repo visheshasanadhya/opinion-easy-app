@@ -22,6 +22,14 @@ class _ScratchCardViewState extends State<ScratchCardView> {
   final GlobalKey<ScratcherState> scratchKey = GlobalKey<ScratcherState>();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.fetchStatus();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColor.scaffold,

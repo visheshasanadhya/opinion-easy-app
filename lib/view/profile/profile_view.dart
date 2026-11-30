@@ -4,6 +4,7 @@ import 'package:opinion_easy/core/admob/ad_widgets.dart';
 import 'package:opinion_easy/controller/history_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/btn_widget.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
@@ -12,17 +13,38 @@ import 'package:get/get.dart';
 import 'package:opinion_easy/view/profile/profile_content/refer_and_earn.dart';
 import 'package:share_plus/share_plus.dart';
 
-class ProfileView extends StatelessWidget {
-  final ProfileController profileController =
-      Get.isRegistered<ProfileController>()
-          ? Get.find<ProfileController>()
-          : Get.put(ProfileController());
-  final HistoryController historyController =
-      Get.isRegistered<HistoryController>()
-          ? Get.find<HistoryController>()
-          : Get.put(HistoryController());
+class ProfileView extends StatefulWidget {
+  const ProfileView({super.key});
 
-  ProfileView({super.key});
+  @override
+  State<ProfileView> createState() => _ProfileViewState();
+}
+
+class _ProfileViewState extends State<ProfileView> {
+  late final ProfileController profileController;
+  late final HistoryController historyController;
+
+  @override
+  void initState() {
+    super.initState();
+    profileController = Get.isRegistered<ProfileController>()
+        ? Get.find<ProfileController>()
+        : Get.put(ProfileController(), permanent: true);
+    historyController = Get.isRegistered<HistoryController>()
+        ? Get.find<HistoryController>()
+        : Get.put(HistoryController());
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshData();
+    });
+  }
+
+  Future<void> _refreshData() async {
+    await Future.wait([
+      profileController.fetchProfile(),
+      historyController.fetchHistory(isRefresh: true),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,11 +58,14 @@ class ProfileView extends StatelessWidget {
         child: Column(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-                child: Column(
-                  children: [
+              child: AppRefresh(
+                onRefresh: () async => await _refreshData(),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+                  child: Column(
+                    children: [
                     _buildProfileCard(),
                     VS(22),
                     _section("Account Settings", [
@@ -117,7 +142,8 @@ class ProfileView extends StatelessWidget {
                 ),
               ),
             ),
-            const AppBannerAd(),
+          ),
+          const AppBannerAd(),
           ],
         ),
       ),
