@@ -21,12 +21,9 @@ class BottomNav extends StatefulWidget {
   State<BottomNav> createState() => _BottomNavState();
 }
 
-class _BottomNavState extends State<BottomNav>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
+class _BottomNavState extends State<BottomNav> with WidgetsBindingObserver {
   late final BottomNavController bottomNavController;
   late final List<Widget> pages;
-  late final List<AnimationController> _animControllers;
-  late final List<Animation<double>> _bounceAnims;
 
   final RxBool _isBlurred = false.obs;
 
@@ -82,31 +79,11 @@ class _BottomNavState extends State<BottomNav>
       const LeaderboardView(),
       ProfileView(),
     ];
-
-    // Responsive spring bounce physics on tab switch
-    _animControllers = List.generate(
-      _navItems.length,
-      (i) => AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 320),
-      ),
-    );
-
-    _bounceAnims = _animControllers.map((c) {
-      return TweenSequence<double>([
-        TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.84), weight: 30),
-        TweenSequenceItem(tween: Tween(begin: 0.84, end: 1.14), weight: 40),
-        TweenSequenceItem(tween: Tween(begin: 1.14, end: 1.0), weight: 30),
-      ]).animate(CurvedAnimation(parent: c, curve: Curves.easeOutCubic));
-    }).toList();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    for (final c in _animControllers) {
-      c.dispose();
-    }
     super.dispose();
   }
 
@@ -127,11 +104,9 @@ class _BottomNavState extends State<BottomNav>
   }
 
   void _onTap(int index) {
+    if (bottomNavController.selectedIndex.value == index) return;
     HapticFeedback.lightImpact();
-    _animControllers[index].forward(from: 0.0);
-    if (bottomNavController.selectedIndex.value != index) {
-      bottomNavController.changeIndex(index);
-    }
+    bottomNavController.changeIndex(index);
   }
 
   @override
@@ -171,183 +146,105 @@ class _BottomNavState extends State<BottomNav>
       final selected = bottomNavController.selectedIndex.value;
       final isDark = AppColor.isDark;
 
-      // X-Alignment calculation: index 0 -> -1.0, index 4 -> 1.0
-      final double targetX = -1.0 + (selected / (_navItems.length - 1)) * 2.0;
-
-      return ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-          child: Container(
-            decoration: BoxDecoration(
+      return Container(
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF131318) : Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(
+            top: BorderSide(
               color: isDark
-                  ? const Color(0xF2121218)
-                  : Colors.white.withValues(alpha: 0.94),
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(26)),
-              border: Border(
-                top: BorderSide(
-                  color: isDark
-                      ? const Color(0xFF6F63FF).withValues(alpha: 0.25)
-                      : const Color(0xFF6F63FF).withValues(alpha: 0.15),
-                  width: 1.2,
-                ),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: isDark
-                      ? const Color(0xFF6F63FF).withValues(alpha: 0.15)
-                      : const Color(0xFF6F63FF).withValues(alpha: 0.08),
-                  blurRadius: 24,
-                  offset: const Offset(0, -6),
-                ),
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, -2),
-                ),
-              ],
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : const Color(0xFFEDE9FE),
+              width: 1,
             ),
-            child: SafeArea(
-              top: false,
-              child: SizedBox(
-                height: 68,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // ── Top Spotlight Glow Line ──
-                    AnimatedAlign(
-                      duration: const Duration(milliseconds: 320),
-                      curve: Curves.easeOutBack,
-                      alignment: Alignment(targetX, -1.0),
-                      child: FractionallySizedBox(
-                        widthFactor: 1.0 / _navItems.length,
-                        child: Center(
-                          child: Container(
-                            width: 28,
-                            height: 3,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xFF6F63FF),
-                                  Color(0xFFA78BFA),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(2),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF6F63FF)
-                                      .withValues(alpha: 0.8),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.35)
+                  : const Color(0xFF6F63FF).withValues(alpha: 0.06),
+              blurRadius: 16,
+              offset: const Offset(0, -3),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          child: Container(
+            height: 64,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: List.generate(_navItems.length, (i) {
+                final isSelected = selected == i;
+                final item = _navItems[i];
+
+                return InkWell(
+                  onTap: () => _onTap(i),
+                  borderRadius: BorderRadius.circular(22),
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeInOutCubic,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isSelected ? 14 : 12,
+                      vertical: 8,
                     ),
-
-                    // ── Sliding Gradient Capsule Behind Active Icon ──
-                    AnimatedAlign(
-                      duration: const Duration(milliseconds: 320),
-                      curve: Curves.easeOutBack,
-                      alignment: Alignment(targetX, -0.42),
-                      child: FractionallySizedBox(
-                        widthFactor: 1.0 / _navItems.length,
-                        child: Center(
-                          child: Container(
-                            width: 52,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xFF6F63FF),
-                                  Color(0xFF8B5CF6),
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(17),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF6F63FF)
-                                      .withValues(alpha: 0.50),
-                                  blurRadius: 14,
-                                  spreadRadius: 1,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.35),
-                                width: 1,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? (isDark
+                              ? const Color(0xFF6F63FF).withValues(alpha: 0.18)
+                              : const Color(0xFFEDE9FE))
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(22),
+                      border: isSelected
+                          ? Border.all(
+                              color: isDark
+                                  ? const Color(0xFF6F63FF)
+                                      .withValues(alpha: 0.35)
+                                  : const Color(0xFFDDD6FE),
+                              width: 1.0,
+                            )
+                          : null,
                     ),
-
-                    // ── Interactive Nav Items Row ──
-                    Row(
-                      children: List.generate(_navItems.length, (i) {
-                        final isSelected = selected == i;
-                        final item = _navItems[i];
-
-                        return Expanded(
-                          child: GestureDetector(
-                            onTap: () => _onTap(i),
-                            behavior: HitTestBehavior.opaque,
-                            child: ScaleTransition(
-                              scale: _bounceAnims[i],
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  // Icon slot
-                                  SizedBox(
-                                    height: 34,
-                                    child: Center(
-                                      child: Icon(
-                                        isSelected
-                                            ? item.activeIcon
-                                            : item.icon,
-                                        size: isSelected ? 24 : 22,
-                                        color: isSelected
-                                            ? Colors.white
-                                            : AppColor.textGrey,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isSelected ? item.activeIcon : item.icon,
+                          size: 24,
+                          color: isSelected
+                              ? const Color(0xFF6F63FF)
+                              : AppColor.textGrey,
+                        ),
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 260),
+                          curve: Curves.easeInOutCubic,
+                          child: isSelected
+                              ? Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const SizedBox(width: 7),
+                                    Text(
+                                      item.label,
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF6F63FF),
+                                        letterSpacing: 0.2,
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 3),
-
-                                  // Label
-                                  AnimatedDefaultTextStyle(
-                                    duration:
-                                        const Duration(milliseconds: 220),
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w800
-                                          : FontWeight.w500,
-                                      color: isSelected
-                                          ? (isDark
-                                              ? const Color(0xFFA78BFA)
-                                              : const Color(0xFF6F63FF))
-                                          : AppColor.textGrey,
-                                      letterSpacing: isSelected ? 0.2 : 0.1,
-                                    ),
-                                    child: Text(item.label),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
+                                  ],
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              }),
             ),
           ),
         ),
