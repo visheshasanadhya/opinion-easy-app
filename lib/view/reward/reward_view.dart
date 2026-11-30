@@ -1,5 +1,4 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:opinion_easy/controller/nav_controller.dart';
 import 'package:opinion_easy/core/admob/ad_widgets.dart';
 import 'package:opinion_easy/controller/daily_reward_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
@@ -75,39 +74,14 @@ class _RewardViewState extends State<RewardView> {
                       ),
                     ),
 
-                    // ── Top Ad Banner (Screenshot 1) ─────────────
+                    // ── Daily Reward ─────────────────────────────
                     const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.only(bottom: 16),
-                        child: AppBannerAd(),
-                      ),
-                    ),
-
-                    // ── Unlock 1100 PT Rewards Card (Screenshot 1) ──
-                    const SliverToBoxAdapter(
-                      child: _UnlockQuizRewardCard(),
-                    ),
-
-                    const SliverToBoxAdapter(
-                      child: SizedBox(height: 18),
+                      child: DailyRewardWidget(),
                     ),
 
                     // ── Games Section (Lucky Spin & Free Bonus) ───
                     SliverToBoxAdapter(
                       child: _buildGamesSection(),
-                    ),
-
-                    // ── Middle Ad Banner (Screenshot 1) ──────────
-                    const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16),
-                        child: AppBannerAd(),
-                      ),
-                    ),
-
-                    // ── Daily Reward (7-day streak) ──────────────
-                    const SliverToBoxAdapter(
-                      child: DailyRewardWidget(),
                     ),
 
                     // ── Section heading ──────────────────────────
@@ -820,207 +794,6 @@ class _RewardViewState extends State<RewardView> {
           ],
         ),
       ),
-    );
-  }
-}
-
-// ════════════════════════════════════════════════════════════
-//  Unlock 1100 PT Quiz Milestone Card (Screenshot 1)
-// ════════════════════════════════════════════════════════════
-class _UnlockQuizRewardCard extends StatelessWidget {
-  const _UnlockQuizRewardCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-      decoration: BoxDecoration(
-        color: AppColor.card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColor.isDark
-              ? AppColor.borderLight
-              : const Color(0xFFE9D5FF),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColor.isDark
-                ? Colors.black.withValues(alpha: 0.35)
-                : const Color(0xFF7C3AED).withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "Unlock 1100 PT Rewards",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: AppColor.textWhite,
-              letterSpacing: -0.3,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            "Play 10 Quiz, Earn 1100 PT in your Wallet",
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: AppColor.textGrey,
-            ),
-          ),
-          const SizedBox(height: 18),
-
-          // ── 10 Step Progress Track (Screenshot 1) ──
-          _buildMilestoneTrack(),
-
-          const SizedBox(height: 18),
-
-          // ── Play Now Button ──
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              onPressed: () {
-                if (Get.isRegistered<BottomNavController>()) {
-                  Get.find<BottomNavController>().selectedIndex.value = 0;
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF7C3AED),
-                foregroundColor: Colors.white,
-                elevation: 4,
-                shadowColor: const Color(0xFF7C3AED).withValues(alpha: 0.4),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
-              ),
-              child: const Text(
-                "Play Now",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMilestoneTrack() {
-    // Milestone gift at step 4
-    const currentStep = 4;
-    const totalSteps = 10;
-
-    return Column(
-      children: [
-        // Dots row with connecting line and gift box at step 4
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            // Background track line
-            Container(
-              height: 4,
-              margin: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE9D5FF),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            // Filled track up to step 4
-            FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: (currentStep - 1) / (totalSteps - 1),
-              child: Container(
-                height: 4,
-                margin: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF7C3AED),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            // Dots and gift node
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: List.generate(totalSteps, (index) {
-                final stepNum = index + 1;
-                final isPassed = stepNum <= currentStep;
-                final isGiftNode = stepNum == 4;
-
-                if (isGiftNode) {
-                  return Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF7C3AED),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color:
-                              const Color(0xFF7C3AED).withValues(alpha: 0.45),
-                          blurRadius: 6,
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.card_giftcard_rounded,
-                      color: Colors.white,
-                      size: 14,
-                    ),
-                  );
-                }
-
-                return Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: isPassed
-                        ? const Color(0xFF7C3AED)
-                        : const Color(0xFFC4B5FD),
-                    shape: BoxShape.circle,
-                  ),
-                );
-              }),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-
-        // Step numbers row: 01 02 03 04 05 06 07 08 09 10
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(totalSteps, (index) {
-            final stepNum = index + 1;
-            final isCurrent = stepNum == currentStep;
-            final label = stepNum < 10 ? "0$stepNum" : "$stepNum";
-
-            return SizedBox(
-              width: 22,
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w500,
-                  color:
-                      isCurrent ? const Color(0xFF7C3AED) : AppColor.textGrey,
-                ),
-              ),
-            );
-          }),
-        ),
-      ],
     );
   }
 }
