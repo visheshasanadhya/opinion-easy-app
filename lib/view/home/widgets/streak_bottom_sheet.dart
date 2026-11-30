@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
+import 'package:opinion_easy/data/service/streak_config_service.dart';
 
 class StreakBottomSheet extends StatelessWidget {
   final int currentStreak;
@@ -35,6 +36,8 @@ class StreakBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppColor.isDark;
+    // Use dynamic milestones from admin settings (with fallback)
+    final milestones = StreakConfigService.milestones;
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -165,7 +168,7 @@ class StreakBottomSheet extends StatelessWidget {
           ),
           VS(24),
 
-          // ── Milestone Roadmap ─────────────────────────────────
+          // ── Milestone Roadmap (dynamic) ───────────────────────
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
@@ -175,26 +178,32 @@ class StreakBottomSheet extends StatelessWidget {
           ),
           VS(12),
 
-          _buildMilestone(
-            day: 3,
-            reward: "+10 Points Bonus",
-            isReached: currentStreak >= 3,
-            icon: Icons.emoji_events_outlined,
-          ),
-          VS(8),
-          _buildMilestone(
-            day: 7,
-            reward: "+30 Points Bonus",
-            isReached: currentStreak >= 7,
-            icon: Icons.military_tech_outlined,
-          ),
-          VS(8),
-          _buildMilestone(
-            day: 30,
-            reward: "+100 Points Grand Bonus",
-            isReached: currentStreak >= 30,
-            icon: Icons.workspace_premium_outlined,
-          ),
+          if (milestones.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text("No milestones configured yet.",
+                  style: AppText.captionSm),
+            )
+          else
+            ...List.generate(milestones.length, (i) {
+              final m = milestones[i];
+              final isReached = currentStreak >= m.day;
+              final IconData icon = m.day <= 3
+                  ? Icons.emoji_events_outlined
+                  : m.day <= 10
+                      ? Icons.military_tech_outlined
+                      : Icons.workspace_premium_outlined;
+
+              return Padding(
+                padding: EdgeInsets.only(bottom: i < milestones.length - 1 ? 8 : 0),
+                child: _buildMilestone(
+                  day: m.day,
+                  bonus: m.bonus,
+                  isReached: isReached,
+                  icon: icon,
+                ),
+              );
+            }),
           VS(20),
 
           // Got it button
@@ -224,7 +233,7 @@ class StreakBottomSheet extends StatelessWidget {
 
   Widget _buildMilestone({
     required int day,
-    required String reward,
+    required int bonus,
     required bool isReached,
     required IconData icon,
   }) {
@@ -259,7 +268,7 @@ class StreakBottomSheet extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            reward,
+            "+$bonus Points",
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,

@@ -4,6 +4,7 @@ import 'package:opinion_easy/controller/theme_controller.dart';
 import 'package:opinion_easy/core/admob/admob.dart';
 import 'package:opinion_easy/data/service/fcm_service.dart';
 import 'package:opinion_easy/data/service/internet_monitor.dart';
+import 'package:opinion_easy/data/service/streak_config_service.dart';
 import 'package:opinion_easy/firebase_options.dart';
 import 'package:opinion_easy/routes/page_path.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -46,6 +47,9 @@ Future<void> main() async {
   await FCMService.initializeLocalNotifications();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   await InternetMonitor.init();
+
+  // Fetch dynamic streak milestone config from admin settings (non-blocking)
+  StreakConfigService.fetch().ignore();
 
   if (!kIsWeb) {
     await MobileAds.instance.initialize();
