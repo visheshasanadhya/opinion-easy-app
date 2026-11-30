@@ -5,6 +5,7 @@ import 'package:opinion_easy/controller/reward_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
+import 'package:opinion_easy/games/spin_wheel_view.dart';
 import 'package:opinion_easy/view/reward/widgets/daily_reward_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -63,6 +64,11 @@ class _RewardViewState extends State<RewardView> {
                 child: DailyRewardWidget(),
               ),
 
+              // ── Games Section (Lucky Spin) ───────────────
+              SliverToBoxAdapter(
+                child: _buildGamesSection(),
+              ),
+
               // ── Section heading ──────────────────────────
               SliverToBoxAdapter(
                 child: Padding(
@@ -108,6 +114,158 @@ class _RewardViewState extends State<RewardView> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  // ── Games Section (Lucky Spin) ──────────────────────────
+
+  Widget _buildGamesSection() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.sports_esports_rounded,
+                color: Color(0xFF9D6EFF),
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                "Games Zone",
+                style: AppText.h4.copyWith(color: Colors.white),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              // Lucky Spin Card
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    Get.to(() => const SpinWheelView());
+                  },
+                  borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    height: 160,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF6B21A8), Color(0xFF7E22CE)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF7E22CE).withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 70,
+                          height: 70,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.15),
+                            border: Border.all(
+                              color: const Color(0xFFFFD700),
+                              width: 2.5,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.rotate_right_rounded,
+                            color: Color(0xFFFFD700),
+                            size: 44,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          "Lucky Spin",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFFFD700),
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+
+              // Free Bonus Card
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    dailyRewardController.onClaimTap();
+                  },
+                  borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    height: 160,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF581C87), Color(0xFF6B21A8)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF6B21A8).withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 70,
+                          height: 70,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.15),
+                            border: Border.all(
+                              color: const Color(0xFFFFD700),
+                              width: 2.5,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.monetization_on_rounded,
+                            color: Color(0xFFFFD700),
+                            size: 44,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          "Free Bonus",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFFFD700),
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
