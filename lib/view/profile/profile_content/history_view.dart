@@ -59,7 +59,7 @@ class _HistoryViewState extends State<HistoryView> {
 
           if (historyController.history.isEmpty &&
               historyController.redeemHistory.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -92,8 +92,8 @@ class _HistoryViewState extends State<HistoryView> {
               slivers: [
                 // 🟢 Section 1: Answers History
                 if (historyController.history.isNotEmpty) ...[
-                  const SliverPadding(
-                    padding: EdgeInsets.fromLTRB(20, 20, 20, 10),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
                     sliver: SliverToBoxAdapter(
                       child: Text(
                         "Answers History",
@@ -115,8 +115,8 @@ class _HistoryViewState extends State<HistoryView> {
 
                 // 🟣 Section 2: Redeem History
                 if (historyController.redeemHistory.isNotEmpty) ...[
-                  const SliverPadding(
-                    padding: EdgeInsets.fromLTRB(20, 24, 20, 10),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
                     sliver: SliverToBoxAdapter(
                       child: Text(
                         "Redeem History",
@@ -235,7 +235,7 @@ class _HistoryViewState extends State<HistoryView> {
           const SizedBox(height: 12),
           Text(
             history.question ?? "No question",
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColor.textWhite,
@@ -256,7 +256,7 @@ class _HistoryViewState extends State<HistoryView> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "Your Answer",
                       style: TextStyle(
                         fontSize: 11,
@@ -267,7 +267,7 @@ class _HistoryViewState extends State<HistoryView> {
                     const SizedBox(height: 2),
                     Text(
                       history.answer ?? "N/A",
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: AppColor.textWhite,
@@ -293,7 +293,7 @@ class _HistoryViewState extends State<HistoryView> {
                             : AppColor.red,
                       ),
                     ),
-                    const Text(
+                    Text(
                       "Pts",
                       style: TextStyle(
                         fontSize: 11,
@@ -350,7 +350,7 @@ class _HistoryViewState extends State<HistoryView> {
               children: [
                 Text(
                   redeem.rewardName ?? "Reward Redemption",
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
                     color: AppColor.textWhite,
@@ -380,7 +380,7 @@ class _HistoryViewState extends State<HistoryView> {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       redeem.remarks,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColor.textGrey,
                       ),
@@ -396,13 +396,13 @@ class _HistoryViewState extends State<HistoryView> {
             children: [
               Text(
                 "${redeem.points}",
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 16,
                   color: AppColor.textWhite,
                 ),
               ),
-              const Text(
+              Text(
                 "Pts",
                 style: TextStyle(
                   fontSize: 11,

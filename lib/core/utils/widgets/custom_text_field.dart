@@ -115,12 +115,12 @@ class CustomTextField extends StatelessWidget {
               : AppText.bodyMd),
       decoration: InputDecoration(
         filled: true,
-        fillColor: fillColor ??
-            (readOnly ? AppColor.cardLight : AppColor.cardAlt),
+        fillColor:
+            fillColor ?? (readOnly ? AppColor.cardLight : AppColor.cardAlt),
         hintText: hintText,
         errorText: errorText,
-        hintStyle: hintStyle ??
-            AppText.captionSm.copyWith(color: AppColor.textGrey),
+        hintStyle:
+            hintStyle ?? AppText.captionSm.copyWith(color: AppColor.textGrey),
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
         prefixIconConstraints: prefixIconConstraints ??

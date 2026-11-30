@@ -201,14 +201,14 @@ class _NotificationViewState extends State<NotificationView> {
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: AppDeco.circleBorder,
-                  child: const Icon(
+                  child: Icon(
                     Icons.notifications_off_outlined,
                     size: 48,
                     color: AppColor.textGrey,
                   ),
                 ),
                 const VS(20),
-                const Text("No notifications yet", style: AppText.h3),
+                Text("No notifications yet", style: AppText.h3),
                 const VS(8),
                 Text(
                   "We'll notify you when something arrives",
@@ -376,7 +376,7 @@ class _NotificationItemWidget extends StatelessWidget {
                       const VS(10),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.access_time_rounded,
                             size: 13,
                             color: AppColor.textMuted,

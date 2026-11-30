@@ -43,10 +43,9 @@ class HelpSupportView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LegalController controller =
-        Get.isRegistered<LegalController>()
-            ? Get.find<LegalController>()
-            : Get.put(LegalController());
+    final LegalController controller = Get.isRegistered<LegalController>()
+        ? Get.find<LegalController>()
+        : Get.put(LegalController());
 
     return Scaffold(
       backgroundColor: AppColor.scaffold,
@@ -134,8 +133,7 @@ class HelpSupportView extends StatelessWidget {
                     title: "WhatsApp Chat",
                     subtitle: controller.helpWhatsapp.value,
                     color: const Color(0xFF25D366),
-                    onTap: () =>
-                        _launchWhatsApp(controller.helpWhatsapp.value),
+                    onTap: () => _launchWhatsApp(controller.helpWhatsapp.value),
                   ),
                   VS(14),
                 ],

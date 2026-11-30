@@ -578,7 +578,7 @@ class _LeaderboardViewState extends State<LeaderboardView>
                       ? NetworkImage(user.profilePic!)
                       : null,
               child: user.profilePic == null || user.profilePic!.isEmpty
-                  ? const Icon(Icons.person, color: AppColor.textGrey, size: 20)
+                  ? Icon(Icons.person, color: AppColor.textGrey, size: 20)
                   : null,
             ),
           ),

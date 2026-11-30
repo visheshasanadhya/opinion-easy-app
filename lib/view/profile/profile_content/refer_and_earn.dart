@@ -122,7 +122,8 @@ class ReferAndEarnView extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColor.green.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(AppDeco.radius),
-                border: Border.all(color: AppColor.green.withValues(alpha: 0.25)),
+                border:
+                    Border.all(color: AppColor.green.withValues(alpha: 0.25)),
               ),
               child: Row(
                 children: [

@@ -137,7 +137,7 @@ class _BottomNavState extends State<BottomNav>
     return Obx(() {
       final selected = bottomNavController.selectedIndex.value;
       return Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColor.scaffold,
           border: Border(
             top: BorderSide(color: AppColor.borderLight, width: 1),

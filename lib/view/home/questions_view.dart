@@ -211,9 +211,8 @@ class _QuestionViewState extends State<QuestionView> {
                                       isYes
                                           ? Icons.check_circle_rounded
                                           : Icons.cancel_rounded,
-                                      color: isYes
-                                          ? AppColor.green
-                                          : AppColor.red,
+                                      color:
+                                          isYes ? AppColor.green : AppColor.red,
                                       size: 20,
                                     ),
                                   ),
@@ -258,7 +257,7 @@ class _QuestionViewState extends State<QuestionView> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.lock_outline_rounded,
                                           size: 12,
                                           color: AppColor.textMuted,
@@ -324,8 +323,7 @@ class _QuestionViewState extends State<QuestionView> {
                                         vertical: 12,
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12),
+                                        borderRadius: BorderRadius.circular(12),
                                       ),
                                       elevation: 0,
                                     ),
@@ -355,13 +353,11 @@ class _QuestionViewState extends State<QuestionView> {
                                         vertical: 12,
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12),
+                                        borderRadius: BorderRadius.circular(12),
                                       ),
                                       elevation: 0,
                                     ),
-                                    onPressed: () =>
-                                        Get.offNamed('/thank-you'),
+                                    onPressed: () => Get.offNamed('/thank-you'),
                                     child: Text(
                                       'Finish',
                                       style: AppText.bodySm.copyWith(
@@ -399,8 +395,7 @@ class _QuestionViewState extends State<QuestionView> {
                                       : () =>
                                           controller.confirmSubmission('Yes'),
                                   child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Icon(
                                         Icons.check_circle_outline_rounded,
@@ -442,8 +437,7 @@ class _QuestionViewState extends State<QuestionView> {
                                       : () =>
                                           controller.confirmSubmission('No'),
                                   child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Icon(
                                         Icons.cancel_outlined,

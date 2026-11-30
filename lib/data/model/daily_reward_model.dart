@@ -49,8 +49,7 @@ class DailyRewardData {
       todayPoints: (json['today_points'] as num?)?.toInt() ?? 10,
       claimedPoints: (json['claimed_points'] as num?)?.toInt(),
       totalPoints: (json['total_points'] as num?)?.toInt(),
-      days:
-          (json['days'] as List<dynamic>?)
+      days: (json['days'] as List<dynamic>?)
               ?.map((item) => DailyRewardDay.fromJson(item))
               .toList() ??
           [],

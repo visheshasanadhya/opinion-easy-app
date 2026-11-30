@@ -54,9 +54,8 @@ class Data {
     phone = json['phone']?.toString();
     email = json['email']?.toString();
     googleId = json['google_id']?.toString();
-    refferalCode = json['referral_code'] != null
-        ? json['referral_code'].toString()
-        : "NA";
+    refferalCode =
+        json['referral_code'] != null ? json['referral_code'].toString() : "NA";
     refferedBy = json['referred_by'] != null
         ? json['referred_by'].toString()
         : "Unknown";
@@ -68,9 +67,8 @@ class Data {
     lastDailyPoints = json['last_daily_points']?.toString();
     createdAt = json['created_at']?.toString();
     updatedAt = json['updated_at']?.toString();
-    address = json['address'] != null
-        ? Address.fromJson(json['address'])
-        : null;
+    address =
+        json['address'] != null ? Address.fromJson(json['address']) : null;
   }
 }
 

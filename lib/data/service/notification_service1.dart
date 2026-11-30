@@ -15,7 +15,8 @@ class NotificationService1 {
     );
     final response = await ApiClient.get(url);
 
-    debugPrint("📩 [NotificationService] Response status: ${response.statusCode}");
+    debugPrint(
+        "📩 [NotificationService] Response status: ${response.statusCode}");
 
     if (response.statusCode == 200) {
       final jsonData = jsonDecode(response.body);

@@ -63,8 +63,7 @@ class BankFormBottomSheet extends StatelessWidget {
                           color: AppColor.white.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color:
-                                AppColor.white.withValues(alpha: 0.35),
+                            color: AppColor.white.withValues(alpha: 0.35),
                             width: 1.2,
                           ),
                         ),
@@ -384,7 +383,7 @@ class BankFormBottomSheet extends StatelessWidget {
                       elevation: 0,
                     ),
                     child: controller.isLoading.value
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 20,
                             width: 20,
                             child: CircularProgressIndicator(
@@ -394,7 +393,7 @@ class BankFormBottomSheet extends StatelessWidget {
                           )
                         : Text(
                             isEdit ? 'UPDATE BANK' : 'ADD BANK',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                               color: AppColor.card,
@@ -459,15 +458,13 @@ class BankFormBottomSheet extends StatelessWidget {
               child: suffixWidget,
             )
           : null,
-      fillColor:
-          readOnly ? const Color(0xFF1D2132) : const Color(0xFF1C1F2A),
+      fillColor: readOnly ? const Color(0xFF1D2132) : const Color(0xFF1C1F2A),
       borderColor: readOnly
           ? const Color(0xFF2C3249)
           : Colors.white.withValues(alpha: 0.1),
       focusedBorderColor: AppColor.white,
       borderRadius: BorderRadius.circular(16),
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
     );
   }
 }

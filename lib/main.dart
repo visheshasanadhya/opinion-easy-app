@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:opinion_easy/controller/theme_controller.dart';
 import 'package:opinion_easy/core/admob/admob.dart';
 import 'package:opinion_easy/data/service/fcm_service.dart';
 import 'package:opinion_easy/data/service/internet_monitor.dart';
@@ -30,13 +31,16 @@ Future<void> main() async {
   }
 
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
+    SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
       systemNavigationBarColor: AppColor.scaffold,
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
+
+  final themeController = Get.put(ThemeController(), permanent: true);
+  await themeController.initTheme();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await FCMService.initializeLocalNotifications();
@@ -88,12 +92,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
-      title: 'Opinion Easy',
-      debugShowCheckedModeBanner: false,
-      enableLog: false,
-      theme: AppTheme.darkTheme(context),
-      getPages: pagePath,
+    final themeController = Get.find<ThemeController>();
+    return Obx(
+      () => GetMaterialApp(
+        title: 'Opinion Easy',
+        debugShowCheckedModeBanner: false,
+        enableLog: false,
+        theme: AppTheme.lightTheme(context),
+        darkTheme: AppTheme.darkTheme(context),
+        themeMode: themeController.themeMode.value,
+        getPages: pagePath,
+      ),
     );
   }
 }

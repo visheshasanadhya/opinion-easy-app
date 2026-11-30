@@ -231,7 +231,7 @@ class ProfileController extends GetxController {
                     Get.back();
                   },
                 ),
-                const Divider(color: AppColor.borderLight),
+                Divider(color: AppColor.borderLight),
                 ListTile(
                   leading: const Icon(Icons.photo_library),
                   title: const Text("Choose from gallery"),

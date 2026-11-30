@@ -53,8 +53,7 @@ class _PollResultWidgetState extends State<PollResultWidget>
   int get _yesPercent =>
       widget.yesPercentage?.round() ?? (_yesRatio * 100).round();
   int get _noPercent =>
-      widget.noPercentage?.round() ??
-      (_total == 0 ? 0 : (100 - _yesPercent));
+      widget.noPercentage?.round() ?? (_total == 0 ? 0 : (100 - _yesPercent));
 
   @override
   void initState() {
@@ -121,7 +120,7 @@ class _PollResultWidgetState extends State<PollResultWidget>
                   border: Border.all(color: AppColor.borderFaint),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(
+                child: Icon(
                   Icons.bar_chart_rounded,
                   size: 18,
                   color: AppColor.textGrey,
@@ -138,7 +137,8 @@ class _PollResultWidgetState extends State<PollResultWidget>
               ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: AppColor.cardAlt,
                   borderRadius: BorderRadius.circular(20),
@@ -147,7 +147,7 @@ class _PollResultWidgetState extends State<PollResultWidget>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.how_to_vote_outlined,
                       size: 13,
                       color: AppColor.textGrey,

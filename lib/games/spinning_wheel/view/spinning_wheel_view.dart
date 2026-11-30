@@ -140,7 +140,8 @@ class SpinningWheelView extends StatelessWidget {
                   const SizedBox(
                     height: 310,
                     child: Center(
-                      child: CircularProgressIndicator(color: Color(0xFF7C4DFF)),
+                      child:
+                          CircularProgressIndicator(color: Color(0xFF7C4DFF)),
                     ),
                   ),
 
@@ -151,18 +152,18 @@ class SpinningWheelView extends StatelessWidget {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed:
-                        controller.isSpinning.value ||
-                                controller.spinsRemaining.value <= 0
-                            ? null
-                            : () => controller.onSpinTap(),
+                    onPressed: controller.isSpinning.value ||
+                            controller.spinsRemaining.value <= 0
+                        ? null
+                        : () => controller.onSpinTap(),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF7C4DFF),
                       disabledBackgroundColor:
                           const Color(0xFF7C4DFF).withValues(alpha: 0.4),
                       foregroundColor: Colors.white,
                       elevation: 6,
-                      shadowColor: const Color(0xFF7C4DFF).withValues(alpha: 0.5),
+                      shadowColor:
+                          const Color(0xFF7C4DFF).withValues(alpha: 0.5),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(26),
                       ),

@@ -18,9 +18,8 @@ class HistoryService {
 
       return {
         "answers": answers.map((json) => HistoryModel.fromJson(json)).toList(),
-        "redeem_requests": redeemRequests
-            .map((json) => RedeemModel.fromJson(json))
-            .toList(),
+        "redeem_requests":
+            redeemRequests.map((json) => RedeemModel.fromJson(json)).toList(),
       };
     } else {
       throw Exception('Failed to fetch history');

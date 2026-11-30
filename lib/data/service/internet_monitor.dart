@@ -22,7 +22,8 @@ class InternetMonitor {
     final results = await Connectivity().checkConnectivity();
     wasOffline = results.every((r) => r == ConnectivityResult.none);
 
-    debugPrint('[InternetMonitor] Initial state: ${wasOffline ? "OFFLINE" : "ONLINE"}');
+    debugPrint(
+        '[InternetMonitor] Initial state: ${wasOffline ? "OFFLINE" : "ONLINE"}');
 
     if (wasOffline) {
       WidgetsBinding.instance.addPostFrameCallback(
@@ -100,8 +101,8 @@ class OfflineDialog extends StatelessWidget {
       child: Dialog(
         backgroundColor: AppColor.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: const Padding(
-          padding: EdgeInsets.all(28),
+        child: Padding(
+          padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

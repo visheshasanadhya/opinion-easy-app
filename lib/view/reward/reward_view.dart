@@ -401,7 +401,7 @@ class _RewardViewState extends State<RewardView> {
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.account_balance_wallet_outlined,
                       color: AppColor.textGrey,
                       size: 15,
@@ -501,7 +501,7 @@ class _RewardViewState extends State<RewardView> {
                     placeholder: (_, __) => Container(color: AppColor.cardAlt),
                     errorWidget: (_, __, ___) => Container(
                       color: AppColor.cardAlt,
-                      child: const Icon(
+                      child: Icon(
                         Icons.image_not_supported_outlined,
                         color: AppColor.textGrey,
                         size: 28,
@@ -676,7 +676,7 @@ class _RewardViewState extends State<RewardView> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.info_outline,
                       color: AppColor.textGrey,
                       size: 16,

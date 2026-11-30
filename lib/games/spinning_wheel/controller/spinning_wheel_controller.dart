@@ -73,14 +73,70 @@ class SpinningWheelController extends GetxController {
 
   void _buildFallbackSegments() {
     final defaultData = [
-      SpinSegmentModel(id: 1, segmentIndex: 0, label: '10', points: 10, color: const Color(0xFFE11D48), textColor: Colors.white, isActive: true),
-      SpinSegmentModel(id: 2, segmentIndex: 1, label: '20', points: 20, color: Colors.white, textColor: const Color(0xFF7C3AED), isActive: true),
-      SpinSegmentModel(id: 3, segmentIndex: 2, label: '30', points: 30, color: const Color(0xFF7C3AED), textColor: Colors.white, isActive: true),
-      SpinSegmentModel(id: 4, segmentIndex: 3, label: '40', points: 40, color: Colors.white, textColor: const Color(0xFF7C3AED), isActive: true),
-      SpinSegmentModel(id: 5, segmentIndex: 4, label: '50', points: 50, color: const Color(0xFF2563EB), textColor: Colors.white, isActive: true),
-      SpinSegmentModel(id: 6, segmentIndex: 5, label: '60', points: 60, color: Colors.white, textColor: const Color(0xFF7C3AED), isActive: true),
-      SpinSegmentModel(id: 7, segmentIndex: 6, label: '70', points: 70, color: const Color(0xFF6366F1), textColor: Colors.white, isActive: true),
-      SpinSegmentModel(id: 8, segmentIndex: 7, label: '80', points: 80, color: Colors.white, textColor: const Color(0xFF7C3AED), isActive: true),
+      SpinSegmentModel(
+          id: 1,
+          segmentIndex: 0,
+          label: '10',
+          points: 10,
+          color: const Color(0xFFE11D48),
+          textColor: Colors.white,
+          isActive: true),
+      SpinSegmentModel(
+          id: 2,
+          segmentIndex: 1,
+          label: '20',
+          points: 20,
+          color: Colors.white,
+          textColor: const Color(0xFF7C3AED),
+          isActive: true),
+      SpinSegmentModel(
+          id: 3,
+          segmentIndex: 2,
+          label: '30',
+          points: 30,
+          color: const Color(0xFF7C3AED),
+          textColor: Colors.white,
+          isActive: true),
+      SpinSegmentModel(
+          id: 4,
+          segmentIndex: 3,
+          label: '40',
+          points: 40,
+          color: Colors.white,
+          textColor: const Color(0xFF7C3AED),
+          isActive: true),
+      SpinSegmentModel(
+          id: 5,
+          segmentIndex: 4,
+          label: '50',
+          points: 50,
+          color: const Color(0xFF2563EB),
+          textColor: Colors.white,
+          isActive: true),
+      SpinSegmentModel(
+          id: 6,
+          segmentIndex: 5,
+          label: '60',
+          points: 60,
+          color: Colors.white,
+          textColor: const Color(0xFF7C3AED),
+          isActive: true),
+      SpinSegmentModel(
+          id: 7,
+          segmentIndex: 6,
+          label: '70',
+          points: 70,
+          color: const Color(0xFF6366F1),
+          textColor: Colors.white,
+          isActive: true),
+      SpinSegmentModel(
+          id: 8,
+          segmentIndex: 7,
+          label: '80',
+          points: 80,
+          color: Colors.white,
+          textColor: const Color(0xFF7C3AED),
+          isActive: true),
     ];
     segments.assignAll(defaultData);
     _buildWheelSegments();
@@ -162,7 +218,8 @@ class SpinningWheelController extends GetxController {
           messageText: Text(
             result.message ?? "Spin failed. Please try again.",
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.w600),
           ),
           backgroundColor: Colors.redAccent,
           snackPosition: SnackPosition.BOTTOM,

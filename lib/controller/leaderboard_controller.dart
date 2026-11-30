@@ -102,7 +102,8 @@ class LeaderboardController extends GetxController {
     }
     try {
       isLoading(true);
-      LeaderboardModel result = await leaderboardService.fetchTopperList(whichTopper);
+      LeaderboardModel result =
+          await leaderboardService.fetchTopperList(whichTopper);
       allTimeModel.value = result;
     } catch (e) {
       if (InternetMonitor.isNetworkError(e)) return;

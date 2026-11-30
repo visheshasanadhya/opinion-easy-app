@@ -40,8 +40,7 @@ class SpinWheelData {
       maxDailySpins: (json['max_daily_spins'] as num?)?.toInt() ?? 3,
       spinsUsedToday: (json['spins_used_today'] as num?)?.toInt() ?? 0,
       spinsRemaining: (json['spins_remaining'] as num?)?.toInt() ?? 0,
-      segments:
-          (json['segments'] as List<dynamic>?)
+      segments: (json['segments'] as List<dynamic>?)
               ?.map((item) => SpinSegmentModel.fromJson(item))
               .toList() ??
           [],

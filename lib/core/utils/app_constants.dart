@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:opinion_easy/controller/theme_controller.dart';
 
 export 'app_asset.dart';
 
@@ -8,22 +10,45 @@ export 'app_asset.dart';
 class AppColor {
   AppColor._();
 
+  static bool get _isDark {
+    try {
+      if (Get.isRegistered<ThemeController>()) {
+        return ThemeController.to.isDark;
+      }
+      return WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+          Brightness.dark;
+    } catch (_) {
+      return true;
+    }
+  }
+
   // Backgrounds
-  static const Color scaffold = Color(0xFF000000);
-  static const Color card = Color(0xFF141414);
-  static const Color cardAlt = Color(0xFF1A1A1A);
-  static const Color cardLight = Color(0xFF242424);
+  static Color get scaffold =>
+      _isDark ? const Color(0xFF000000) : const Color(0xFFF4F6F8);
+  static Color get card =>
+      _isDark ? const Color(0xFF141414) : const Color(0xFFFFFFFF);
+  static Color get cardAlt =>
+      _isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF1F5F9);
+  static Color get cardLight =>
+      _isDark ? const Color(0xFF242424) : const Color(0xFFE2E8F0);
 
   // Text
-  static const Color textWhite = Color(0xFFFFFFFF);
-  static const Color textGrey = Color(0xFF9E9E9E);
-  static const Color textMuted = Color(0xFF757575);
-  static const Color textDisabled = Color(0xFF616161);
+  static Color get textWhite =>
+      _isDark ? const Color(0xFFFFFFFF) : const Color(0xFF0F172A);
+  static Color get textGrey =>
+      _isDark ? const Color(0xFF9E9E9E) : const Color(0xFF64748B);
+  static Color get textMuted =>
+      _isDark ? const Color(0xFF757575) : const Color(0xFF94A3B8);
+  static Color get textDisabled =>
+      _isDark ? const Color(0xFF616161) : const Color(0xFFCBD5E1);
 
   // Borders
-  static const Color borderFaint = Color(0x14FFFFFF); //  8%
-  static const Color borderLight = Color(0x1AFFFFFF); // 10%
-  static const Color borderStrong = Color(0xFFFFFFFF); // 100%
+  static Color get borderFaint =>
+      _isDark ? const Color(0x14FFFFFF) : const Color(0x14000000);
+  static Color get borderLight =>
+      _isDark ? const Color(0x1AFFFFFF) : const Color(0x1A000000);
+  static Color get borderStrong =>
+      _isDark ? const Color(0xFFFFFFFF) : const Color(0xFF0F172A);
 
   // Brand
   static const Color blue = Color(0xFF4A90E2);
@@ -45,8 +70,10 @@ class AppColor {
   static const Color transparent = Colors.transparent;
 
   // Shimmer
-  static const Color shimmerBase = Color(0xFF1E1E1E);
-  static const Color shimmerHighlight = Color(0xFF2A2A2A);
+  static Color get shimmerBase =>
+      _isDark ? const Color(0xFF1E1E1E) : const Color(0xFFE2E8F0);
+  static Color get shimmerHighlight =>
+      _isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF8FAFC);
 
   // Gradients
   static const List<Color> gradientNotif = [
@@ -55,8 +82,9 @@ class AppColor {
   ];
 
   // Helpers
-  static Color whiteOp(double opacity) =>
-      Colors.white.withValues(alpha: opacity);
+  static Color whiteOp(double opacity) => _isDark
+      ? Colors.white.withValues(alpha: opacity)
+      : const Color(0xFF0F172A).withValues(alpha: opacity);
   static Color blackOp(double opacity) =>
       Colors.black.withValues(alpha: opacity);
 }
@@ -68,112 +96,112 @@ class AppText {
   AppText._();
 
   // Display
-  static const TextStyle display = TextStyle(
-    fontSize: 42,
-    fontWeight: FontWeight.w800,
-    color: AppColor.textWhite,
-    letterSpacing: -1.5,
-    height: 1,
-  );
-  static const TextStyle displayMd = TextStyle(
-    fontSize: 38,
-    fontWeight: FontWeight.w800,
-    color: AppColor.textWhite,
-    letterSpacing: -1.5,
-  );
+  static TextStyle get display => TextStyle(
+        fontSize: 42,
+        fontWeight: FontWeight.w800,
+        color: AppColor.textWhite,
+        letterSpacing: -1.5,
+        height: 1,
+      );
+  static TextStyle get displayMd => TextStyle(
+        fontSize: 38,
+        fontWeight: FontWeight.w800,
+        color: AppColor.textWhite,
+        letterSpacing: -1.5,
+      );
 
   // Headings
-  static const TextStyle h1 = TextStyle(
-    fontSize: 24,
-    fontWeight: FontWeight.w700,
-    color: AppColor.textWhite,
-    letterSpacing: -0.5,
-  );
-  static const TextStyle h2 = TextStyle(
-    fontSize: 20,
-    fontWeight: FontWeight.w700,
-    color: AppColor.textWhite,
-  );
-  static const TextStyle h3 = TextStyle(
-    fontSize: 18,
-    fontWeight: FontWeight.w700,
-    color: AppColor.textWhite,
-    letterSpacing: -0.3,
-  );
-  static const TextStyle h4 = TextStyle(
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-    color: AppColor.textWhite,
-  );
+  static TextStyle get h1 => TextStyle(
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+        color: AppColor.textWhite,
+        letterSpacing: -0.5,
+      );
+  static TextStyle get h2 => TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        color: AppColor.textWhite,
+      );
+  static TextStyle get h3 => TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: AppColor.textWhite,
+        letterSpacing: -0.3,
+      );
+  static TextStyle get h4 => TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: AppColor.textWhite,
+      );
 
   // Body
-  static const TextStyle body = TextStyle(
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-    color: AppColor.textWhite,
-  );
-  static const TextStyle bodyMd = TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-    color: AppColor.textWhite,
-  );
-  static const TextStyle bodySm = TextStyle(
-    fontSize: 13,
-    fontWeight: FontWeight.w500,
-    color: AppColor.textWhite,
-  );
+  static TextStyle get body => TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        color: AppColor.textWhite,
+      );
+  static TextStyle get bodyMd => TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: AppColor.textWhite,
+      );
+  static TextStyle get bodySm => TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        color: AppColor.textWhite,
+      );
 
   // Labels
-  static const TextStyle label = TextStyle(
-    fontSize: 13,
-    fontWeight: FontWeight.w500,
-    color: AppColor.textWhite,
-  );
-  static const TextStyle labelSm = TextStyle(
-    fontSize: 12,
-    fontWeight: FontWeight.w600,
-    color: AppColor.textWhite,
-  );
+  static TextStyle get label => TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        color: AppColor.textWhite,
+      );
+  static TextStyle get labelSm => TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: AppColor.textWhite,
+      );
 
   // Micro badge ("YOUR ANSWER", "LIVE")
-  static const TextStyle micro = TextStyle(
-    fontSize: 10,
-    fontWeight: FontWeight.w700,
-    color: AppColor.black,
-    letterSpacing: 0.4,
-  );
+  static TextStyle get micro => TextStyle(
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
+        color: AppColor._isDark ? AppColor.black : AppColor.white,
+        letterSpacing: 0.4,
+      );
 
   // Muted
-  static const TextStyle caption = TextStyle(
-    fontSize: 13,
-    fontWeight: FontWeight.w400,
-    color: AppColor.textGrey,
-    height: 1.5,
-  );
-  static const TextStyle captionSm = TextStyle(
-    fontSize: 12,
-    fontWeight: FontWeight.w400,
-    color: AppColor.textGrey,
-    height: 1.4,
-  );
-  static const TextStyle hint = TextStyle(
-    fontSize: 13,
-    fontWeight: FontWeight.w600,
-    color: AppColor.textMuted,
-    letterSpacing: 0.3,
-  );
+  static TextStyle get caption => TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w400,
+        color: AppColor.textGrey,
+        height: 1.5,
+      );
+  static TextStyle get captionSm => TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w400,
+        color: AppColor.textGrey,
+        height: 1.4,
+      );
+  static TextStyle get hint => TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: AppColor.textMuted,
+        letterSpacing: 0.3,
+      );
 
   // Numbers
-  static const TextStyle points = TextStyle(
-    fontSize: 17,
-    fontWeight: FontWeight.w700,
-    color: AppColor.textWhite,
-  );
-  static const TextStyle pointsSm = TextStyle(
-    fontSize: 13,
-    fontWeight: FontWeight.w700,
-    color: AppColor.textWhite,
-  );
+  static TextStyle get points => TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.w700,
+        color: AppColor.textWhite,
+      );
+  static TextStyle get pointsSm => TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: AppColor.textWhite,
+      );
 
   // Helpers
   static TextStyle colored(TextStyle style, Color color) =>
@@ -207,7 +235,7 @@ class AppDeco {
       );
 
   /// Circle with border — icon containers, avatar rings
-  static BoxDecoration get circleBorder => const BoxDecoration(
+  static BoxDecoration get circleBorder => BoxDecoration(
         shape: BoxShape.circle,
         border: Border.fromBorderSide(
           BorderSide(color: AppColor.borderLight, width: 1.5),

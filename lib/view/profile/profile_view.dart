@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:opinion_easy/controller/theme_controller.dart';
 import 'package:opinion_easy/core/admob/ad_widgets.dart';
 import 'package:opinion_easy/controller/history_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
@@ -52,6 +53,29 @@ class ProfileView extends StatelessWidget {
                         Icons.account_balance_outlined,
                         "Bank Details",
                         () => Get.toNamed('/bank'),
+                      ),
+                      _item(
+                        Icons.palette_outlined,
+                        "Appearance",
+                        () => _showAppearanceSheet(context),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Obx(() => Text(
+                                  ThemeController.to.themeModeName,
+                                  style: AppText.caption.copyWith(
+                                    color: AppColor.textGrey,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                )),
+                            const SizedBox(width: 8),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 13,
+                              color: AppColor.textGrey,
+                            ),
+                          ],
+                        ),
                       ),
                     ]),
                     VS(22),
@@ -133,7 +157,7 @@ class ProfileView extends StatelessWidget {
                       : null,
                 ),
                 child: !hasImage
-                    ? const Icon(
+                    ? Icon(
                         Icons.person,
                         size: 32,
                         color: AppColor.textGrey,
@@ -171,7 +195,7 @@ class ProfileView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: AppColor.borderStrong),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.edit_outlined,
                 size: 18,
                 color: AppColor.textWhite,
@@ -195,7 +219,7 @@ class ProfileView extends StatelessWidget {
           color: AppColor.card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDeco.radius),
-            side: const BorderSide(color: AppColor.borderFaint),
+            side: BorderSide(color: AppColor.borderFaint),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -234,7 +258,7 @@ class ProfileView extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: AppColor.borderLight),
         ),
-        child: const Icon(
+        child: Icon(
           Icons.ios_share_rounded,
           color: AppColor.textGrey,
           size: 18,
@@ -279,7 +303,7 @@ class ProfileView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: AppColor.borderLight),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.copy_rounded,
                     size: 20,
                     color: AppColor.borderStrong,
@@ -296,7 +320,7 @@ class ProfileView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: AppColor.borderLight),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.share_rounded,
                     size: 20,
                     color: AppColor.borderStrong,
@@ -307,7 +331,7 @@ class ProfileView extends StatelessWidget {
           ),
         );
       }),
-      trailing: const Icon(
+      trailing: Icon(
         Icons.arrow_forward_ios_rounded,
         size: 13,
         color: AppColor.textGrey,
@@ -331,7 +355,8 @@ class ProfileView extends StatelessWidget {
     );
   }
 
-  Widget _item(IconData icon, String title, VoidCallback onTap) {
+  Widget _item(IconData icon, String title, VoidCallback onTap,
+      {Widget? trailing}) {
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
@@ -344,12 +369,194 @@ class ProfileView extends StatelessWidget {
         child: Icon(icon, color: AppColor.textGrey, size: 18),
       ),
       title: Text(title, style: AppText.bodyMd),
-      trailing: const Icon(
-        Icons.arrow_forward_ios_rounded,
-        size: 13,
-        color: AppColor.textGrey,
-      ),
+      trailing: trailing ??
+          Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 13,
+            color: AppColor.textGrey,
+          ),
     );
+  }
+
+  void _showAppearanceSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColor.card,
+      barrierColor: AppColor.blackOp(0.60),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Drag handle
+                Center(
+                  child: Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColor.textGrey.withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+
+                // Title
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF7C3AED).withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.palette_rounded,
+                        color: Color(0xFF7C3AED),
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Appearance",
+                          style:
+                              AppText.h3.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          "Choose how Opinion Easy looks to you",
+                          style: AppText.captionSm,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                // Theme Options
+                _buildThemeOption(
+                  context,
+                  title: "System Default",
+                  subtitle: "Match your device's system appearance",
+                  icon: Icons.brightness_auto_rounded,
+                  mode: ThemeMode.system,
+                ),
+                const SizedBox(height: 10),
+                _buildThemeOption(
+                  context,
+                  title: "Light Mode",
+                  subtitle: "Clean, bright appearance with high contrast",
+                  icon: Icons.light_mode_rounded,
+                  mode: ThemeMode.light,
+                ),
+                const SizedBox(height: 10),
+                _buildThemeOption(
+                  context,
+                  title: "Dark Mode",
+                  subtitle: "Sleek, dark appearance easy on your eyes",
+                  icon: Icons.dark_mode_rounded,
+                  mode: ThemeMode.dark,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildThemeOption(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required ThemeMode mode,
+  }) {
+    return Obx(() {
+      final isSelected = ThemeController.to.themeMode.value == mode;
+
+      return InkWell(
+        onTap: () {
+          ThemeController.to.setThemeMode(mode);
+          Navigator.pop(context);
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? const Color(0xFF7C3AED).withValues(alpha: 0.12)
+                : AppColor.cardAlt,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color:
+                  isSelected ? const Color(0xFF7C3AED) : AppColor.borderLight,
+              width: isSelected ? 1.8 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isSelected ? const Color(0xFF7C3AED) : AppColor.card,
+                ),
+                child: Icon(
+                  icon,
+                  size: 20,
+                  color: isSelected ? Colors.white : AppColor.textGrey,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppText.bodyMd.copyWith(
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.w600,
+                        color: isSelected
+                            ? const Color(0xFF7C3AED)
+                            : AppColor.textWhite,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: AppText.captionSm,
+                    ),
+                  ],
+                ),
+              ),
+              if (isSelected)
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Color(0xFF7C3AED),
+                  size: 22,
+                )
+              else
+                Icon(
+                  Icons.radio_button_unchecked_rounded,
+                  color: AppColor.textGrey.withValues(alpha: 0.4),
+                  size: 20,
+                ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 
   void _showLogoutDialog(BuildContext context) {

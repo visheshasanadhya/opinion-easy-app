@@ -86,7 +86,8 @@ class _ConfirmAnswerDialogState extends State<ConfirmAnswerDialog> {
                 decoration: BoxDecoration(
                   color: accentColor.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
-                  border: Border.all(color: accentColor.withValues(alpha: 0.25)),
+                  border:
+                      Border.all(color: accentColor.withValues(alpha: 0.25)),
                 ),
                 child: Icon(
                   isYes
@@ -99,7 +100,7 @@ class _ConfirmAnswerDialogState extends State<ConfirmAnswerDialog> {
               const SizedBox(height: 14),
 
               // ── Title ─────────────────────────────────
-              const Text(
+              Text(
                 "Confirm Selection",
                 style: TextStyle(
                   fontSize: 20,
@@ -114,7 +115,7 @@ class _ConfirmAnswerDialogState extends State<ConfirmAnswerDialog> {
               RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     color: AppColor.textMuted,
                     height: 1.5,
@@ -173,7 +174,7 @@ class _ConfirmAnswerDialogState extends State<ConfirmAnswerDialog> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         "Cancel",
                         style: TextStyle(
                           color: AppColor.textGrey,
@@ -233,7 +234,7 @@ class _ConfirmAnswerDialogState extends State<ConfirmAnswerDialog> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
+        Text(
           "label",
           style: TextStyle(
             fontSize: 11,

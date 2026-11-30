@@ -255,7 +255,8 @@ class _WalletViewState extends State<WalletView> {
               decoration: BoxDecoration(
                 color: AppColor.orange.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColor.orange.withValues(alpha: 0.35)),
+                border:
+                    Border.all(color: AppColor.orange.withValues(alpha: 0.35)),
               ),
               child: const Icon(
                 Icons.card_giftcard_rounded,
@@ -284,7 +285,7 @@ class _WalletViewState extends State<WalletView> {
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.account_balance_wallet_outlined,
                     color: AppColor.textGrey,
                     size: 14,

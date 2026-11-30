@@ -68,7 +68,7 @@ class AppShimmer extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColor.shimmerBase,
           shape: BoxShape.circle,
         ),
@@ -206,7 +206,7 @@ class AppShimmer extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             "Loading ad...",
             style: TextStyle(color: AppColor.textMuted, fontSize: 12),
           ),

@@ -22,7 +22,8 @@ class GoogleAuthService {
       await _googleSignIn.signOut(); // Always show account picker
       final account = await _googleSignIn.signIn();
       if (account == null) {
-        debugPrint("⚠️ [GoogleAuthService] User cancelled Google account picker");
+        debugPrint(
+            "⚠️ [GoogleAuthService] User cancelled Google account picker");
         return null;
       }
 
@@ -31,11 +32,14 @@ class GoogleAuthService {
       final idToken = auth.idToken;
       final accessToken = auth.accessToken;
 
-      debugPrint("🔑 [GoogleAuthService] idToken received: ${idToken != null ? 'YES (${idToken.substring(0, 15)}...)' : 'NULL'}");
-      debugPrint("🔑 [GoogleAuthService] accessToken received: ${accessToken != null ? 'YES' : 'NULL'}");
+      debugPrint(
+          "🔑 [GoogleAuthService] idToken received: ${idToken != null ? 'YES (${idToken.substring(0, 15)}...)' : 'NULL'}");
+      debugPrint(
+          "🔑 [GoogleAuthService] accessToken received: ${accessToken != null ? 'YES' : 'NULL'}");
 
       if (idToken == null) {
-        throw Exception("Google did not return an idToken. Please ensure the Web Client ID is configured correctly.");
+        throw Exception(
+            "Google did not return an idToken. Please ensure the Web Client ID is configured correctly.");
       }
 
       return {
@@ -77,7 +81,8 @@ class GoogleAuthService {
       },
       body: jsonEncode(body),
     );
-    debugPrint("🌐 [GoogleAuthService] Response status: ${response.statusCode}");
+    debugPrint(
+        "🌐 [GoogleAuthService] Response status: ${response.statusCode}");
     debugPrint("🌐 [GoogleAuthService] Response body: ${response.body}");
     return jsonDecode(response.body);
   }

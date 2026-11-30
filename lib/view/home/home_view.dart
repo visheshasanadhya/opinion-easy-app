@@ -139,11 +139,11 @@ class _HomeViewState extends State<HomeView> {
                       placeholder: (_, __) =>
                           Container(color: AppColor.cardAlt),
                       errorWidget: (_, __, ___) =>
-                          const Icon(Icons.person, color: AppColor.textGrey),
+                          Icon(Icons.person, color: AppColor.textGrey),
                     )
                   : Container(
                       color: AppColor.cardAlt,
-                      child: const Icon(Icons.person, color: AppColor.textGrey),
+                      child: Icon(Icons.person, color: AppColor.textGrey),
                     ),
             ),
           );
@@ -266,7 +266,7 @@ class _HomeViewState extends State<HomeView> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
+                Icon(
                   Icons.campaign_outlined,
                   color: AppColor.textGrey,
                   size: 40,
@@ -306,7 +306,7 @@ class _HomeViewState extends State<HomeView> {
                     AppShimmer.box(height: sw * 0.46, radius: 0),
                 errorWidget: (_, __, ___) => Container(
                   color: AppColor.cardAlt,
-                  child: const Icon(
+                  child: Icon(
                     Icons.broken_image_rounded,
                     color: AppColor.textDisabled,
                     size: 40,
@@ -346,7 +346,7 @@ class _HomeViewState extends State<HomeView> {
                           AppShimmer.box(height: sw * 0.46, radius: 0),
                       errorWidget: (_, __, ___) => Container(
                         color: AppColor.cardAlt,
-                        child: const Icon(
+                        child: Icon(
                           Icons.broken_image_rounded,
                           color: AppColor.textDisabled,
                           size: 40,
@@ -404,7 +404,7 @@ class _HomeViewState extends State<HomeView> {
             padding: const EdgeInsets.all(40),
             child: Column(
               children: [
-                const Icon(
+                Icon(
                   Icons.category_outlined,
                   size: 48,
                   color: AppColor.textDisabled,
@@ -461,7 +461,7 @@ class _HomeViewState extends State<HomeView> {
                             height: 48,
                             fit: BoxFit.contain,
                             placeholder: (_, __) => const SizedBox(),
-                            errorWidget: (_, __, ___) => const Icon(
+                            errorWidget: (_, __, ___) => Icon(
                               Icons.category,
                               color: AppColor.textGrey,
                               size: 24,
@@ -504,7 +504,7 @@ class _HomeViewState extends State<HomeView> {
                         ),
                       ),
                       HS(10),
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward_ios,
                         color: AppColor.textGrey,
                         size: 14,

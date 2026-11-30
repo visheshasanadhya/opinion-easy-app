@@ -54,7 +54,8 @@ class ApiClient {
     Map<String, String>? headers,
   }) async {
     if (InternetMonitor.isOffline) {
-      debugPrint("⚠️ [ApiClient] Suppressed GET (public) $url (Device is offline)");
+      debugPrint(
+          "⚠️ [ApiClient] Suppressed GET (public) $url (Device is offline)");
       throw const SocketException("Network is unreachable");
     }
     try {

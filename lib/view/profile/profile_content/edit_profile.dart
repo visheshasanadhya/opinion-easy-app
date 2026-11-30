@@ -93,7 +93,7 @@ class EditProfileView extends StatelessWidget {
                                       : null,
                               child: (imageFile == null &&
                                       (imageUrl == null || imageUrl.isEmpty))
-                                  ? const Icon(
+                                  ? Icon(
                                       Icons.person,
                                       size: 52,
                                       color: AppColor.textGrey,
@@ -195,11 +195,13 @@ class EditProfileView extends StatelessWidget {
                       lastDate: DateTime.now(),
                       builder: (context, child) => Theme(
                         data: Theme.of(context).copyWith(
-                          colorScheme: const ColorScheme.dark(
+                          colorScheme: ColorScheme.dark(
                             primary: AppColor.blue,
                             surface: AppColor.card,
                             onSurface: AppColor.white,
-                          ), dialogTheme: DialogThemeData(backgroundColor: AppColor.card),
+                          ),
+                          dialogTheme:
+                              DialogThemeData(backgroundColor: AppColor.card),
                         ),
                         child: child!,
                       ),
@@ -227,7 +229,7 @@ class EditProfileView extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.calendar_today_outlined,
                             size: 18,
                             color: AppColor.textGrey,
@@ -240,7 +242,8 @@ class EditProfileView extends StatelessWidget {
                                 : controller.selectedDob.value,
                             style: AppText.bodyMd.copyWith(
                               color: controller.selectedDob.value.isEmpty ||
-                                      controller.selectedDob.value == "Enter DOB"
+                                      controller.selectedDob.value ==
+                                          "Enter DOB"
                                   ? AppColor.textGrey
                                   : AppColor.white,
                             ),
@@ -259,8 +262,8 @@ class EditProfileView extends StatelessWidget {
                   readOnly: true,
                   keyboardType: TextInputType.emailAddress,
                   hintText: "example@email.com",
-                  prefixIcon: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 14),
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Icon(
                       Icons.lock_outline_rounded,
                       color: AppColor.textGrey,

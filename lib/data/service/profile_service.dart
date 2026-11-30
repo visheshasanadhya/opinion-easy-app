@@ -47,9 +47,7 @@ class ProfileService {
       'pincode': pincode,
     };
 
-    if (dob.isNotEmpty &&
-        dob != 'Enter DOB' &&
-        dob != 'Select Date of Birth') {
+    if (dob.isNotEmpty && dob != 'Enter DOB' && dob != 'Select Date of Birth') {
       fields['dob'] = dob;
     }
 

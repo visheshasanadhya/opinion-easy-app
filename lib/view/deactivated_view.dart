@@ -25,7 +25,7 @@ class DeactivatedView extends StatelessWidget {
                 const SizedBox(height: 24),
 
                 // Title
-                const Text(
+                Text(
                   "Account Deactivated",
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -37,7 +37,7 @@ class DeactivatedView extends StatelessWidget {
                 const SizedBox(height: 12),
 
                 // Message
-                const Text(
+                Text(
                   "Your account has been deactivated by the admin.\nPlease contact the administrator for assistance.",
                   textAlign: TextAlign.center,
                   style: TextStyle(

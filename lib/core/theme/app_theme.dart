@@ -1,24 +1,55 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:opinion_easy/core/utils/app_constants.dart';
 
 class AppTheme {
   static ThemeData darkTheme(BuildContext context) {
     return ThemeData(
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: AppColor.scaffold,
+      scaffoldBackgroundColor: const Color(0xFF000000),
+      cardColor: const Color(0xFF141414),
       colorScheme: const ColorScheme.dark(
-        primary: AppColor.white,
+        primary: Color(0xFFFFFFFF),
         surface: Color(0xFF141414),
+        secondary: Color(0xFF7C3AED),
       ),
       textTheme: GoogleFonts.poppinsTextTheme(
-        Theme.of(context).textTheme,
+        ThemeData.dark().textTheme,
       ),
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
       appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFF141414),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
+    );
+  }
+
+  static ThemeData lightTheme(BuildContext context) {
+    return ThemeData(
+      brightness: Brightness.light,
+      scaffoldBackgroundColor: const Color(0xFFF4F6F8),
+      cardColor: const Color(0xFFFFFFFF),
+      colorScheme: const ColorScheme.light(
+        primary: Color(0xFF0F172A),
+        surface: Color(0xFFFFFFFF),
+        secondary: Color(0xFF7C3AED),
+      ),
+      textTheme: GoogleFonts.poppinsTextTheme(
+        ThemeData.light().textTheme,
+      ),
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFFFFFFFF),
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,

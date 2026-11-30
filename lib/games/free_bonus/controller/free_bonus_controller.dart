@@ -227,7 +227,8 @@ class FreeBonusController extends GetxController {
           messageText: Text(
             result.message ?? "Could not claim bonus",
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.w600),
           ),
           backgroundColor: Colors.redAccent,
           snackPosition: SnackPosition.BOTTOM,

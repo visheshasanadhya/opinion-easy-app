@@ -66,7 +66,8 @@ class GoogleAuthController extends GetxController {
             await prefs.setString('user_phone', user['phone'] ?? '');
           }
           if (user['referral_code'] != null) {
-            await prefs.setString('user_referral_code', user['referral_code'] ?? '');
+            await prefs.setString(
+                'user_referral_code', user['referral_code'] ?? '');
           }
         }
         await prefs.setBool('is_google_user', true);

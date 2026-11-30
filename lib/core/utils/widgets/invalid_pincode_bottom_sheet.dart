@@ -8,9 +8,9 @@ class InvalidPincodeBottomSheet {
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColor.card,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

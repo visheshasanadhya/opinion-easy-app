@@ -32,10 +32,10 @@ class FCMService {
 
     const DarwinInitializationSettings iosSettings =
         DarwinInitializationSettings(
-          requestAlertPermission: false,
-          requestBadgePermission: false,
-          requestSoundPermission: false,
-        );
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    );
 
     const InitializationSettings initSettings = InitializationSettings(
       android: androidSettings,
@@ -50,8 +50,7 @@ class FCMService {
 
     await flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
+            AndroidFlutterLocalNotificationsPlugin>()
         ?.createNotificationChannel(_channel);
 
     debugPrint('✅ Local notifications initialised');
@@ -89,8 +88,8 @@ class FCMService {
     });
 
     // ── TERMINATED tap ────────────────────────────────────────
-    final RemoteMessage? initial = await FirebaseMessaging.instance
-        .getInitialMessage();
+    final RemoteMessage? initial =
+        await FirebaseMessaging.instance.getInitialMessage();
     if (initial != null) {
       debugPrint('🚀 App launched from terminated via notification');
       await Future.delayed(const Duration(milliseconds: 500));
@@ -127,20 +126,19 @@ class FCMService {
   // ── Private helpers ────────────────────────────────────────
 
   static Future<void> _requestPermission() async {
-    final NotificationSettings settings = await FirebaseMessaging.instance
-        .requestPermission(
-          alert: true,
-          badge: true,
-          sound: true,
-          provisional: false,
-        );
+    final NotificationSettings settings =
+        await FirebaseMessaging.instance.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+      provisional: false,
+    );
     debugPrint('🔔 FCM Permission: ${settings.authorizationStatus}');
 
     if (Platform.isAndroid) {
       await flutterLocalNotificationsPlugin
           .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >()
+              AndroidFlutterLocalNotificationsPlugin>()
           ?.requestNotificationsPermission();
     }
   }

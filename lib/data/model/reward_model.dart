@@ -22,8 +22,6 @@ class RewardModel {
       remainingRedemptions: json['remaining_redemptions'] ?? 0,
     );
   }
-
- 
 }
 
 class RewardItem {

@@ -48,7 +48,6 @@ class AuthService {
         "Content-Type": "application/json",
         "Accept": "application/json",
       },
-
       body: jsonEncode(requestData),
     );
     print("res of forgot ${response.body}");
