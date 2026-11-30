@@ -1,3 +1,4 @@
+import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/data/model/question_model.dart';
 import 'package:opinion_easy/data/service/ques_ans_service.dart';
 import 'package:opinion_easy/data/service/internet_monitor.dart';
@@ -152,14 +153,34 @@ class QuestionController extends GetxController {
           pollResult: updatedPoll,
         );
 
-        Get.snackbar(
-          "Success",
-          response["message"] ?? "Answer submitted!",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green.withValues(alpha: 0.8),
-          colorText: Colors.white,
-          duration: const Duration(milliseconds: 1500),
-        );
+        // Refresh profile to update points and streak
+        if (Get.isRegistered<ProfileController>()) {
+          Get.find<ProfileController>().fetchProfile();
+        }
+
+        final data = response['data'];
+        final streakBonus = data?['streak_bonus'] ?? 0;
+        final streakCount = data?['answer_streak'] ?? 0;
+
+        if (streakBonus is int && streakBonus > 0) {
+          Get.snackbar(
+            "🔥 Streak Bonus!",
+            "You earned +$streakBonus bonus points for reaching a $streakCount-day streak!",
+            snackPosition: SnackPosition.TOP,
+            backgroundColor: const Color(0xFFFF5500),
+            colorText: Colors.white,
+            duration: const Duration(seconds: 3),
+          );
+        } else {
+          Get.snackbar(
+            "Success",
+            response["message"] ?? "Answer submitted!",
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.green.withValues(alpha: 0.8),
+            colorText: Colors.white,
+            duration: const Duration(milliseconds: 1500),
+          );
+        }
 
         // Allow user 1.8 seconds to see their choice & updated poll results before auto-advancing
         await Future.delayed(const Duration(milliseconds: 1800));

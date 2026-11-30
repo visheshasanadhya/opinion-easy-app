@@ -26,6 +26,9 @@ class Data {
   String? profilePic;
   String? lastDailyPoints;
   String? themePreference;
+  int? answerStreak;
+  int? longestStreak;
+  String? lastAnswerDate;
   String? createdAt;
   String? updatedAt;
   Address? address;
@@ -44,6 +47,9 @@ class Data {
     this.profilePic,
     this.lastDailyPoints,
     this.themePreference,
+    this.answerStreak,
+    this.longestStreak,
+    this.lastAnswerDate,
     this.createdAt,
     this.updatedAt,
     this.address,
@@ -68,6 +74,13 @@ class Data {
     profilePic = json['profile_pic']?.toString();
     lastDailyPoints = json['last_daily_points']?.toString();
     themePreference = json['theme_preference']?.toString();
+    answerStreak = json['answer_streak'] is int
+        ? json['answer_streak'] as int
+        : (json['daily_streak'] is int ? json['daily_streak'] as int : int.tryParse(json['answer_streak']?.toString() ?? '0') ?? 0);
+    longestStreak = json['longest_streak'] is int
+        ? json['longest_streak'] as int
+        : int.tryParse(json['longest_streak']?.toString() ?? '0') ?? 0;
+    lastAnswerDate = json['last_answer_date']?.toString();
     createdAt = json['created_at']?.toString();
     updatedAt = json['updated_at']?.toString();
     address =

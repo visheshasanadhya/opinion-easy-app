@@ -1,11 +1,16 @@
+import 'package:flutter/services.dart';
 import 'package:opinion_easy/data/model/categories_model.dart';
 import 'package:opinion_easy/data/service/categories_service.dart';
 import 'package:opinion_easy/data/service/internet_monitor.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class CategoryController extends GetxController {
   var isLoading = false.obs;
   var categories = <CategoriesData>[].obs;
+  final RxSet<int> pinnedIds = <int>{}.obs;
+
+  static const String _pinnedKey = 'user_pinned_categories';
 
   var categName = "Select one by one".obs;
   int categId = 0;
@@ -18,9 +23,51 @@ class CategoryController extends GetxController {
   final CategoriesService categoriesService = CategoriesService();
 
   @override
-  onInit() {
+  void onInit() {
     super.onInit();
+    _loadPinnedIds();
     fetchCategories();
+  }
+
+  Future<void> _loadPinnedIds() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final list = prefs.getStringList(_pinnedKey) ?? [];
+      pinnedIds.assignAll(list.map((e) => int.tryParse(e) ?? 0).where((id) => id > 0));
+    } catch (_) {}
+  }
+
+  bool isPinned(int id) => pinnedIds.contains(id);
+
+  Future<void> togglePin(int id) async {
+    HapticFeedback.mediumImpact();
+    if (pinnedIds.contains(id)) {
+      pinnedIds.remove(id);
+    } else {
+      pinnedIds.add(id);
+    }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_pinnedKey, pinnedIds.map((e) => e.toString()).toList());
+    } catch (_) {}
+  }
+
+  List<CategoriesData> get sortedCategories {
+    if (pinnedIds.isEmpty) return categories;
+
+    final pinned = <CategoriesData>[];
+    final unpinned = <CategoriesData>[];
+
+    for (final c in categories) {
+      if (pinnedIds.contains(c.id ?? 0)) {
+        pinned.add(c);
+      } else {
+        unpinned.add(c);
+      }
+    }
+
+    return [...pinned, ...unpinned];
   }
 
   Future<void> fetchCategories() async {

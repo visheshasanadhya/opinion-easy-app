@@ -11,6 +11,7 @@ class ApiEndpoints {
   static String themePreference = "$baseUrl/theme-preference";
   static String categories = "$baseUrl/categories";
   static String banners = "$baseUrl/banners";
+  static String flashPolls = "$baseUrl/flash-polls";
   static String faqs = "$baseUrl/faqs";
   static String subCategory = "$baseUrl/subcategories";
   static String questions = "$baseUrl/questions";

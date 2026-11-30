@@ -1,9 +1,12 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:opinion_easy/data/service/fcm_token_service.dart';
+import 'package:opinion_easy/view/home/questions_view.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:get/get.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -119,7 +122,7 @@ class FCMService {
           icon: '@mipmap/ic_launcher',
         ),
       ),
-      payload: message.data.toString(),
+      payload: jsonEncode(message.data),
     );
   }
 
@@ -182,18 +185,66 @@ class FCMService {
           presentSound: true,
         ),
       ),
-      payload: message.data.toString(),
+      payload: jsonEncode(message.data),
     );
   }
 
   @pragma('vm:entry-point')
   static void _onNotificationTapped(NotificationResponse response) {
     debugPrint('🔔 Local notification tapped: ${response.payload}');
-    // Add navigation logic here if needed based on payload.
+    if (response.payload != null && response.payload!.isNotEmpty) {
+      try {
+        final Map<String, dynamic> data =
+            Map<String, dynamic>.from(jsonDecode(response.payload!));
+        _routeFromData(data);
+      } catch (e) {
+        debugPrint('⚠️ Error parsing notification payload: $e');
+      }
+    }
   }
 
   static void _handleNotificationNavigation(RemoteMessage message) {
     debugPrint('🗺️ Navigate from notification: ${message.data}');
-    // Example: Get.toNamed(message.data['route']);
+    _routeFromData(message.data);
+  }
+
+  static void _routeFromData(Map<String, dynamic> data) {
+    if (data.isEmpty) return;
+
+    final type = data['type']?.toString().toLowerCase();
+
+    // 1. Flash Poll Reminders
+    if (type == 'flash_poll' || type == 'flash') {
+      final subcategoryId = int.tryParse(data['subcategoryId']?.toString() ??
+              data['subcategory_id']?.toString() ??
+              '0') ??
+          0;
+      final subcategoryName = data['subcategoryName']?.toString() ??
+          data['subcategory_name']?.toString() ??
+          data['title']?.toString() ??
+          'Flash Poll';
+
+      if (subcategoryId > 0) {
+        Get.to(() => QuestionView(
+              subCategName: subcategoryName,
+              categInt: subcategoryId,
+            ));
+        return;
+      }
+    }
+
+    // 2. Daily Streak & Streak Saver Reminders
+    if (type == 'streak' || type == 'streak_saver' || type == 'daily_streak') {
+      Get.offAllNamed('/bottom-nav');
+      return;
+    }
+
+    // 3. Custom Route navigation
+    final route = data['route']?.toString();
+    if (route != null && route.isNotEmpty) {
+      final formattedRoute = route.startsWith('/') ? route : '/$route';
+      Get.toNamed(formattedRoute);
+      return;
+    }
   }
 }

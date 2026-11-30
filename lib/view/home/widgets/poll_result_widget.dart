@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
+import 'package:opinion_easy/view/home/widgets/opinion_share_dialog.dart';
 
 // ── Drop-in Poll Result Card ────────────────────────────────────────────────
 
@@ -268,6 +271,57 @@ class _PollResultWidgetState extends State<PollResultWidget>
                 ),
               ),
             ],
+          ),
+
+          VS(14),
+
+          // ── Share Opinion Card Button ──────────────────────────────
+          InkWell(
+            onTap: () {
+              final profile = Get.isRegistered<ProfileController>()
+                  ? Get.find<ProfileController>().profile.value
+                  : null;
+              OpinionShareDialog.show(
+                context,
+                question: widget.title ?? 'Opinion Poll',
+                userAnswer: widget.winChoice ?? (_yesPercent >= _noPercent ? 'Yes' : 'No'),
+                yesPercent: _yesPercent,
+                noPercent: _noPercent,
+                totalVotes: _total,
+                referralCode: profile?.refferalCode ?? '',
+              );
+            },
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+              decoration: BoxDecoration(
+                color: const Color(0xFF7C4DFF).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: const Color(0xFF7C4DFF).withValues(alpha: 0.3),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.ios_share_rounded,
+                    size: 16,
+                    color: Color(0xFF7C4DFF),
+                  ),
+                  HS(8),
+                  const Text(
+                    "Share Your Opinion Card",
+                    style: TextStyle(
+                      color: Color(0xFF7C4DFF),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

@@ -313,7 +313,7 @@ class _LeaderboardViewState extends State<LeaderboardView>
     return Container(
       width: double.infinity,
       color: AppColor.scaffold,
-      padding: const EdgeInsets.only(top: 16, bottom: 20),
+      padding: const EdgeInsets.only(top: 0, bottom: 20),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -534,8 +534,8 @@ class _LeaderboardViewState extends State<LeaderboardView>
           : ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(
-                20,
-                24,
+                10,
+                14,
                 20,
                 80 + MediaQuery.of(context).padding.bottom,
               ),
@@ -626,9 +626,8 @@ class _LeaderboardViewState extends State<LeaderboardView>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: isDark
-                  ? AppColor.black
-                  : Colors.white.withValues(alpha: 0.2),
+              color:
+                  isDark ? AppColor.black : Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
@@ -684,8 +683,7 @@ class _LeaderboardViewState extends State<LeaderboardView>
             style: ElevatedButton.styleFrom(
               backgroundColor:
                   AppColor.isDark ? AppColor.white : AppColor.primary,
-              foregroundColor:
-                  AppColor.isDark ? AppColor.black : Colors.white,
+              foregroundColor: AppColor.isDark ? AppColor.black : Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppDeco.radius),
