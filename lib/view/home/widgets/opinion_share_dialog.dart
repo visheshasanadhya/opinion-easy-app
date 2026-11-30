@@ -82,16 +82,16 @@ class _OpinionShareDialogState extends State<OpinionShareDialog> {
       final file = await File('${tempDir.path}/opinion_take.png').create();
       await file.writeAsBytes(pngBytes);
 
-      final shareText = "Here's my verdict on Daily Opinion:\n"
+      final shareText = "Here's my verdict on Opinion Easy:\n"
           "\"${widget.question}\"\n"
           "My Answer: ${widget.userAnswer.toUpperCase()} ($_userAgreementPercent% agreed with me!)\n\n"
-          "Vote & Earn points on Daily Opinion: Use code ${widget.referralCode}";
+          "Vote & Earn points on Opinion Easy: Use code ${widget.referralCode}";
 
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
           text: shareText,
-          subject: "My Verdict on Daily Opinion",
+          subject: "My Verdict on Opinion Easy",
         ),
       );
     } catch (e) {
@@ -105,7 +105,7 @@ class _OpinionShareDialogState extends State<OpinionShareDialog> {
   void _copySummary() {
     final text = "Q: ${widget.question}\n"
         "My Take: ${widget.userAnswer.toUpperCase()} ($_userAgreementPercent% agreed)\n"
-        "Join Daily Opinion with code: ${widget.referralCode}";
+        "Join Opinion Easy with code: ${widget.referralCode}";
     Clipboard.setData(ClipboardData(text: text));
     HapticFeedback.lightImpact();
     Get.snackbar("Copied!", "Opinion summary copied to clipboard");
@@ -195,7 +195,7 @@ class _OpinionShareDialogState extends State<OpinionShareDialog> {
                           ),
                           HS(8),
                           const Text(
-                            "DAILY OPINION",
+                            "OPINION EASY",
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 13,
@@ -325,7 +325,7 @@ class _OpinionShareDialogState extends State<OpinionShareDialog> {
                             style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
                           ),
                           Text(
-                            "Share your take on Daily Opinion",
+                            "Share your take on Opinion Easy",
                             style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 10),
                           ),
                         ],

@@ -9,9 +9,9 @@ import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// ── Share Configuration (Edit Here Anytime) ─────────────────────────
-const String shareSubject = "Join Daily Opinion — Use My Referral Code";
+const String shareSubject = "Join Opinion Easy — Use My Referral Code";
 
-const String shareMessageTemplate = "🎉 Join Daily Opinion and earn points!\n\n"
+const String shareMessageTemplate = "🎉 Join Opinion Easy and earn points!\n\n"
     "Use my referral code: {CODE}\n\n"
     "Sign up now and we both earn 100 points when you make your first participation!";
 
@@ -44,7 +44,7 @@ class ReferAndEarnView extends StatelessWidget {
                   ),
                   VS(20),
                   Text(
-                    "Invite Friends & Earn\nDaily Opinion Points",
+                    "Invite Friends & Earn\nOpinion Easy Points",
                     textAlign: TextAlign.center,
                     style: AppText.h2.copyWith(height: 1.3),
                   ),
