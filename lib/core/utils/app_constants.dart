@@ -170,7 +170,7 @@ class AppText {
   static TextStyle get micro => TextStyle(
         fontSize: 10,
         fontWeight: FontWeight.w700,
-        color: AppColor._isDark ? AppColor.black : AppColor.textWhite,
+        color: AppColor.textWhite,
         letterSpacing: 0.4,
       );
 
