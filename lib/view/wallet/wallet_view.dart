@@ -9,7 +9,8 @@ import 'package:opinion_easy/core/utils/widgets/btn_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/data/model/history_model.dart';
-import '../../core/utils/widgets/spacing_widget.dart';
+import 'package:opinion_easy/core/admob/ad_widgets.dart';
+import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 
 class WalletView extends StatefulWidget {
   const WalletView({super.key});
@@ -63,23 +64,32 @@ class _WalletViewState extends State<WalletView> {
         title: "My Wallet",
         showBackButton: false,
       ),
-      body: Obx(() {
-        final loading = historyController.isLoading.value;
-        final noData = historyController.history.isEmpty &&
-            historyController.redeemHistory.isEmpty;
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Obx(() {
+                final loading = historyController.isLoading.value;
+                final noData = historyController.history.isEmpty &&
+                    historyController.redeemHistory.isEmpty;
 
-        if (loading && noData) {
-          return const AppLoader();
-        }
+                if (loading && noData) {
+                  return const AppLoader();
+                }
 
-        return AppRefresh(
-          onRefresh: () async {
-            await historyController.fetchHistory(isRefresh: true);
-            await profileController.fetchProfile();
-          },
-          child: noData ? _buildEmptyState() : _buildContent(),
-        );
-      }),
+                return AppRefresh(
+                  onRefresh: () async {
+                    await historyController.fetchHistory(isRefresh: true);
+                    await profileController.fetchProfile();
+                  },
+                  child: noData ? _buildEmptyState() : _buildContent(),
+                );
+              }),
+            ),
+            const AppBannerAd(),
+          ],
+        ),
+      ),
     );
   }
 

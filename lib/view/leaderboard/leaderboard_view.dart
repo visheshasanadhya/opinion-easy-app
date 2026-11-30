@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:opinion_easy/core/admob/ad_widgets.dart';
 import 'package:opinion_easy/controller/leaderboard_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/app_loader.dart';
@@ -185,13 +186,22 @@ class _LeaderboardViewState extends State<LeaderboardView>
           ),
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildTodayTab(),
-          _buildMonthlyTab(),
-          _buildAllTimeTab(),
-        ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildTodayTab(),
+                  _buildMonthlyTab(),
+                  _buildAllTimeTab(),
+                ],
+              ),
+            ),
+            const AppBannerAd(),
+          ],
+        ),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:opinion_easy/core/admob/ad_widgets.dart';
 import 'package:opinion_easy/controller/history_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
@@ -30,59 +31,69 @@ class ProfileView extends StatelessWidget {
         title: "Profile",
         showBackButton: false,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+      body: SafeArea(
         child: Column(
           children: [
-            _buildProfileCard(),
-            VS(22),
-            _section("Account Settings", [
-              _referItem(),
-              _item(Icons.history_rounded, "History", () {
-                historyController.fetchHistory();
-                Get.toNamed('/history');
-              }),
-              _item(
-                Icons.account_balance_outlined,
-                "Bank Details",
-                () => Get.toNamed('/bank'),
+            Expanded(
+              child: SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+                child: Column(
+                  children: [
+                    _buildProfileCard(),
+                    VS(22),
+                    _section("Account Settings", [
+                      _referItem(),
+                      _item(Icons.history_rounded, "History", () {
+                        historyController.fetchHistory();
+                        Get.toNamed('/history');
+                      }),
+                      _item(
+                        Icons.account_balance_outlined,
+                        "Bank Details",
+                        () => Get.toNamed('/bank'),
+                      ),
+                    ]),
+                    VS(22),
+                    _section("Support & Legal", [
+                      _item(
+                        Icons.info_outline_rounded,
+                        "About Us",
+                        () => Get.toNamed('/about-us'),
+                      ),
+                      _item(
+                        Icons.help_outline_rounded,
+                        "FAQ",
+                        () => Get.toNamed('/faq-view'),
+                      ),
+                      _item(
+                        Icons.support_agent_rounded,
+                        "Help & Support",
+                        () => Get.toNamed('/help'),
+                      ),
+                      _item(
+                        Icons.privacy_tip_outlined,
+                        "Privacy Policy",
+                        () => Get.toNamed('/privacy-policy'),
+                      ),
+                      _item(
+                        Icons.description_outlined,
+                        "Terms & Conditions",
+                        () => Get.toNamed('/terms-and-conditions'),
+                      ),
+                    ]),
+                    VS(28),
+                    // ── Logout button using SecondaryBtnWidget ──────────
+                    PrimaryBtnWidget(
+                      name: "Logout",
+                      onTap: () => _showLogoutDialog(context),
+                    ),
+                    VS(24),
+                  ],
+                ),
               ),
-            ]),
-            VS(22),
-            _section("Support & Legal", [
-              _item(
-                Icons.info_outline_rounded,
-                "About Us",
-                () => Get.toNamed('/about-us'),
-              ),
-              _item(
-                Icons.help_outline_rounded,
-                "FAQ",
-                () => Get.toNamed('/faq-view'),
-              ),
-              _item(
-                Icons.support_agent_rounded,
-                "Help & Support",
-                () => Get.toNamed('/help'),
-              ),
-              _item(
-                Icons.privacy_tip_outlined,
-                "Privacy Policy",
-                () => Get.toNamed('/privacy-policy'),
-              ),
-              _item(
-                Icons.description_outlined,
-                "Terms & Conditions",
-                () => Get.toNamed('/terms-and-conditions'),
-              ),
-            ]),
-            VS(28),
-            // ── Logout button using SecondaryBtnWidget ──────────
-            PrimaryBtnWidget(
-              name: "Logout",
-              onTap: () => _showLogoutDialog(context),
             ),
-            VS(24),
+            const AppBannerAd(),
           ],
         ),
       ),

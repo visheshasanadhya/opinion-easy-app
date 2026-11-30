@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:opinion_easy/core/admob/ad_widgets.dart';
 import 'package:opinion_easy/controller/daily_reward_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/controller/reward_controller.dart';
@@ -20,10 +21,9 @@ class RewardView extends StatefulWidget {
 }
 
 class _RewardViewState extends State<RewardView> {
-  final RewardController rewardController =
-      Get.isRegistered<RewardController>()
-          ? Get.find<RewardController>()
-          : Get.put(RewardController());
+  final RewardController rewardController = Get.isRegistered<RewardController>()
+      ? Get.find<RewardController>()
+      : Get.put(RewardController());
   final ProfileController profileController =
       Get.isRegistered<ProfileController>()
           ? Get.find<ProfileController>()
@@ -46,79 +46,91 @@ class _RewardViewState extends State<RewardView> {
         showBackButton: false,
       ),
       body: SafeArea(
-        child: AppRefresh(
-          onRefresh: () async {
-            await Future.wait([
-              rewardController.fetchRewards(),
-              profileController.fetchProfile(),
-              dailyRewardController.fetchStatus(),
-              freeBonusController.fetchStatus(),
-            ]);
-          },
-          child: CustomScrollView(
-            slivers: [
-              // ── Balance card ─────────────────────────────
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-                  child: _buildBalanceCard(),
-                ),
-              ),
-
-              // ── Daily Reward ─────────────────────────────
-              const SliverToBoxAdapter(
-                child: DailyRewardWidget(),
-              ),
-
-              // ── Games Section (Lucky Spin) ───────────────
-              SliverToBoxAdapter(
-                child: _buildGamesSection(),
-              ),
-
-              // ── Section heading ──────────────────────────
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 14),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.stars_rounded,
-                        color: AppColor.white,
-                        size: 18,
+        child: Column(
+          children: [
+            Expanded(
+              child: AppRefresh(
+                onRefresh: () async {
+                  await Future.wait([
+                    rewardController.fetchRewards(),
+                    profileController.fetchProfile(),
+                    dailyRewardController.fetchStatus(),
+                    freeBonusController.fetchStatus(),
+                  ]);
+                },
+                child: CustomScrollView(
+                  slivers: [
+                    // ── Balance card ─────────────────────────────
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                        child: _buildBalanceCard(),
                       ),
-                      const SizedBox(width: 8),
-                      Text("Available Rewards", style: AppText.h4),
-                    ],
-                  ),
+                    ),
+
+                    // ── Daily Reward ─────────────────────────────
+                    const SliverToBoxAdapter(
+                      child: DailyRewardWidget(),
+                    ),
+
+                    // ── Games Section (Lucky Spin) ───────────────
+                    SliverToBoxAdapter(
+                      child: _buildGamesSection(),
+                    ),
+
+                    // ── Section heading ──────────────────────────
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 14),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.stars_rounded,
+                              color: AppColor.white,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            Text("Available Rewards", style: AppText.h4),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // ── Grid ────────────────────────────────────
+                    Obx(() {
+                      if (rewardController.isLoading.value) {
+                        return _shimmerGrid();
+                      }
+                      final rewards =
+                          rewardController.rewards.value?.data ?? [];
+                      if (rewards.isEmpty) {
+                        return _emptyState();
+                      }
+
+                      return SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                        sliver: SliverGrid(
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            childAspectRatio: 0.72,
+                            crossAxisSpacing: 14,
+                            mainAxisSpacing: 14,
+                          ),
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) =>
+                                _buildRewardCard(context, rewards[index]),
+                            childCount: rewards.length,
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
                 ),
               ),
-
-              // ── Grid ────────────────────────────────────
-              Obx(() {
-                if (rewardController.isLoading.value) return _shimmerGrid();
-                final rewards = rewardController.rewards.value?.data ?? [];
-                if (rewards.isEmpty) return _emptyState();
-
-                return SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 80),
-                  sliver: SliverGrid(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 0.72,
-                          crossAxisSpacing: 14,
-                          mainAxisSpacing: 14,
-                        ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) =>
-                          _buildRewardCard(context, rewards[index]),
-                      childCount: rewards.length,
-                    ),
-                  ),
-                );
-              }),
-            ],
-          ),
+            ),
+            const AppBannerAd(),
+          ],
         ),
       ),
     );
@@ -167,7 +179,8 @@ class _RewardViewState extends State<RewardView> {
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF7E22CE).withValues(alpha: 0.35),
+                          color:
+                              const Color(0xFF7E22CE).withValues(alpha: 0.35),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -228,7 +241,8 @@ class _RewardViewState extends State<RewardView> {
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF6B21A8).withValues(alpha: 0.35),
+                          color:
+                              const Color(0xFF6B21A8).withValues(alpha: 0.35),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -458,9 +472,8 @@ class _RewardViewState extends State<RewardView> {
                             ? null
                             : () => _handleRedeem(context, reward),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: canAfford
-                              ? AppColor.white
-                              : Colors.transparent,
+                          backgroundColor:
+                              canAfford ? AppColor.white : Colors.transparent,
                           disabledBackgroundColor: Colors.transparent,
                           elevation: 0,
                           padding: EdgeInsets.zero,
