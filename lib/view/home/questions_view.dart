@@ -251,33 +251,44 @@ class _QuestionViewState extends State<QuestionView> {
                                     ),
                                     if (question.hasBannerLink)
                                       Container(
-                                        margin: const EdgeInsets.all(8),
+                                        margin: const EdgeInsets.all(10),
                                         padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 4,
+                                          horizontal: 10,
+                                          vertical: 5,
                                         ),
                                         decoration: BoxDecoration(
                                           color: Colors.black
-                                              .withValues(alpha: 0.65),
+                                              .withValues(alpha: 0.72),
                                           borderRadius:
-                                              BorderRadius.circular(10),
+                                              BorderRadius.circular(20),
+                                          border: Border.all(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.18),
+                                          ),
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             const Icon(
-                                              Icons.open_in_new,
+                                              Icons.public,
                                               size: 11,
-                                              color: Colors.white,
+                                              color: Colors.white70,
                                             ),
-                                            HS(4),
+                                            HS(5),
                                             Text(
-                                              'Learn More',
-                                              style: AppText.captionSm.copyWith(
+                                              _cleanDomain(
+                                                  question.bannerLink!),
+                                              style: const TextStyle(
                                                 color: Colors.white,
-                                                fontSize: 10,
+                                                fontSize: 11,
                                                 fontWeight: FontWeight.w600,
                                               ),
+                                            ),
+                                            HS(4),
+                                            const Icon(
+                                              Icons.arrow_outward_rounded,
+                                              size: 10,
+                                              color: Colors.white70,
                                             ),
                                           ],
                                         ),
@@ -290,73 +301,73 @@ class _QuestionViewState extends State<QuestionView> {
 
                           VS(14),
 
-                          // ── Question Text ────────────────────────────
+                          // ── Question Text & Source Link ─────────────
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 18,
-                              vertical: 24,
+                              vertical: 22,
                             ),
                             decoration: BoxDecoration(
                               color: AppColor.cardAlt,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(color: AppColor.borderFaint),
                             ),
-                            child: Text(
-                              question.question,
-                              textAlign: TextAlign.center,
-                              style: AppText.h4.copyWith(height: 1.45),
-                            ),
-                          ),
-
-                          // ── Source Link Button (if available) ────────
-                          if (question.hasBannerLink) ...[
-                            VS(10),
-                            InkWell(
-                              borderRadius: BorderRadius.circular(20),
-                              onTap: () => _openLink(question.bannerLink!),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
+                            child: Column(
+                              children: [
+                                Text(
+                                  question.question,
+                                  textAlign: TextAlign.center,
+                                  style: AppText.h4.copyWith(height: 1.45),
                                 ),
-                                decoration: BoxDecoration(
-                                  color:
-                                      AppColor.primary.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: AppColor.primary
-                                        .withValues(alpha: 0.25),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.link_rounded,
-                                      size: 14,
-                                      color: AppColor.primary,
-                                    ),
-                                    HS(5),
-                                    Text(
-                                      'Source Article',
-                                      style: AppText.captionSm.copyWith(
-                                        color: AppColor.primary,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
+                                if (question.hasBannerLink) ...[
+                                  VS(12),
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(20),
+                                    onTap: () =>
+                                        _openLink(question.bannerLink!),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColor.primary
+                                            .withValues(alpha: 0.08),
+                                        borderRadius:
+                                            BorderRadius.circular(20),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.public,
+                                            size: 13,
+                                            color: AppColor.primary,
+                                          ),
+                                          HS(5),
+                                          Text(
+                                            _cleanDomain(question.bannerLink!),
+                                            style: AppText.captionSm.copyWith(
+                                              color: AppColor.primary,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          HS(4),
+                                          Icon(
+                                            Icons.arrow_outward_rounded,
+                                            size: 11,
+                                            color: AppColor.primary,
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    HS(4),
-                                    const Icon(
-                                      Icons.arrow_outward_rounded,
-                                      size: 11,
-                                      color: AppColor.primary,
-                                    ),
-                                  ],
-                                ),
-                              ),
+                                  ),
+                                ],
+                              ],
                             ),
-                          ],
+                          ),
 
                           if (question.expiryDate != null)
                             _buildExpiryTime(question.expiryDate!),
@@ -804,6 +815,22 @@ class _QuestionViewState extends State<QuestionView> {
       }
     } catch (e) {
       debugPrint('Error launching url: $e');
+    }
+  }
+
+  String _cleanDomain(String link) {
+    try {
+      final clean = link.trim();
+      final uri = Uri.parse(
+        clean.startsWith('http://') || clean.startsWith('https://')
+            ? clean
+            : 'https://$clean',
+      );
+      String host = uri.host;
+      if (host.startsWith('www.')) host = host.substring(4);
+      return host.isNotEmpty ? host : 'Source Article';
+    } catch (_) {
+      return 'Source Article';
     }
   }
 }
