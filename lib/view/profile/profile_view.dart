@@ -10,6 +10,7 @@ import 'package:opinion_easy/core/utils/widgets/btn_widget.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:opinion_easy/view/home/widgets/streak_bottom_sheet.dart';
 import 'package:opinion_easy/view/profile/profile_content/refer_and_earn.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -70,6 +71,7 @@ class _ProfileViewState extends State<ProfileView> {
                       VS(22),
                       _section("Account Settings", [
                         _referItem(),
+                        _streakItem(context),
                         _item(Icons.history_rounded, "History", () {
                           historyController.fetchHistory();
                           Get.toNamed('/history');
@@ -379,6 +381,101 @@ class _ProfileViewState extends State<ProfileView> {
     SharePlus.instance.share(
       ShareParams(text: shareText, subject: shareSubject),
     );
+  }
+
+  /// ── Daily Answer Streak item with streak flame & open StreakBottomSheet ──
+  Widget _streakItem(BuildContext context) {
+    return Obx(() {
+      final profile = profileController.profile.value;
+      final streak = profile?.answerStreak ?? 0;
+      final todayStr = DateTime.now().toIso8601String().substring(0, 10);
+      final hasAnsweredToday = profile?.lastAnswerDate == todayStr;
+
+      return ListTile(
+        onTap: () {
+          StreakBottomSheet.show(
+            context,
+            currentStreak: streak,
+            longestStreak: profile?.longestStreak ?? streak,
+            hasAnsweredToday: hasAnsweredToday,
+          );
+        },
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        leading: Container(
+          padding: const EdgeInsets.all(7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: hasAnsweredToday
+                  ? const Color(0xFFFF5500).withValues(alpha: 0.5)
+                  : AppColor.borderLight,
+            ),
+            color: hasAnsweredToday
+                ? const Color(0xFFFF5500).withValues(alpha: 0.12)
+                : null,
+          ),
+          child: Icon(
+            Icons.local_fire_department_rounded,
+            color:
+                hasAnsweredToday ? const Color(0xFFFF5500) : AppColor.textGrey,
+            size: 22,
+          ),
+        ),
+        title: Text("Daily Answer Streak", style: AppText.bodyMd),
+        subtitle: Text(
+          hasAnsweredToday
+              ? "Streak active for today! 🔥"
+              : "Answer today's poll to keep streak",
+          style: AppText.captionSm.copyWith(
+            color: hasAnsweredToday
+                ? const Color(0xFFFF8800)
+                : AppColor.textGrey,
+          ),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: BoxDecoration(
+                color: hasAnsweredToday
+                    ? const Color(0xFFFF5500).withValues(alpha: 0.15)
+                    : AppColor.cardAlt,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: hasAnsweredToday
+                      ? const Color(0xFFFF5500).withValues(alpha: 0.5)
+                      : AppColor.borderLight,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text("🔥", style: TextStyle(fontSize: 12)),
+                  const SizedBox(width: 4),
+                  Text(
+                    "$streak ${streak == 1 ? 'Day' : 'Days'}",
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: hasAnsweredToday
+                          ? const Color(0xFFFF5500)
+                          : AppColor.textWhite,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 13,
+              color: AppColor.textGrey,
+            ),
+          ],
+        ),
+      );
+    });
   }
 
   Widget _item(IconData icon, String title, VoidCallback onTap,
