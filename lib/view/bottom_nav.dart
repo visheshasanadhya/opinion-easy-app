@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/nav_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
@@ -25,16 +26,36 @@ class _BottomNavState extends State<BottomNav>
   late final BottomNavController bottomNavController;
   late final List<Widget> pages;
   late final List<AnimationController> _animControllers;
-  late final List<Animation<double>> _scaleAnims;
+  late final List<Animation<double>> _bounceAnims;
 
   final RxBool _isBlurred = false.obs;
 
   final List<_NavItem> _navItems = const [
-    _NavItem(icon: Icons.home_rounded, label: "Home"),
-    _NavItem(icon: Icons.account_balance_wallet_rounded, label: "Wallet"),
-    _NavItem(icon: Icons.card_giftcard_rounded, label: "Reward"),
-    _NavItem(icon: Icons.leaderboard_rounded, label: "Board"),
-    _NavItem(icon: Icons.person_rounded, label: "Profile"),
+    _NavItem(
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home_rounded,
+      label: "Home",
+    ),
+    _NavItem(
+      icon: Icons.account_balance_wallet_outlined,
+      activeIcon: Icons.account_balance_wallet_rounded,
+      label: "Wallet",
+    ),
+    _NavItem(
+      icon: Icons.card_giftcard_outlined,
+      activeIcon: Icons.card_giftcard_rounded,
+      label: "Reward",
+    ),
+    _NavItem(
+      icon: Icons.leaderboard_outlined,
+      activeIcon: Icons.leaderboard_rounded,
+      label: "Board",
+    ),
+    _NavItem(
+      icon: Icons.person_outline_rounded,
+      activeIcon: Icons.person_rounded,
+      label: "Profile",
+    ),
   ];
 
   @override
@@ -42,35 +63,42 @@ class _BottomNavState extends State<BottomNav>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    bottomNavController = Get.put(BottomNavController());
+    bottomNavController = Get.isRegistered<BottomNavController>()
+        ? Get.find<BottomNavController>()
+        : Get.put(BottomNavController());
+
     if (!Get.isRegistered<ProfileController>()) {
       Get.put(ProfileController(), permanent: true);
     }
 
+    if (widget.selectedIndex != 0) {
+      bottomNavController.changeIndex(widget.selectedIndex);
+    }
+
     pages = [
-      HomeView(),
-      WalletView(),
-      RewardView(),
-      LeaderboardView(),
+      const HomeView(),
+      const WalletView(),
+      const RewardView(),
+      const LeaderboardView(),
       ProfileView(),
     ];
 
+    // Smooth bounce micro-interaction on tab switch
     _animControllers = List.generate(
       _navItems.length,
       (i) => AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 180),
+        duration: const Duration(milliseconds: 280),
       ),
     );
 
-    _scaleAnims = _animControllers
-        .map(
-          (c) => Tween<double>(begin: 1.0, end: 0.82)
-              .animate(CurvedAnimation(parent: c, curve: Curves.easeInOut)),
-        )
-        .toList();
-
-    _animControllers[bottomNavController.selectedIndex.value].forward();
+    _bounceAnims = _animControllers.map((c) {
+      return TweenSequence<double>([
+        TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.88), weight: 35),
+        TweenSequenceItem(tween: Tween(begin: 0.88, end: 1.08), weight: 35),
+        TweenSequenceItem(tween: Tween(begin: 1.08, end: 1.0), weight: 30),
+      ]).animate(CurvedAnimation(parent: c, curve: Curves.easeInOut));
+    }).toList();
   }
 
   @override
@@ -99,25 +127,29 @@ class _BottomNavState extends State<BottomNav>
   }
 
   void _onTap(int index) {
-    final prev = bottomNavController.selectedIndex.value;
-    if (prev == index) return;
-    _animControllers[prev].reverse();
-    _animControllers[index].forward();
+    if (bottomNavController.selectedIndex.value == index) return;
+    HapticFeedback.lightImpact();
+    _animControllers[index].forward(from: 0.0);
     bottomNavController.changeIndex(index);
   }
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      final currentIndex = bottomNavController.selectedIndex.value;
+
       return BackPressExitHandler(
-        isHomeTab: bottomNavController.selectedIndex.value == 0,
+        isHomeTab: currentIndex == 0,
         onGoHome: () => bottomNavController.changeIndex(0),
         child: Stack(
           children: [
             Scaffold(
               backgroundColor: AppColor.scaffold,
-              body: pages[bottomNavController.selectedIndex.value],
-              bottomNavigationBar: _buildNavBar(),
+              body: IndexedStack(
+                index: currentIndex,
+                children: pages,
+              ),
+              bottomNavigationBar: _buildModernNavBar(),
             ),
             Obx(
               () => AnimatedSwitcher(
@@ -133,78 +165,141 @@ class _BottomNavState extends State<BottomNav>
     });
   }
 
-  Widget _buildNavBar() {
+  Widget _buildModernNavBar() {
     return Obx(() {
       final selected = bottomNavController.selectedIndex.value;
-      return Container(
-        decoration: BoxDecoration(
-          color: AppColor.scaffold,
-          border: Border(
-            top: BorderSide(color: AppColor.borderLight, width: 1),
-          ),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 72,
-            child: Row(
-              children: List.generate(_navItems.length, (i) {
-                final isSelected = selected == i;
-                return Expanded(
-                  child: GestureDetector(
-                    onTap: () => _onTap(i),
-                    behavior: HitTestBehavior.opaque,
-                    child: ScaleTransition(
-                      scale: _scaleAnims[i],
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
-                            curve: Curves.easeOut,
-                            padding: EdgeInsets.all(isSelected ? 10 : 8),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? (AppColor.isDark
-                                      ? AppColor.white
-                                      : AppColor.primary)
-                                  : AppColor.transparent,
-                              borderRadius:
-                                  BorderRadius.circular(AppDeco.radius),
-                            ),
-                            child: Icon(
-                              _navItems[i].icon,
-                              size: isSelected ? 30 : 24,
-                              color: isSelected
-                                  ? (AppColor.isDark
-                                      ? AppColor.black
-                                      : Colors.white)
-                                  : AppColor.textGrey,
-                            ),
+      final isDark = AppColor.isDark;
+
+      return ClipRRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            decoration: BoxDecoration(
+              color: isDark
+                  ? const Color(0xEB111116)
+                  : Colors.white.withValues(alpha: 0.94),
+              border: Border(
+                top: BorderSide(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.black.withValues(alpha: 0.05),
+                  width: 1,
+                ),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: isDark
+                      ? Colors.black.withValues(alpha: 0.45)
+                      : const Color(0xFF6F63FF).withValues(alpha: 0.08),
+                  blurRadius: 20,
+                  offset: const Offset(0, -4),
+                ),
+              ],
+            ),
+            child: SafeArea(
+              top: false,
+              child: SizedBox(
+                height: 66,
+                child: Row(
+                  children: List.generate(_navItems.length, (i) {
+                    final isSelected = selected == i;
+                    final item = _navItems[i];
+
+                    return Expanded(
+                      child: GestureDetector(
+                        onTap: () => _onTap(i),
+                        behavior: HitTestBehavior.opaque,
+                        child: ScaleTransition(
+                          scale: _bounceAnims[i],
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              // Active capsule pill around icon
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 240),
+                                curve: Curves.easeOutCubic,
+                                width: isSelected ? 52 : 44,
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? (isDark
+                                          ? const Color(0xFF6F63FF)
+                                              .withValues(alpha: 0.22)
+                                          : const Color(0xFF6F63FF)
+                                              .withValues(alpha: 0.12))
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: isSelected
+                                      ? Border.all(
+                                          color: isDark
+                                              ? const Color(0xFF6F63FF)
+                                                  .withValues(alpha: 0.35)
+                                              : const Color(0xFF6F63FF)
+                                                  .withValues(alpha: 0.20),
+                                          width: 1,
+                                        )
+                                      : null,
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    isSelected ? item.activeIcon : item.icon,
+                                    size: isSelected ? 23 : 22,
+                                    color: isSelected
+                                        ? const Color(0xFF6F63FF)
+                                        : AppColor.textGrey,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+
+                              // Animated Label
+                              AnimatedDefaultTextStyle(
+                                duration: const Duration(milliseconds: 220),
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isSelected
+                                      ? const Color(0xFF6F63FF)
+                                      : AppColor.textGrey,
+                                  letterSpacing: 0.15,
+                                ),
+                                child: Text(item.label),
+                              ),
+
+                              // Micro indicator dot/pill below label
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 240),
+                                curve: Curves.easeOutCubic,
+                                height: 2.5,
+                                width: isSelected ? 14 : 0,
+                                margin: const EdgeInsets.only(top: 2.5),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? const Color(0xFF6F63FF)
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(2),
+                                  boxShadow: isSelected
+                                      ? [
+                                          BoxShadow(
+                                            color: const Color(0xFF6F63FF)
+                                                .withValues(alpha: 0.6),
+                                            blurRadius: 4,
+                                            offset: const Offset(0, 1),
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                              ),
+                            ],
                           ),
-                          const VS(5),
-                          AnimatedDefaultTextStyle(
-                            duration: const Duration(milliseconds: 220),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: isSelected
-                                  ? FontWeight.w900
-                                  : FontWeight.w400,
-                              color: isSelected
-                                  ? (AppColor.isDark
-                                      ? AppColor.white
-                                      : AppColor.primary)
-                                  : AppColor.textGrey,
-                              letterSpacing: 0.2,
-                            ),
-                            child: Text(_navItems[i].label),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              }),
+                    );
+                  }),
+                ),
+              ),
             ),
           ),
         ),
@@ -266,6 +361,12 @@ class _BlurOverlay extends StatelessWidget {
 
 class _NavItem {
   final IconData icon;
+  final IconData activeIcon;
   final String label;
-  const _NavItem({required this.icon, required this.label});
+
+  const _NavItem({
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+  });
 }
