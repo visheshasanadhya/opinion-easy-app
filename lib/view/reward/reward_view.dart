@@ -310,22 +310,11 @@ class _RewardViewState extends State<RewardView> {
               ),
               child: Row(
                 children: [
-                  Container(
+                  Image.asset(
+                    AppAsset.scratchWin,
                     width: 56,
                     height: 56,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.15),
-                      border: Border.all(
-                        color: const Color(0xFFFFD700),
-                        width: 2.5,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.style_rounded,
-                      color: Color(0xFFFFD700),
-                      size: 32,
-                    ),
+                    fit: BoxFit.contain,
                   ),
                   const SizedBox(width: 14),
                   Expanded(

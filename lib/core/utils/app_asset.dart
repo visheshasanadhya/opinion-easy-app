@@ -16,4 +16,5 @@ class AppAsset {
   static const String referEarn = "${getImagePath}refer_earn.png";
   static const String spinningWheel = "${getImagePath}Spinning_wheel.png";
   static const String freeBonus = "${getImagePath}Free_bonus.png";
+  static const String scratchWin = "${getImagePath}scratch_win.png";
 }
