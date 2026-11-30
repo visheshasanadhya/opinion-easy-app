@@ -8,6 +8,7 @@ class ApiEndpoints {
   static String googleLogin = "$baseUrl/google-login";
   static String profile = "$baseUrl/profile";
   static String updateProfile = "$baseUrl/profile";
+  static String themePreference = "$baseUrl/theme-preference";
   static String categories = "$baseUrl/categories";
   static String banners = "$baseUrl/banners";
   static String faqs = "$baseUrl/faqs";

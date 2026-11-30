@@ -4,6 +4,7 @@ import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/core/admob/ad_service.dart';
 import 'package:opinion_easy/games/scratch_card/service/scratch_card_service.dart';
 import 'package:opinion_easy/games/scratch_card/view/scratch_card_view.dart';
+import 'package:opinion_easy/core/utils/app_constants.dart';
 
 class ScratchCardController extends GetxController {
   final ScratchCardService _service = ScratchCardService();
@@ -130,7 +131,7 @@ class ScratchCardController extends GetxController {
           Dialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-            backgroundColor: Colors.white,
+            backgroundColor: AppColor.card,
             insetPadding: const EdgeInsets.symmetric(horizontal: 36),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
@@ -150,21 +151,21 @@ class ScratchCardController extends GetxController {
                         color: Color(0xFF7C3AED), size: 44),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     "Reward Claimed! 🎉",
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1E1B4B),
+                      color: AppColor.textWhite,
                     ),
                   ),
                   const SizedBox(height: 10),
                   Text(
                     "+${result.pointsWon} Points added to your wallet!",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
-                      color: Color(0xFF4B5563),
+                      color: AppColor.textGrey,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

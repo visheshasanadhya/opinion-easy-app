@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:opinion_easy/controller/nav_controller.dart';
 import 'package:opinion_easy/core/admob/ad_widgets.dart';
 import 'package:opinion_easy/controller/daily_reward_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
@@ -74,14 +75,39 @@ class _RewardViewState extends State<RewardView> {
                       ),
                     ),
 
-                    // ── Daily Reward ─────────────────────────────
+                    // ── Top Ad Banner (Screenshot 1) ─────────────
                     const SliverToBoxAdapter(
-                      child: DailyRewardWidget(),
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: 16),
+                        child: AppBannerAd(),
+                      ),
                     ),
 
-                    // ── Games Section (Lucky Spin) ───────────────
+                    // ── Unlock 1100 PT Rewards Card (Screenshot 1) ──
+                    const SliverToBoxAdapter(
+                      child: _UnlockQuizRewardCard(),
+                    ),
+
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: 18),
+                    ),
+
+                    // ── Games Section (Lucky Spin & Free Bonus) ───
                     SliverToBoxAdapter(
                       child: _buildGamesSection(),
+                    ),
+
+                    // ── Middle Ad Banner (Screenshot 1) ──────────
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: AppBannerAd(),
+                      ),
+                    ),
+
+                    // ── Daily Reward (7-day streak) ──────────────
+                    const SliverToBoxAdapter(
+                      child: DailyRewardWidget(),
                     ),
 
                     // ── Section heading ──────────────────────────
@@ -90,9 +116,9 @@ class _RewardViewState extends State<RewardView> {
                         padding: const EdgeInsets.fromLTRB(20, 24, 20, 14),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.stars_rounded,
-                              color: AppColor.white,
+                              color: AppColor.textWhite,
                               size: 18,
                             ),
                             const SizedBox(width: 8),
@@ -160,7 +186,7 @@ class _RewardViewState extends State<RewardView> {
               const SizedBox(width: 8),
               Text(
                 "Games Zone",
-                style: AppText.h4.copyWith(color: Colors.white),
+                style: AppText.h4,
               ),
             ],
           ),
@@ -175,7 +201,7 @@ class _RewardViewState extends State<RewardView> {
                   },
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
-                    height: 160,
+                    height: 175,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [Color(0xFF6B21A8), Color(0xFF7E22CE)],
@@ -192,34 +218,25 @@ class _RewardViewState extends State<RewardView> {
                         ),
                       ],
                     ),
-                    child: Column(
+                    child: const Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Container(
-                          width: 70,
-                          height: 70,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.15),
-                            border: Border.all(
-                              color: const Color(0xFFFFD700),
-                              width: 2.5,
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.rotate_right_rounded,
-                            color: Color(0xFFFFD700),
-                            size: 44,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
+                        _MiniSpinWheelArtwork(size: 78),
+                        SizedBox(height: 12),
+                        Text(
                           "Lucky Spin",
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w900,
                             color: Color(0xFFFFD700),
                             letterSpacing: 0.5,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black45,
+                                offset: Offset(0, 1.5),
+                                blurRadius: 3,
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -237,7 +254,7 @@ class _RewardViewState extends State<RewardView> {
                   },
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
-                    height: 160,
+                    height: 175,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [Color(0xFF581C87), Color(0xFF6B21A8)],
@@ -254,34 +271,25 @@ class _RewardViewState extends State<RewardView> {
                         ),
                       ],
                     ),
-                    child: Column(
+                    child: const Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Container(
-                          width: 70,
-                          height: 70,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.15),
-                            border: Border.all(
-                              color: const Color(0xFFFFD700),
-                              width: 2.5,
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.monetization_on_rounded,
-                            color: Color(0xFFFFD700),
-                            size: 44,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
+                        _GoldMoneyBagArtwork(size: 78),
+                        SizedBox(height: 12),
+                        Text(
                           "Free Bonus",
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w900,
                             color: Color(0xFFFFD700),
                             letterSpacing: 0.5,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black45,
+                                offset: Offset(0, 1.5),
+                                blurRadius: 3,
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -519,15 +527,16 @@ class _RewardViewState extends State<RewardView> {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColor.white,
+                      color: AppColor.cardAlt,
                       borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColor.borderLight),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.stars_rounded,
-                          color: AppColor.black,
+                          color: AppColor.gold,
                           size: 12,
                         ),
                         const SizedBox(width: 3),
@@ -569,8 +578,11 @@ class _RewardViewState extends State<RewardView> {
                             ? null
                             : () => _handleRedeem(context, reward),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              canAfford ? AppColor.white : Colors.transparent,
+                          backgroundColor: canAfford
+                              ? (AppColor.isDark
+                                  ? AppColor.white
+                                  : AppColor.primary)
+                              : Colors.transparent,
                           disabledBackgroundColor: Colors.transparent,
                           elevation: 0,
                           padding: EdgeInsets.zero,
@@ -578,25 +590,31 @@ class _RewardViewState extends State<RewardView> {
                             borderRadius: BorderRadius.circular(10),
                             side: BorderSide(
                               color: canAfford
-                                  ? AppColor.white
+                                  ? (AppColor.isDark
+                                      ? AppColor.white
+                                      : AppColor.primary)
                                   : AppColor.borderLight,
                             ),
                           ),
                         ),
                         child: isRedeeming
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 14,
                                 height: 14,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: AppColor.white,
+                                  color: AppColor.isDark
+                                      ? AppColor.black
+                                      : Colors.white,
                                 ),
                               )
                             : Text(
                                 canAfford ? "Redeem" : "Need more pts",
                                 style: AppText.micro.copyWith(
                                   color: canAfford
-                                      ? AppColor.black
+                                      ? (AppColor.isDark
+                                          ? AppColor.black
+                                          : Colors.white)
                                       : AppColor.textGrey,
                                   fontSize: 11,
                                 ),
@@ -804,4 +822,496 @@ class _RewardViewState extends State<RewardView> {
       ),
     );
   }
+}
+
+// ════════════════════════════════════════════════════════════
+//  Unlock 1100 PT Quiz Milestone Card (Screenshot 1)
+// ════════════════════════════════════════════════════════════
+class _UnlockQuizRewardCard extends StatelessWidget {
+  const _UnlockQuizRewardCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+      decoration: BoxDecoration(
+        color: AppColor.card,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColor.isDark
+              ? AppColor.borderLight
+              : const Color(0xFFE9D5FF),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColor.isDark
+                ? Colors.black.withValues(alpha: 0.35)
+                : const Color(0xFF7C3AED).withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Unlock 1100 PT Rewards",
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppColor.textWhite,
+              letterSpacing: -0.3,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            "Play 10 Quiz, Earn 1100 PT in your Wallet",
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: AppColor.textGrey,
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          // ── 10 Step Progress Track (Screenshot 1) ──
+          _buildMilestoneTrack(),
+
+          const SizedBox(height: 18),
+
+          // ── Play Now Button ──
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              onPressed: () {
+                if (Get.isRegistered<BottomNavController>()) {
+                  Get.find<BottomNavController>().selectedIndex.value = 0;
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF7C3AED),
+                foregroundColor: Colors.white,
+                elevation: 4,
+                shadowColor: const Color(0xFF7C3AED).withValues(alpha: 0.4),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                ),
+              ),
+              child: const Text(
+                "Play Now",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMilestoneTrack() {
+    // Milestone gift at step 4
+    const currentStep = 4;
+    const totalSteps = 10;
+
+    return Column(
+      children: [
+        // Dots row with connecting line and gift box at step 4
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            // Background track line
+            Container(
+              height: 4,
+              margin: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE9D5FF),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            // Filled track up to step 4
+            FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: (currentStep - 1) / (totalSteps - 1),
+              child: Container(
+                height: 4,
+                margin: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF7C3AED),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            // Dots and gift node
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: List.generate(totalSteps, (index) {
+                final stepNum = index + 1;
+                final isPassed = stepNum <= currentStep;
+                final isGiftNode = stepNum == 4;
+
+                if (isGiftNode) {
+                  return Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF7C3AED),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              const Color(0xFF7C3AED).withValues(alpha: 0.45),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.card_giftcard_rounded,
+                      color: Colors.white,
+                      size: 14,
+                    ),
+                  );
+                }
+
+                return Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: isPassed
+                        ? const Color(0xFF7C3AED)
+                        : const Color(0xFFC4B5FD),
+                    shape: BoxShape.circle,
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+
+        // Step numbers row: 01 02 03 04 05 06 07 08 09 10
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: List.generate(totalSteps, (index) {
+            final stepNum = index + 1;
+            final isCurrent = stepNum == currentStep;
+            final label = stepNum < 10 ? "0$stepNum" : "$stepNum";
+
+            return SizedBox(
+              width: 22,
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w500,
+                  color:
+                      isCurrent ? const Color(0xFF7C3AED) : AppColor.textGrey,
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  Mini Spinning Wheel Artwork (Screenshot 1)
+// ════════════════════════════════════════════════════════════
+class _MiniSpinWheelArtwork extends StatelessWidget {
+  final double size;
+  const _MiniSpinWheelArtwork({this.size = 76});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _MiniWheelPainter(),
+      ),
+    );
+  }
+}
+
+class _MiniWheelPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2;
+
+    // Outer rim shadow
+    final shadowPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.35)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    canvas.drawCircle(center, radius - 1, shadowPaint);
+
+    // Outer gold rim
+    final rimPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: [
+          Color(0xFFFFDF00),
+          Color(0xFFD4AF37),
+          Color(0xFFFFF8DC),
+          Color(0xFFB8860B),
+        ],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ).createShader(Rect.fromCircle(center: center, radius: radius))
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius - 1, rimPaint);
+
+    // Inner purple rim
+    final innerRimPaint = Paint()
+      ..color = const Color(0xFF5B21B6)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius - 4, innerRimPaint);
+
+    // Slices
+    final sliceRadius = radius - 7;
+    const sliceCount = 8;
+    const sliceAngle = 2 * 3.141592653589793 / sliceCount;
+
+    final sliceColors = [
+      const Color(0xFFE11D48), // rose
+      Colors.white,
+      const Color(0xFF7C3AED), // purple
+      Colors.white,
+      const Color(0xFF2563EB), // blue
+      Colors.white,
+      const Color(0xFF6366F1), // indigo
+      Colors.white,
+    ];
+
+    for (int i = 0; i < sliceCount; i++) {
+      final startAngle = i * sliceAngle - 3.141592653589793 / 2;
+      final paint = Paint()
+        ..color = sliceColors[i]
+        ..style = PaintingStyle.fill;
+
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: sliceRadius),
+        startAngle,
+        sliceAngle,
+        true,
+        paint,
+      );
+
+      // slice border
+      final borderPaint = Paint()
+        ..color = Colors.white.withValues(alpha: 0.6)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8;
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: sliceRadius),
+        startAngle,
+        sliceAngle,
+        true,
+        borderPaint,
+      );
+    }
+
+    // Center hub - white circle
+    final hubWhite = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius * 0.22, hubWhite);
+
+    // Center hub - purple inner dot
+    final hubPurple = Paint()
+      ..color = const Color(0xFF5B21B6)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius * 0.12, hubPurple);
+
+    // Golden indicator at top pointing down
+    final pointerPath = Path();
+    final tip = Offset(center.dx, center.dy - sliceRadius + 3);
+    pointerPath.moveTo(tip.dx, tip.dy);
+    pointerPath.lineTo(tip.dx - 5, tip.dy - 8);
+    pointerPath.lineTo(tip.dx + 5, tip.dy - 8);
+    pointerPath.close();
+
+    final pointerPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFFFD700), Color(0xFFFFA000)],
+      ).createShader(Rect.fromLTWH(tip.dx - 5, tip.dy - 8, 10, 8))
+      ..style = PaintingStyle.fill;
+    canvas.drawPath(pointerPath, pointerPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ════════════════════════════════════════════════════════════
+//  3D Gold Money Bag Artwork (Screenshot 1)
+// ════════════════════════════════════════════════════════════
+class _GoldMoneyBagArtwork extends StatelessWidget {
+  final double size;
+  const _GoldMoneyBagArtwork({this.size = 76});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _MoneyBagPainter(),
+      ),
+    );
+  }
+}
+
+class _MoneyBagPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Coins at the base (left and right stacks)
+    final coinPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFFFEA79), Color(0xFFFFB300), Color(0xFFD97706)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+
+    final coinBorder = Paint()
+      ..color = const Color(0xFFB45309)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+
+    void drawCoin(double cx, double cy, double rx, double ry) {
+      final rect = Rect.fromCenter(
+        center: Offset(cx, cy),
+        width: rx * 2,
+        height: ry * 2,
+      );
+      canvas.drawOval(rect, coinPaint);
+      canvas.drawOval(rect, coinBorder);
+    }
+
+    // Bottom left coin stack
+    drawCoin(w * 0.22, h * 0.88, 11, 4.5);
+    drawCoin(w * 0.20, h * 0.82, 11, 4.5);
+    drawCoin(w * 0.18, h * 0.76, 11, 4.5);
+
+    // Bottom right coin stack
+    drawCoin(w * 0.78, h * 0.88, 11, 4.5);
+    drawCoin(w * 0.80, h * 0.82, 11, 4.5);
+    drawCoin(w * 0.75, h * 0.76, 11, 4.5);
+
+    // Forefront center coins
+    drawCoin(w * 0.38, h * 0.92, 12, 5);
+    drawCoin(w * 0.62, h * 0.92, 12, 5);
+
+    // Money Bag Body (pouch)
+    final bagPath = Path();
+    final neckLeft = Offset(w * 0.40, h * 0.36);
+    final neckRight = Offset(w * 0.60, h * 0.36);
+
+    bagPath.moveTo(neckLeft.dx, neckLeft.dy);
+    bagPath.cubicTo(
+      w * 0.16,
+      h * 0.48,
+      w * 0.18,
+      h * 0.84,
+      w * 0.50,
+      h * 0.86,
+    );
+    bagPath.cubicTo(
+      w * 0.82,
+      h * 0.84,
+      w * 0.84,
+      h * 0.48,
+      neckRight.dx,
+      neckRight.dy,
+    );
+    bagPath.close();
+
+    final bagGradient = Paint()
+      ..shader = const RadialGradient(
+        center: Alignment(-0.15, -0.1),
+        radius: 0.75,
+        colors: [
+          Color(0xFFFFF176),
+          Color(0xFFFFB300),
+          Color(0xFFF57C00),
+          Color(0xFFB45309),
+        ],
+      ).createShader(Rect.fromLTWH(w * 0.15, h * 0.30, w * 0.70, h * 0.60));
+
+    canvas.drawPath(bagPath, bagGradient);
+
+    // Bag ruffled top (above neck)
+    final rufflePath = Path();
+    rufflePath.moveTo(neckLeft.dx, neckLeft.dy);
+    rufflePath.cubicTo(
+      w * 0.34,
+      h * 0.20,
+      w * 0.42,
+      h * 0.14,
+      w * 0.50,
+      h * 0.18,
+    );
+    rufflePath.cubicTo(
+      w * 0.58,
+      h * 0.14,
+      w * 0.66,
+      h * 0.20,
+      neckRight.dx,
+      neckRight.dy,
+    );
+    rufflePath.close();
+
+    final rufflePaint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFFFCA28), Color(0xFFF57F17)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(Rect.fromLTWH(w * 0.34, h * 0.14, w * 0.32, h * 0.24));
+    canvas.drawPath(rufflePath, rufflePaint);
+
+    // Neck tie string
+    final tiePaint = Paint()
+      ..color = const Color(0xFF78350F)
+      ..strokeWidth = 3
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(neckLeft.dx - 2, neckLeft.dy),
+      Offset(neckRight.dx + 2, neckRight.dy),
+      tiePaint,
+    );
+
+    // Currency '$' symbol on the bag
+    const textStyle = TextStyle(
+      color: Color(0xFF78350F),
+      fontSize: 22,
+      fontWeight: FontWeight.w900,
+    );
+    final textSpan = const TextSpan(text: '\$', style: textStyle);
+    final textPainter = TextPainter(
+      text: textSpan,
+      textDirection: TextDirection.ltr,
+    );
+    textPainter.layout();
+    textPainter.paint(
+      canvas,
+      Offset((w - textPainter.width) / 2, h * 0.48),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

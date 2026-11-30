@@ -4,6 +4,7 @@ import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/core/admob/ad_service.dart';
 import 'package:opinion_easy/games/spinning_wheel/model/spinning_wheel_model.dart';
 import 'package:opinion_easy/games/spinning_wheel/service/spinning_wheel_service.dart';
+import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:spinning_wheel/spinning_wheel.dart';
 
 class SpinningWheelController extends GetxController {
@@ -244,85 +245,91 @@ class SpinningWheelController extends GetxController {
   void _showWinDialog(SpinResultData data) {
     Get.dialog(
       Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: const Color(0xFF1E1B2E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        backgroundColor: AppColor.card,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 36),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Trophy / Gift Icon
-              Container(
-                width: 70,
-                height: 70,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
-                  ),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF7C4DFF).withValues(alpha: 0.5),
-                      blurRadius: 16,
-                      spreadRadius: 2,
-                    ),
-                  ],
+              // Title: Congratulations!
+              Text(
+                "Congratulations!",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: AppColor.textWhite,
                 ),
-                child: const Icon(
-                  Icons.stars_rounded,
-                  color: Colors.amber,
-                  size: 44,
+              ),
+              const SizedBox(height: 8),
+
+              // Subtitle: You Get:
+              Text(
+                "You Get:",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: AppColor.textGrey,
                 ),
               ),
               const SizedBox(height: 18),
 
-              // Title
-              const Text(
-                "Congratulations!",
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
+              // Light purple square box with points (Screenshot 4)
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF3E8FF),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Center(
+                  child: Text(
+                    "${data.pointsWon}",
+                    style: const TextStyle(
+                      fontSize: 34,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF7C4DFF),
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
-
-              // Subtitle
-              Text(
-                "You won +${data.pointsWon} Points!",
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF9D6EFF),
-                ),
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
 
               Text(
                 "Spins remaining today: ${data.spinsRemaining}",
                 style: TextStyle(
                   fontSize: 13,
-                  color: Colors.white.withValues(alpha: 0.7),
+                  fontWeight: FontWeight.w500,
+                  color: AppColor.textGrey,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
-              // Action button
+              // Claim Reward Button
               SizedBox(
                 width: double.infinity,
-                height: 44,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: () => Get.back(),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF7C4DFF),
                     foregroundColor: Colors.white,
+                    elevation: 4,
+                    shadowColor: const Color(0xFF7C4DFF).withValues(alpha: 0.4),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(24),
                     ),
                   ),
                   child: const Text(
-                    "Collect",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                    "Claim Reward",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      letterSpacing: 0.5,
+                    ),
                   ),
                 ),
               ),

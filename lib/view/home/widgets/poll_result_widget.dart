@@ -115,7 +115,7 @@ class _PollResultWidgetState extends State<PollResultWidget>
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: AppColor.white.withValues(alpha: 0.06),
+                  color: AppColor.cardAlt,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: AppColor.borderFaint),
                 ),
@@ -131,7 +131,7 @@ class _PollResultWidgetState extends State<PollResultWidget>
                 widget.title ?? 'Poll Results',
                 style: AppText.bodySm.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: AppColor.white,
+                  color: AppColor.textWhite,
                   letterSpacing: 0.2,
                 ),
               ),

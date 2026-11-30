@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:opinion_easy/controller/theme_controller.dart';
 
 import '../core/utils/app_constants.dart';
 
@@ -352,6 +353,10 @@ class ProfileController extends GetxController {
         profile.value = response.data;
         if (response.data != null) {
           setProfileData(response.data);
+          if (response.data?.themePreference != null &&
+              Get.isRegistered<ThemeController>()) {
+            ThemeController.to.syncThemeFromDb(response.data!.themePreference!);
+          }
         }
         if (response.data?.status == 0) {
           Get.offAllNamed('/deactivated');

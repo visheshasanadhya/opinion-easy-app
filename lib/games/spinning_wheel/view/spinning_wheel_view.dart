@@ -12,12 +12,18 @@ class SpinningWheelView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(SpinningWheelController());
+    final bgColor = AppColor.isDark ? AppColor.scaffold : const Color(0xFFF5EEFD);
 
     return Scaffold(
-      backgroundColor: AppColor.scaffold,
-      appBar: const CustomAppBar(
+      backgroundColor: bgColor,
+      appBar: CustomAppBar(
         title: "Spin and Win",
         showBackButton: true,
+        backgroundColor: bgColor,
+        bottom: const PreferredSize(
+          preferredSize: Size.zero,
+          child: SizedBox.shrink(),
+        ),
       ),
       body: SafeArea(
         child: Obx(() {
@@ -42,7 +48,7 @@ class SpinningWheelView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF9D6EFF),
+                    color: Color(0xFF7C3AED),
                     letterSpacing: -0.5,
                   ),
                 ),
@@ -55,7 +61,7 @@ class SpinningWheelView extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E1B2E),
+                    color: AppColor.cardAlt,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: const Color(0xFF7C4DFF).withValues(alpha: 0.3),
@@ -72,10 +78,10 @@ class SpinningWheelView extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         "Spins Left Today: ${controller.spinsRemaining.value} / ${controller.maxDailySpins.value}",
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppColor.textWhite,
                         ),
                       ),
                     ],
@@ -157,15 +163,15 @@ class SpinningWheelView extends StatelessWidget {
                         ? null
                         : () => controller.onSpinTap(),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF7C4DFF),
+                      backgroundColor: const Color(0xFF7C3AED),
                       disabledBackgroundColor:
-                          const Color(0xFF7C4DFF).withValues(alpha: 0.4),
+                          const Color(0xFF7C3AED).withValues(alpha: 0.4),
                       foregroundColor: Colors.white,
-                      elevation: 6,
+                      elevation: 5,
                       shadowColor:
-                          const Color(0xFF7C4DFF).withValues(alpha: 0.5),
+                          const Color(0xFF7C3AED).withValues(alpha: 0.4),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(26),
+                        borderRadius: BorderRadius.circular(28),
                       ),
                     ),
                     child: controller.isSpinning.value

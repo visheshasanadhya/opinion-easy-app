@@ -69,8 +69,10 @@ class _ThankYouViewState extends State<ThankYouView> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColor.white,
-                      foregroundColor: AppColor.black,
+                      backgroundColor:
+                          AppColor.isDark ? AppColor.white : AppColor.primary,
+                      foregroundColor:
+                          AppColor.isDark ? AppColor.black : Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(

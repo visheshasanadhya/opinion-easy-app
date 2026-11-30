@@ -20,6 +20,12 @@ class AppTheme {
       highlightColor: Colors.transparent,
       appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFF141414),
+        iconTheme: IconThemeData(color: Colors.white),
+        titleTextStyle: TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
@@ -50,6 +56,12 @@ class AppTheme {
       highlightColor: Colors.transparent,
       appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFFFFFFFF),
+        iconTheme: IconThemeData(color: Color(0xFF0F172A)),
+        titleTextStyle: TextStyle(
+          color: Color(0xFF0F172A),
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,

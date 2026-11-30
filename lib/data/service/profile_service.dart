@@ -91,4 +91,21 @@ class ProfileService {
     final responseData = jsonDecode(response.body);
     return ProfileModel.fromJson(responseData);
   }
+
+  Future<bool> updateThemePreference(String theme) async {
+    try {
+      final url = Uri.parse(ApiEndpoints.themePreference);
+      final response = await ApiClient.post(
+        url,
+        body: jsonEncode({'theme_preference': theme}),
+      );
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return data['status'] == true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
 }

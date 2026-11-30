@@ -221,9 +221,9 @@ class _HomeViewState extends State<HomeView> {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              const Icon(
+              Icon(
                 Icons.notifications_none_rounded,
-                color: AppColor.white,
+                color: AppColor.textWhite,
                 size: 22,
               ),
               if (unread > 0)
@@ -381,7 +381,7 @@ class _HomeViewState extends State<HomeView> {
                   height: 6,
                   decoration: BoxDecoration(
                     color: _currentBanner.value == index
-                        ? AppColor.white
+                        ? (AppColor.isDark ? AppColor.white : AppColor.primary)
                         : AppColor.cardLight,
                     borderRadius: BorderRadius.circular(3),
                   ),

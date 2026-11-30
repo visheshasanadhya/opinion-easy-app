@@ -78,7 +78,8 @@ class CustomTextField extends StatelessWidget {
       width: 1.0,
     );
     final focusedBorder = BorderSide(
-      color: focusedBorderColor ?? AppColor.white,
+      color: focusedBorderColor ??
+          (AppColor.isDark ? AppColor.white : AppColor.primary),
       width: 1.5,
     );
     const errorBorder = BorderSide(
@@ -108,7 +109,7 @@ class CustomTextField extends StatelessWidget {
       enabled: enabled,
       maxLines: maxLines,
       maxLength: maxLength,
-      cursorColor: AppColor.white,
+      cursorColor: AppColor.isDark ? AppColor.white : AppColor.primary,
       style: style ??
           (readOnly
               ? AppText.bodyMd.copyWith(color: AppColor.textGrey)

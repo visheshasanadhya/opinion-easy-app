@@ -90,7 +90,7 @@ class _FAQTileState extends State<_FAQTile> {
         border: Border.all(
           color: _expanded
               ? primaryColor.withValues(alpha: 0.4)
-              : Colors.white.withValues(alpha: 0.07),
+              : AppColor.borderFaint,
           width: 1,
         ),
         boxShadow: _expanded
@@ -123,12 +123,12 @@ class _FAQTileState extends State<_FAQTile> {
               decoration: BoxDecoration(
                 color: _expanded
                     ? primaryColor.withValues(alpha: 0.15)
-                    : Colors.white.withValues(alpha: 0.06),
+                    : AppColor.cardAlt,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 Icons.help_outline_rounded,
-                color: _expanded ? primaryColor : Colors.grey[400],
+                color: _expanded ? primaryColor : AppColor.textGrey,
                 size: 20,
               ),
             ),
@@ -137,7 +137,7 @@ class _FAQTileState extends State<_FAQTile> {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: _expanded ? Colors.white : Colors.grey[200],
+                color: _expanded ? primaryColor : AppColor.textWhite,
               ),
             ),
             trailing: AnimatedRotation(
@@ -145,12 +145,12 @@ class _FAQTileState extends State<_FAQTile> {
               duration: const Duration(milliseconds: 200),
               child: Icon(
                 Icons.keyboard_arrow_down_rounded,
-                color: _expanded ? primaryColor : Colors.grey[500],
+                color: _expanded ? primaryColor : AppColor.textGrey,
                 size: 24,
               ),
             ),
             children: [
-              const Divider(color: Colors.white10, height: 1),
+              Divider(color: AppColor.borderFaint, height: 1),
               const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerLeft,
@@ -159,7 +159,7 @@ class _FAQTileState extends State<_FAQTile> {
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.6,
-                    color: Colors.grey[300],
+                    color: AppColor.textGrey,
                     fontWeight: FontWeight.w400,
                   ),
                 ),

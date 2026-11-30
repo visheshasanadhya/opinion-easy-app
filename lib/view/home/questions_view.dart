@@ -298,15 +298,15 @@ class _QuestionViewState extends State<QuestionView> {
                                   TextButton.icon(
                                     onPressed: () =>
                                         controller.previousQuestion(),
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.arrow_back_ios_new_rounded,
                                       size: 16,
-                                      color: AppColor.white,
+                                      color: AppColor.textWhite,
                                     ),
                                     label: Text(
                                       'Back',
                                       style: AppText.captionSm.copyWith(
-                                        color: AppColor.white,
+                                        color: AppColor.textWhite,
                                       ),
                                     ),
                                   )
@@ -316,8 +316,12 @@ class _QuestionViewState extends State<QuestionView> {
                                     controller.questions.length - 1)
                                   ElevatedButton.icon(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColor.white,
-                                      foregroundColor: AppColor.black,
+                                      backgroundColor: AppColor.isDark
+                                          ? AppColor.white
+                                          : AppColor.primary,
+                                      foregroundColor: AppColor.isDark
+                                          ? AppColor.black
+                                          : Colors.white,
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 20,
                                         vertical: 12,
@@ -333,21 +337,29 @@ class _QuestionViewState extends State<QuestionView> {
                                     icon: Text(
                                       'Next Question',
                                       style: AppText.bodySm.copyWith(
-                                        color: AppColor.black,
+                                        color: AppColor.isDark
+                                            ? AppColor.black
+                                            : Colors.white,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
-                                    label: const Icon(
+                                    label: Icon(
                                       Icons.arrow_forward_ios_rounded,
                                       size: 14,
-                                      color: AppColor.black,
+                                      color: AppColor.isDark
+                                          ? AppColor.black
+                                          : Colors.white,
                                     ),
                                   )
                                 else
                                   ElevatedButton(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColor.white,
-                                      foregroundColor: AppColor.black,
+                                      backgroundColor: AppColor.isDark
+                                          ? AppColor.white
+                                          : AppColor.primary,
+                                      foregroundColor: AppColor.isDark
+                                          ? AppColor.black
+                                          : Colors.white,
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 24,
                                         vertical: 12,
@@ -361,7 +373,9 @@ class _QuestionViewState extends State<QuestionView> {
                                     child: Text(
                                       'Finish',
                                       style: AppText.bodySm.copyWith(
-                                        color: AppColor.black,
+                                        color: AppColor.isDark
+                                            ? AppColor.black
+                                            : Colors.white,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -471,15 +485,15 @@ class _QuestionViewState extends State<QuestionView> {
                                   onPressed: controller.isSubmitting.value
                                       ? null
                                       : () => controller.previousQuestion(),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.arrow_back_ios_new_rounded,
                                     size: 16,
-                                    color: AppColor.white,
+                                    color: AppColor.textWhite,
                                   ),
                                   label: Text(
                                     'Back',
                                     style: AppText.captionSm.copyWith(
-                                      color: AppColor.white,
+                                      color: AppColor.textWhite,
                                     ),
                                   ),
                                 )
@@ -496,13 +510,13 @@ class _QuestionViewState extends State<QuestionView> {
                                   icon: Text(
                                     'Skip',
                                     style: AppText.captionSm.copyWith(
-                                      color: AppColor.white,
+                                      color: AppColor.textWhite,
                                     ),
                                   ),
-                                  label: const Icon(
+                                  label: Icon(
                                     Icons.arrow_forward_ios_rounded,
                                     size: 16,
-                                    color: AppColor.white,
+                                    color: AppColor.textWhite,
                                   ),
                                   style: TextButton.styleFrom(
                                     padding: EdgeInsets.zero,

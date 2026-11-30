@@ -223,7 +223,7 @@ class _ExitDialog extends StatelessWidget {
               decoration: AppDeco.circleBorder,
               child: const Icon(
                 Icons.logout_rounded,
-                color: AppColor.white,
+                color: AppColor.red,
                 size: 28,
               ),
             ),

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/core/admob/ad_service.dart';
 import 'package:opinion_easy/games/free_bonus/service/free_bonus_service.dart';
+import 'package:opinion_easy/core/utils/app_constants.dart';
 
 class FreeBonusController extends GetxController {
   final FreeBonusService _service = FreeBonusService();
@@ -90,7 +91,7 @@ class FreeBonusController extends GetxController {
     Get.dialog(
       Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColor.card,
         insetPadding: const EdgeInsets.symmetric(horizontal: 36),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
@@ -98,13 +99,13 @@ class FreeBonusController extends GetxController {
             mainAxisSize: MainAxisSize.min,
             children: [
               // Title: Congratulations!
-              const Text(
+              Text(
                 "Congratulations!",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF1E1E1E),
+                  color: AppColor.textWhite,
                 ),
               ),
               const SizedBox(height: 8),
@@ -115,7 +116,7 @@ class FreeBonusController extends GetxController {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: Colors.grey.shade600,
+                  color: AppColor.textGrey,
                 ),
               ),
               const SizedBox(height: 18),
@@ -155,9 +156,10 @@ class FreeBonusController extends GetxController {
                       disabledBackgroundColor:
                           const Color(0xFF7C4DFF).withValues(alpha: 0.6),
                       foregroundColor: Colors.white,
-                      elevation: 0,
+                      elevation: 4,
+                      shadowColor: const Color(0xFF7C4DFF).withValues(alpha: 0.4),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(24),
                       ),
                     ),
                     child: isClaiming.value

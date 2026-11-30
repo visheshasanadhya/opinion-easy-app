@@ -99,7 +99,7 @@ class _AppBannerAdState extends State<AppBannerAd> {
             color: AppColor.card,
             border: Border(
               top: BorderSide(
-                color: AppColor.white.withValues(alpha: 0.06),
+                color: AppColor.borderFaint,
                 width: 1,
               ),
             ),
@@ -135,35 +135,38 @@ class _AppNativeAdState extends State<AppNativeAd> {
   NativeAd? _nativeAd;
   bool _isLoaded = false;
 
-  static NativeTemplateStyle get _darkNativeStyle => NativeTemplateStyle(
-        templateType: TemplateType.medium,
-        mainBackgroundColor: AppColor.cardAlt,
-        cornerRadius: 14.0,
-        callToActionTextStyle: NativeTemplateTextStyle(
-          textColor: AppColor.black,
-          backgroundColor: AppColor.white,
-          style: NativeTemplateFontStyle.bold,
-          size: 14.0,
-        ),
-        primaryTextStyle: NativeTemplateTextStyle(
-          textColor: AppColor.white,
-          backgroundColor: AppColor.cardAlt,
-          style: NativeTemplateFontStyle.bold,
-          size: 15.0,
-        ),
-        secondaryTextStyle: NativeTemplateTextStyle(
-          textColor: AppColor.textGrey,
-          backgroundColor: AppColor.cardAlt,
-          style: NativeTemplateFontStyle.normal,
-          size: 13.0,
-        ),
-        tertiaryTextStyle: NativeTemplateTextStyle(
-          textColor: AppColor.textGrey,
-          backgroundColor: AppColor.cardAlt,
-          style: NativeTemplateFontStyle.normal,
-          size: 11.0,
-        ),
-      );
+  static NativeTemplateStyle get _adaptiveNativeStyle {
+    final isDark = AppColor.isDark;
+    return NativeTemplateStyle(
+      templateType: TemplateType.medium,
+      mainBackgroundColor: AppColor.card,
+      cornerRadius: 14.0,
+      callToActionTextStyle: NativeTemplateTextStyle(
+        textColor: isDark ? AppColor.black : Colors.white,
+        backgroundColor: isDark ? AppColor.white : AppColor.primary,
+        style: NativeTemplateFontStyle.bold,
+        size: 14.0,
+      ),
+      primaryTextStyle: NativeTemplateTextStyle(
+        textColor: AppColor.textWhite,
+        backgroundColor: AppColor.card,
+        style: NativeTemplateFontStyle.bold,
+        size: 15.0,
+      ),
+      secondaryTextStyle: NativeTemplateTextStyle(
+        textColor: AppColor.textGrey,
+        backgroundColor: AppColor.card,
+        style: NativeTemplateFontStyle.normal,
+        size: 13.0,
+      ),
+      tertiaryTextStyle: NativeTemplateTextStyle(
+        textColor: AppColor.textMuted,
+        backgroundColor: AppColor.card,
+        style: NativeTemplateFontStyle.normal,
+        size: 11.0,
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -177,7 +180,7 @@ class _AppNativeAdState extends State<AppNativeAd> {
     final ad = NativeAd(
       adUnitId: widget.adUnitId ?? AdUnits.native,
       request: const AdRequest(),
-      nativeTemplateStyle: _darkNativeStyle,
+      nativeTemplateStyle: _adaptiveNativeStyle,
       listener: NativeAdListener(
         onAdLoaded: (loadedAd) {
           if (!mounted) {
@@ -223,7 +226,7 @@ class _AppNativeAdState extends State<AppNativeAd> {
         height: widget.height,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: AppColor.cardAlt,
+          color: AppColor.card,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: AppColor.borderFaint,
@@ -231,7 +234,9 @@ class _AppNativeAdState extends State<AppNativeAd> {
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColor.black.withValues(alpha: 0.35),
+              color: AppColor.isDark
+                  ? AppColor.black.withValues(alpha: 0.35)
+                  : Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),

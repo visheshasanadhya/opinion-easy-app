@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 
-/// Primary Button — solid white background, black text, with glow shadow
+/// Primary Button — solid adaptive background, responsive text, with glow shadow
 class PrimaryBtnWidget extends StatelessWidget {
   final String name;
   final VoidCallback onTap;
@@ -16,6 +16,8 @@ class PrimaryBtnWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColor.isDark;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -25,11 +27,13 @@ class PrimaryBtnWidget extends StatelessWidget {
           vertical: 14,
         ),
         decoration: BoxDecoration(
-          color: AppColor.white,
+          color: isDark ? AppColor.white : AppColor.primary,
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: AppColor.white.withValues(alpha: 0.15),
+              color: isDark
+                  ? AppColor.white.withValues(alpha: 0.15)
+                  : AppColor.primary.withValues(alpha: 0.3),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -38,10 +42,10 @@ class PrimaryBtnWidget extends StatelessWidget {
         child: Center(
           child: Text(
             name,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: AppColor.black,
+              color: isDark ? AppColor.black : Colors.white,
             ),
           ),
         ),
@@ -50,7 +54,7 @@ class PrimaryBtnWidget extends StatelessWidget {
   }
 }
 
-/// Secondary Button — transparent background, white border, white text
+/// Secondary Button — transparent background, adaptive border, adaptive text
 class SecondaryBtnWidget extends StatelessWidget {
   final String name;
   final VoidCallback onTap;
@@ -77,17 +81,17 @@ class SecondaryBtnWidget extends StatelessWidget {
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: AppColor.white.withValues(alpha: 0.12),
+            color: AppColor.borderLight,
             width: 1.5,
           ),
         ),
         child: Center(
           child: Text(
             name,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: AppColor.white,
+              color: AppColor.textWhite,
             ),
           ),
         ),

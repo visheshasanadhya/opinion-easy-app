@@ -25,6 +25,7 @@ class Data {
   String? dob;
   String? profilePic;
   String? lastDailyPoints;
+  String? themePreference;
   String? createdAt;
   String? updatedAt;
   Address? address;
@@ -42,6 +43,7 @@ class Data {
     this.dob,
     this.profilePic,
     this.lastDailyPoints,
+    this.themePreference,
     this.createdAt,
     this.updatedAt,
     this.address,
@@ -65,6 +67,7 @@ class Data {
         : null;
     profilePic = json['profile_pic']?.toString();
     lastDailyPoints = json['last_daily_points']?.toString();
+    themePreference = json['theme_preference']?.toString();
     createdAt = json['created_at']?.toString();
     updatedAt = json['updated_at']?.toString();
     address =

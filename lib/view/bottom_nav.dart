@@ -165,7 +165,9 @@ class _BottomNavState extends State<BottomNav>
                             padding: EdgeInsets.all(isSelected ? 10 : 8),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? AppColor.white
+                                  ? (AppColor.isDark
+                                      ? AppColor.white
+                                      : AppColor.primary)
                                   : AppColor.transparent,
                               borderRadius:
                                   BorderRadius.circular(AppDeco.radius),
@@ -174,8 +176,10 @@ class _BottomNavState extends State<BottomNav>
                               _navItems[i].icon,
                               size: isSelected ? 30 : 24,
                               color: isSelected
-                                  ? AppColor.black
-                                  : AppColor.whiteOp(0.38),
+                                  ? (AppColor.isDark
+                                      ? AppColor.black
+                                      : Colors.white)
+                                  : AppColor.textGrey,
                             ),
                           ),
                           const VS(5),
@@ -187,8 +191,10 @@ class _BottomNavState extends State<BottomNav>
                                   ? FontWeight.w900
                                   : FontWeight.w400,
                               color: isSelected
-                                  ? AppColor.white
-                                  : AppColor.whiteOp(0.38),
+                                  ? (AppColor.isDark
+                                      ? AppColor.white
+                                      : AppColor.primary)
+                                  : AppColor.textGrey,
                               letterSpacing: 0.2,
                             ),
                             child: Text(_navItems[i].label),

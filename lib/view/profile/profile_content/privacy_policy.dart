@@ -91,7 +91,7 @@ class PrivacyPolicyView extends StatelessWidget {
                             style: TextStyle(
                               fontSize: titleFont + 4,
                               fontWeight: FontWeight.w800,
-                              color: Colors.white,
+                              color: AppColor.textWhite,
                               letterSpacing: -0.5,
                             ),
                           ),
@@ -103,17 +103,17 @@ class PrivacyPolicyView extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.06),
+                                color: AppColor.cardAlt,
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.1),
+                                  color: AppColor.borderLight,
                                 ),
                               ),
                               child: Text(
                                 "Last updated: ${controller.privacyUpdatedAt.value}",
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.grey[400],
+                                  color: AppColor.textGrey,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -124,10 +124,10 @@ class PrivacyPolicyView extends StatelessWidget {
                             width: double.infinity,
                             padding: const EdgeInsets.all(22),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
+                              color: AppColor.card,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.08),
+                                color: AppColor.borderFaint,
                               ),
                             ),
                             child: SelectableText(
@@ -135,7 +135,7 @@ class PrivacyPolicyView extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: fontSize,
                                 height: 1.7,
-                                color: Colors.grey[300],
+                                color: AppColor.textWhite,
                                 fontWeight: FontWeight.w400,
                               ),
                             ),

@@ -65,16 +65,22 @@ class _BankDetailsViewState extends State<BankDetailsView> {
                 _showBankFormBottomSheet(context, controller, isEdit: false);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColor.white,
+                backgroundColor:
+                    AppColor.isDark ? AppColor.white : AppColor.primary,
+                foregroundColor:
+                    AppColor.isDark ? AppColor.black : Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              icon: const Icon(Icons.add_rounded, color: Colors.white),
-              label: const Text(
+              icon: Icon(
+                Icons.add_rounded,
+                color: AppColor.isDark ? AppColor.black : Colors.white,
+              ),
+              label: Text(
                 "Add Bank Account",
                 style: TextStyle(
-                  color: AppColor.black,
+                  color: AppColor.isDark ? AppColor.black : Colors.white,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -95,26 +101,26 @@ class _BankDetailsViewState extends State<BankDetailsView> {
             Container(
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: AppColor.white.withValues(alpha: 0.1),
+                color: AppColor.cardAlt,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: AppColor.white.withValues(alpha: 0.2),
+                  color: AppColor.borderLight,
                   width: 1,
                 ),
               ),
               child: Icon(
                 Icons.account_balance_rounded,
                 size: 64,
-                color: AppColor.white,
+                color: AppColor.textWhite,
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'No Bank Details Found',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: AppColor.textWhite,
               ),
             ),
             const SizedBox(height: 8),
@@ -148,13 +154,14 @@ class _BankDetailsViewState extends State<BankDetailsView> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF141414),
+        color: AppColor.card,
         borderRadius: BorderRadius.circular(20),
-        border:
-            Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1),
+        border: Border.all(color: AppColor.borderFaint, width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
+            color: AppColor.isDark
+                ? Colors.black.withValues(alpha: 0.3)
+                : Colors.black.withValues(alpha: 0.04),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -184,25 +191,25 @@ class _BankDetailsViewState extends State<BankDetailsView> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColor.white.withValues(alpha: 0.12),
+                        color: AppColor.cardAlt,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: AppColor.white.withValues(alpha: 0.3),
+                          color: AppColor.borderLight,
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             Icons.account_balance_wallet_rounded,
-                            color: AppColor.white,
+                            color: AppColor.textWhite,
                             size: 14,
                           ),
-                          SizedBox(width: 6),
+                          const SizedBox(width: 6),
                           Text(
                             'Bank Account',
                             style: TextStyle(
-                              color: AppColor.white,
+                              color: AppColor.textWhite,
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
@@ -212,7 +219,7 @@ class _BankDetailsViewState extends State<BankDetailsView> {
                     ),
                     PopupMenuButton<String>(
                       icon: Icon(Icons.more_vert, color: Colors.grey[500]),
-                      color: const Color(0xFF1E1E1E),
+                      color: AppColor.card,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -224,12 +231,12 @@ class _BankDetailsViewState extends State<BankDetailsView> {
                               Icon(
                                 Icons.edit_rounded,
                                 size: 18,
-                                color: AppColor.white,
+                                color: AppColor.textWhite,
                               ),
                               const SizedBox(width: 12),
-                              const Text(
+                              Text(
                                 'Edit',
-                                style: TextStyle(color: Colors.white),
+                                style: TextStyle(color: AppColor.textWhite),
                               ),
                             ],
                           ),
@@ -273,8 +280,8 @@ class _BankDetailsViewState extends State<BankDetailsView> {
                 // ── Account holder name ────────────────────
                 Text(
                   bankDetail.accountHolderName,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColor.textWhite,
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.3,
@@ -288,8 +295,8 @@ class _BankDetailsViewState extends State<BankDetailsView> {
                             bankDetail.branchName!.isNotEmpty
                         ? '${bankDetail.bankName} (${bankDetail.branchName})'
                         : bankDetail.bankName!,
-                    style: const TextStyle(
-                      color: AppColor.white,
+                    style: TextStyle(
+                      color: AppColor.textWhite,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -297,7 +304,7 @@ class _BankDetailsViewState extends State<BankDetailsView> {
                 ],
 
                 const SizedBox(height: 16),
-                Divider(color: Colors.white.withValues(alpha: 0.06), height: 1),
+                Divider(color: AppColor.borderFaint, height: 1),
                 const SizedBox(height: 16),
 
                 // ── Account number ─────────────────────────
@@ -343,8 +350,8 @@ class _BankDetailsViewState extends State<BankDetailsView> {
         const SizedBox(height: 6),
         Text(
           value,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppColor.textWhite,
             fontSize: 15,
             fontWeight: FontWeight.w600,
             letterSpacing: 1,
@@ -380,9 +387,9 @@ class _BankDetailsViewState extends State<BankDetailsView> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: const Color(0xFF141414),
+            color: AppColor.card,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: AppColor.borderFaint),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -401,12 +408,12 @@ class _BankDetailsViewState extends State<BankDetailsView> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Delete Bank Account',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: AppColor.textWhite,
                 ),
               ),
               const SizedBox(height: 12),

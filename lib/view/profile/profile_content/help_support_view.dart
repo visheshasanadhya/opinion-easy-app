@@ -67,10 +67,10 @@ class HelpSupportView extends StatelessWidget {
                 // Title
                 Text(
                   controller.helpTitle.value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: AppColor.textWhite,
                   ),
                 ),
                 VS(12),
@@ -239,10 +239,10 @@ class HelpSupportView extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColor.textWhite,
                     ),
                   ),
                   VS(4),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/daily_reward_controller.dart';
-import 'package:opinion_easy/core/utils/app_asset.dart';
+import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/data/model/daily_reward_model.dart';
 
 class DailyRewardWidget extends StatelessWidget {
@@ -19,7 +19,7 @@ class DailyRewardWidget extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 20),
         padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E1B2E),
+          color: AppColor.card,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: const Color(0xFF7C4DFF).withValues(alpha: 0.25),
@@ -27,7 +27,9 @@ class DailyRewardWidget extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.4),
+              color: AppColor.isDark
+                  ? Colors.black.withValues(alpha: 0.4)
+                  : Colors.black.withValues(alpha: 0.05),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -127,7 +129,7 @@ class DailyRewardWidget extends StatelessWidget {
           style: TextStyle(
             color: day.isToday
                 ? const Color(0xFF9D6EFF)
-                : Colors.white.withValues(alpha: 0.85),
+                : AppColor.textGrey,
             fontSize: 10,
             fontWeight: day.isToday ? FontWeight.w700 : FontWeight.w500,
           ),
@@ -139,14 +141,14 @@ class DailyRewardWidget extends StatelessWidget {
         // White card containing icon and points badge
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColor.cardAlt,
             borderRadius: BorderRadius.circular(7),
-            border: day.isToday
-                ? Border.all(
-                    color: const Color(0xFF7C4DFF),
-                    width: 1.5,
-                  )
-                : null,
+            border: Border.all(
+              color: day.isToday
+                  ? const Color(0xFF7C3AED)
+                  : AppColor.borderLight,
+              width: day.isToday ? 1.5 : 1.0,
+            ),
             boxShadow: [
               if (day.isToday)
                 BoxShadow(

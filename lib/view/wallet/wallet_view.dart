@@ -113,10 +113,10 @@ class _WalletViewState extends State<WalletView> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: AppDeco.circleBorder,
-              child: const Icon(
+              child: Icon(
                 Icons.receipt_long_outlined,
                 size: 40,
-                color: AppColor.white,
+                color: AppColor.textWhite,
               ),
             ),
             VS(16),
@@ -205,7 +205,7 @@ class _WalletViewState extends State<WalletView> {
           width: 3,
           height: 18,
           decoration: BoxDecoration(
-            color: AppColor.white,
+            color: AppColor.isDark ? AppColor.white : AppColor.primary,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -245,7 +245,7 @@ class _WalletViewState extends State<WalletView> {
                   VS(4),
                   Text(
                     "Refer & Earn 500 Pts per friend",
-                    style: AppText.bodyMd.copyWith(color: AppColor.white),
+                    style: AppText.bodyMd.copyWith(color: AppColor.textWhite),
                   ),
                 ],
               ),
@@ -409,7 +409,7 @@ class _WalletViewState extends State<WalletView> {
               (isCredit || isDismissed)
                   ? Icons.trending_up_rounded
                   : Icons.trending_down_rounded,
-              color: AppColor.white,
+              color: AppColor.textWhite,
               size: 18,
             ),
           ),
@@ -467,8 +467,9 @@ class _WalletViewState extends State<WalletView> {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColor.white,
+                          color: AppColor.cardAlt,
                           borderRadius: BorderRadius.circular(5),
+                          border: Border.all(color: AppColor.borderLight),
                         ),
                         child: Text("YOUR ANSWER", style: AppText.micro),
                       ),
@@ -505,9 +506,9 @@ class _WalletViewState extends State<WalletView> {
             width: 48,
             height: 48,
             decoration: AppDeco.squareBorder,
-            child: const Icon(
+            child: Icon(
               Icons.redeem_rounded,
-              color: AppColor.white,
+              color: AppColor.textWhite,
               size: 22,
             ),
           ),
@@ -531,8 +532,9 @@ class _WalletViewState extends State<WalletView> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColor.white,
+                        color: AppColor.cardAlt,
                         borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppColor.borderLight),
                       ),
                       child: Text(
                         "₹$rupee",

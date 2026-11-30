@@ -116,13 +116,14 @@ class _LeaderboardViewState extends State<LeaderboardView>
                   child: TabBar(
                     controller: _tabController,
                     indicator: BoxDecoration(
-                      color: AppColor.white,
+                      color:
+                          AppColor.isDark ? AppColor.white : AppColor.primary,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     indicatorSize: TabBarIndicatorSize.tab,
                     dividerColor: AppColor.transparent,
-                    labelColor: AppColor.black,
-                    unselectedLabelColor: AppColor.white,
+                    labelColor: AppColor.isDark ? AppColor.black : Colors.white,
+                    unselectedLabelColor: AppColor.textGrey,
                     labelStyle: AppText.labelSm,
                     unselectedLabelStyle: AppText.labelSm,
                     labelPadding: EdgeInsets.zero,
@@ -460,7 +461,7 @@ class _LeaderboardViewState extends State<LeaderboardView>
               textAlign: TextAlign.center,
               style: AppText.labelSm.copyWith(
                 fontWeight: FontWeight.w700,
-                color: AppColor.white,
+                color: AppColor.textWhite,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -602,14 +603,19 @@ class _LeaderboardViewState extends State<LeaderboardView>
   }
 
   Widget _currentUserTile(dynamic user) {
+    final isDark = AppColor.isDark;
+    final fgColor = isDark ? AppColor.black : Colors.white;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(
-        color: AppColor.white,
+        color: isDark ? AppColor.white : AppColor.primary,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppColor.whiteOp(0.15),
+            color: isDark
+                ? AppColor.whiteOp(0.15)
+                : AppColor.primary.withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
@@ -620,35 +626,37 @@ class _LeaderboardViewState extends State<LeaderboardView>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: AppColor.black,
+              color: isDark
+                  ? AppColor.black
+                  : Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               "#${user.rank ?? '-'}",
-              style: AppText.labelSm.copyWith(color: AppColor.white),
+              style: AppText.labelSm.copyWith(color: Colors.white),
             ),
           ),
           HS(12),
-          const Icon(
+          Icon(
             Icons.account_circle_outlined,
-            color: AppColor.black,
+            color: fgColor,
             size: 22,
           ),
           HS(8),
           Expanded(
             child: Text(
               "Your Position",
-              style: AppText.body.copyWith(color: AppColor.black),
+              style: AppText.body.copyWith(color: fgColor),
             ),
           ),
           Text(
             "${user.points ?? 0}",
-            style: AppText.points.copyWith(color: AppColor.black),
+            style: AppText.points.copyWith(color: fgColor),
           ),
           HS(4),
-          Text("pts", style: AppText.caption.copyWith(color: AppColor.black)),
+          Text("pts", style: AppText.caption.copyWith(color: fgColor)),
           HS(6),
-          const Icon(Icons.arrow_forward_ios, size: 13, color: AppColor.black),
+          Icon(Icons.arrow_forward_ios, size: 13, color: fgColor),
         ],
       ),
     );
@@ -662,7 +670,7 @@ class _LeaderboardViewState extends State<LeaderboardView>
           Container(
             padding: const EdgeInsets.all(28),
             decoration: AppDeco.circleBorder,
-            child: Icon(icon, size: 48, color: AppColor.white),
+            child: Icon(icon, size: 48, color: AppColor.textWhite),
           ),
           VS(24),
           Text(title, style: AppText.h2),
@@ -674,8 +682,10 @@ class _LeaderboardViewState extends State<LeaderboardView>
             icon: const Icon(Icons.refresh_rounded, size: 18),
             label: const Text("Refresh"),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColor.white,
-              foregroundColor: AppColor.black,
+              backgroundColor:
+                  AppColor.isDark ? AppColor.white : AppColor.primary,
+              foregroundColor:
+                  AppColor.isDark ? AppColor.black : Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppDeco.radius),

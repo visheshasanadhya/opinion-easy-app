@@ -99,9 +99,9 @@ class ReferAndEarnView extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(color: AppColor.borderLight),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.copy_rounded,
-                                color: AppColor.white,
+                                color: AppColor.textWhite,
                                 size: 20,
                               ),
                             ),
@@ -241,7 +241,7 @@ class ReferAndEarnView extends StatelessWidget {
         decoration: AppDeco.card,
         child: Column(
           children: [
-            Icon(icon, color: AppColor.white, size: 22),
+            Icon(icon, color: AppColor.textWhite, size: 22),
             VS(10),
             Text(label, style: AppText.labelSm),
             VS(3),

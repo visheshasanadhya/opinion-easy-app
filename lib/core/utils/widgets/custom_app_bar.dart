@@ -41,10 +41,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: showBackButton
           ? (leading ??
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
                   size: 20,
-                  color: Colors.white,
+                  color: AppColor.textWhite,
                 ),
                 onPressed: onBackButtonPressed ?? () => Navigator.pop(context),
               ))
@@ -53,9 +53,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: titleWidget ??
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
-              color: AppColor.white,
+              color: AppColor.textWhite,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
             ),

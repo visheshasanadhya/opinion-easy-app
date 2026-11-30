@@ -25,9 +25,9 @@ class BankFormBottomSheet extends StatelessWidget {
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      decoration: const BoxDecoration(
-        color: Color(0xFF141414),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: AppColor.card,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
         child: SingleChildScrollView(
@@ -47,7 +47,7 @@ class BankFormBottomSheet extends StatelessWidget {
                       height: 4.5,
                       margin: const EdgeInsets.only(bottom: 18),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.25),
+                        color: AppColor.borderLight,
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -60,17 +60,17 @@ class BankFormBottomSheet extends StatelessWidget {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: AppColor.white.withValues(alpha: 0.15),
+                          color: AppColor.cardAlt,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: AppColor.white.withValues(alpha: 0.35),
+                            color: AppColor.borderLight,
                             width: 1.2,
                           ),
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
+                        child: Icon(
                           Icons.account_balance_rounded,
-                          color: AppColor.white,
+                          color: AppColor.textWhite,
                           size: 24,
                         ),
                       ),
@@ -81,10 +81,10 @@ class BankFormBottomSheet extends StatelessWidget {
                           children: [
                             Text(
                               isEdit ? 'Edit Bank Account' : 'Add Bank Account',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                                color: AppColor.textWhite,
                                 letterSpacing: 0.2,
                               ),
                             ),
@@ -95,7 +95,7 @@ class BankFormBottomSheet extends StatelessWidget {
                                   : 'Enter bank account details for withdrawals',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey[400],
+                                color: AppColor.textGrey,
                               ),
                             ),
                           ],
@@ -107,16 +107,16 @@ class BankFormBottomSheet extends StatelessWidget {
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.08),
+                            color: AppColor.cardAlt,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.15),
+                              color: AppColor.borderLight,
                             ),
                           ),
                           alignment: Alignment.center,
-                          child: const Icon(
+                          child: Icon(
                             Icons.close_rounded,
-                            color: Colors.white,
+                            color: AppColor.textGrey,
                             size: 18,
                           ),
                         ),
@@ -323,9 +323,9 @@ class BankFormBottomSheet extends StatelessWidget {
                       hint: "Branch Name",
                       controller: controller.branchNameController,
                       readOnly: true,
-                      iconWidget: const Icon(
+                      iconWidget: Icon(
                         Icons.badge_outlined,
-                        color: AppColor.white,
+                        color: AppColor.textWhite,
                         size: 18,
                       ),
                     ),
@@ -337,9 +337,9 @@ class BankFormBottomSheet extends StatelessWidget {
                       hint: "Bank State",
                       controller: controller.bankStateController,
                       readOnly: true,
-                      iconWidget: const Icon(
+                      iconWidget: Icon(
                         Icons.location_on_outlined,
-                        color: AppColor.white,
+                        color: AppColor.textWhite,
                         size: 18,
                       ),
                     ),
@@ -351,9 +351,9 @@ class BankFormBottomSheet extends StatelessWidget {
                       hint: "Bank City",
                       controller: controller.bankCityController,
                       readOnly: true,
-                      iconWidget: const Icon(
+                      iconWidget: Icon(
                         Icons.location_on_outlined,
-                        color: AppColor.white,
+                        color: AppColor.textWhite,
                         size: 18,
                       ),
                     ),
@@ -372,10 +372,14 @@ class BankFormBottomSheet extends StatelessWidget {
                             if (isSuccess) Get.back();
                           },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColor.white,
+                      backgroundColor:
+                          AppColor.isDark ? AppColor.white : AppColor.primary,
                       disabledBackgroundColor:
-                          AppColor.white.withValues(alpha: 0.4),
-                      foregroundColor: AppColor.card,
+                          AppColor.isDark
+                              ? AppColor.white.withValues(alpha: 0.4)
+                              : AppColor.primary.withValues(alpha: 0.4),
+                      foregroundColor:
+                          AppColor.isDark ? AppColor.black : Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -443,10 +447,10 @@ class BankFormBottomSheet extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: AppColor.white.withValues(alpha: 0.5),
+              color: AppColor.borderLight,
               width: 1.2,
             ),
-            color: const Color(0xFF2A2E44),
+            color: AppColor.cardLight,
           ),
           alignment: Alignment.center,
           child: iconWidget,
@@ -458,11 +462,9 @@ class BankFormBottomSheet extends StatelessWidget {
               child: suffixWidget,
             )
           : null,
-      fillColor: readOnly ? const Color(0xFF1D2132) : const Color(0xFF1C1F2A),
-      borderColor: readOnly
-          ? const Color(0xFF2C3249)
-          : Colors.white.withValues(alpha: 0.1),
-      focusedBorderColor: AppColor.white,
+      fillColor: readOnly ? AppColor.cardLight : AppColor.cardAlt,
+      borderColor: AppColor.borderLight,
+      focusedBorderColor: AppColor.isDark ? AppColor.white : AppColor.primary,
       borderRadius: BorderRadius.circular(16),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
     );

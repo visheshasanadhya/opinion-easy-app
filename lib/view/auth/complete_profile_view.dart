@@ -155,9 +155,9 @@ class CompleteProfileView extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.phone_outlined,
-                            color: AppColor.white,
+                            color: AppColor.textWhite,
                             size: 18,
                           ),
                           HS(6),
@@ -290,23 +290,25 @@ class CompleteProfileView extends StatelessWidget {
                       LengthLimitingTextInputFormatter(6),
                     ],
                     hintText: "Enter 6-digit pincode",
-                    prefixIcon: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 14),
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
                       child: Icon(
                         Icons.location_on_outlined,
-                        color: AppColor.white,
+                        color: AppColor.textWhite,
                         size: 20,
                       ),
                     ),
                     suffixIcon: controller.isVerifyingPincode.value
-                        ? const Padding(
-                            padding: EdgeInsets.all(14),
+                        ? Padding(
+                            padding: const EdgeInsets.all(14),
                             child: SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: AppColor.white,
+                                color: AppColor.isDark
+                                    ? AppColor.white
+                                    : AppColor.primary,
                               ),
                             ),
                           )
@@ -373,11 +375,11 @@ class CompleteProfileView extends StatelessWidget {
                   controller: controller.referralController,
                   textCapitalization: TextCapitalization.characters,
                   hintText: "Enter Referral Code (optional)",
-                  prefixIcon: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 14),
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Icon(
                       Icons.card_giftcard_outlined,
-                      color: AppColor.white,
+                      color: AppColor.textWhite,
                       size: 20,
                     ),
                   ),

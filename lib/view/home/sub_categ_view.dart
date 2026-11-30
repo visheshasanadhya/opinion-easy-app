@@ -40,9 +40,9 @@ class _SubCategViewState extends State<SubCategView> {
         titleWidget: Obx(
           () => Text(
             categoryController.categName.value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
-              color: AppColor.white,
+              color: AppColor.textWhite,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
             ),
@@ -68,10 +68,10 @@ class _SubCategViewState extends State<SubCategView> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: AppDeco.circleBorder,
-                      child: const Icon(
+                      child: Icon(
                         Icons.category_outlined,
                         size: 40,
-                        color: AppColor.white,
+                        color: AppColor.textWhite,
                       ),
                     ),
                     VS(16),

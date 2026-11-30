@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:opinion_easy/data/service/profile_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeController extends GetxController with WidgetsBindingObserver {
@@ -103,8 +104,55 @@ class ThemeController extends GetxController with WidgetsBindingObserver {
       debugPrint("Failed to save theme mode: $e");
     }
 
+    // Sync preference to remote database
+    _saveThemeToDb(themeCode);
+
     update();
     Get.forceAppUpdate();
+  }
+
+  /// Synchronize preference loaded from user profile in database
+  Future<void> syncThemeFromDb(String dbThemeCode) async {
+    ThemeMode mode;
+    switch (dbThemeCode.toLowerCase().trim()) {
+      case 'light':
+        mode = ThemeMode.light;
+        break;
+      case 'dark':
+        mode = ThemeMode.dark;
+        break;
+      case 'system':
+      default:
+        mode = ThemeMode.system;
+        break;
+    }
+
+    if (themeMode.value != mode) {
+      themeMode.value = mode;
+      Get.changeThemeMode(mode);
+      _applySystemOverlay(isDark);
+
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_prefKey, themeCode);
+      } catch (_) {}
+
+      update();
+      Get.forceAppUpdate();
+    }
+  }
+
+  Future<void> _saveThemeToDb(String code) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token');
+      if (token != null && token.isNotEmpty) {
+        final service = ProfileService();
+        await service.updateThemePreference(code);
+      }
+    } catch (e) {
+      debugPrint("Theme DB sync error: $e");
+    }
   }
 
   void _applySystemOverlay(bool dark) {

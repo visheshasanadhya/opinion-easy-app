@@ -53,6 +53,7 @@ class LoginView extends StatelessWidget {
                               backgroundColor: AppColor.white,
                               foregroundColor: AppColor.black,
                               elevation: 0,
+                              side: BorderSide(color: AppColor.borderLight),
                               shape: RoundedRectangleBorder(
                                 borderRadius:
                                     BorderRadius.circular(AppDeco.radiusSm),
@@ -105,7 +106,9 @@ class LoginView extends StatelessWidget {
                           "Terms and Conditions.",
                           style: AppText.captionSm.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: AppColor.white,
+                            color: AppColor.isDark
+                                ? AppColor.white
+                                : AppColor.primary,
                           ),
                         ),
                       ),

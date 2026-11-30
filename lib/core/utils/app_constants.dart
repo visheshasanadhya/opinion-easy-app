@@ -10,7 +10,7 @@ export 'app_asset.dart';
 class AppColor {
   AppColor._();
 
-  static bool get _isDark {
+  static bool get isDark {
     try {
       if (Get.isRegistered<ThemeController>()) {
         return ThemeController.to.isDark;
@@ -21,6 +21,8 @@ class AppColor {
       return true;
     }
   }
+
+  static bool get _isDark => isDark;
 
   // Backgrounds
   static Color get scaffold =>
@@ -51,6 +53,7 @@ class AppColor {
       _isDark ? const Color(0xFFFFFFFF) : const Color(0xFF0F172A);
 
   // Brand
+  static const Color primary = Color(0xFF6F63FF);
   static const Color blue = Color(0xFF4A90E2);
   static const Color purple = Color(0xFF6F63FF);
 
@@ -167,7 +170,7 @@ class AppText {
   static TextStyle get micro => TextStyle(
         fontSize: 10,
         fontWeight: FontWeight.w700,
-        color: AppColor._isDark ? AppColor.black : AppColor.white,
+        color: AppColor._isDark ? AppColor.black : AppColor.textWhite,
         letterSpacing: 0.4,
       );
 
@@ -220,11 +223,20 @@ class AppDeco {
   static const double radiusLg = 20.0;
   static const double radiusSm = 8.0;
 
-  /// Standard dark card with subtle border
+  /// Standard dark card with subtle border and adaptive light-mode shadow
   static BoxDecoration get card => BoxDecoration(
         color: AppColor.card,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: AppColor.borderFaint),
+        boxShadow: AppColor.isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       );
 
   /// Card with slightly stronger border

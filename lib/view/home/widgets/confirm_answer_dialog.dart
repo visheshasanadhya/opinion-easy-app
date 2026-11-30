@@ -168,7 +168,7 @@ class _ConfirmAnswerDialogState extends State<ConfirmAnswerDialog> {
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 13),
                         side: BorderSide(
-                          color: AppColor.white.withValues(alpha: 0.15),
+                          color: AppColor.borderLight,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),

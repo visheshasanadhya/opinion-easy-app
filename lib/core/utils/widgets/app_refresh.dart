@@ -20,7 +20,7 @@ class AppRefresh extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
-      color: color ?? AppColor.white,
+      color: color ?? (AppColor.isDark ? AppColor.white : AppColor.primary),
       backgroundColor: backgroundColor ?? AppColor.card,
       strokeWidth: strokeWidth,
       onRefresh: onRefresh,

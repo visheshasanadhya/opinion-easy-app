@@ -62,7 +62,7 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.08),
+                            color: AppColor.cardAlt,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: const Color(0xFF9D6EFF)
@@ -77,10 +77,10 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                               const SizedBox(width: 8),
                               Text(
                                 "Remaining Today: ${controller.claimsRemaining.value}/${controller.dailyLimit.value}",
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.white,
+                                  color: AppColor.textWhite,
                                 ),
                               ),
                             ],
@@ -97,10 +97,10 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                       if (!controller.isScratched.value) {
                         return Column(
                           children: [
-                            const Text(
+                            Text(
                               "👆 Scratch with your finger",
                               style: TextStyle(
-                                color: Color(0xFFE2E8F0),
+                                color: AppColor.textGrey,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
                               ),
