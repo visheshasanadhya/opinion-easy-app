@@ -254,14 +254,16 @@ class _HomeViewState extends State<HomeView> {
   }
 
   Widget _buildBanners(double sw) {
+    final double bannerHeight = sw * 0.36;
+
     return Obx(() {
       if (bannerController.isLoading.value) {
-        return AppShimmer.banner(height: sw * 0.46);
+        return AppShimmer.banner(height: bannerHeight);
       }
 
       if (bannerController.banners.isEmpty) {
         return Container(
-          height: sw * 0.46,
+          height: bannerHeight,
           margin: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
             color: AppColor.cardAlt,
@@ -295,7 +297,7 @@ class _HomeViewState extends State<HomeView> {
         return GestureDetector(
           onTap: hasLink ? () => _handleBannerTap(banner) : null,
           child: Container(
-            height: sw * 0.46,
+            height: bannerHeight,
             margin: const EdgeInsets.symmetric(horizontal: 20),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
@@ -309,7 +311,7 @@ class _HomeViewState extends State<HomeView> {
                 fit: BoxFit.cover,
                 width: double.infinity,
                 placeholder: (_, __) =>
-                    AppShimmer.box(height: sw * 0.46, radius: 0),
+                    AppShimmer.box(height: bannerHeight, radius: 0),
                 errorWidget: (_, __, ___) => Container(
                   color: AppColor.cardAlt,
                   child: Icon(
@@ -349,7 +351,7 @@ class _HomeViewState extends State<HomeView> {
                       fit: BoxFit.cover,
                       width: double.infinity,
                       placeholder: (_, __) =>
-                          AppShimmer.box(height: sw * 0.46, radius: 0),
+                          AppShimmer.box(height: bannerHeight, radius: 0),
                       errorWidget: (_, __, ___) => Container(
                         color: AppColor.cardAlt,
                         child: Icon(
@@ -364,7 +366,7 @@ class _HomeViewState extends State<HomeView> {
               );
             },
             options: CarouselOptions(
-              height: sw * 0.46,
+              height: bannerHeight,
               autoPlay: true,
               enlargeCenterPage: true,
               viewportFraction: 0.92,
