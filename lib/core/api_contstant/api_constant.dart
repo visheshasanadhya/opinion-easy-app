@@ -40,7 +40,7 @@ class ApiEndpoints {
   static String privacy = "$baseUrl/privacy";
   static String aboutUs = "$baseUrl/about-us";
   static String helpSupport = "$baseUrl/help-support";
-  static String streakConfig = "$baseUrl/streak-config"; // dynamic streak milestones
+  static String streakConfig = "$baseUrl/streak-config";
 
   // ==================== PAGINATION CONSTANTS ==================== //
   static const int startPagination = 1;

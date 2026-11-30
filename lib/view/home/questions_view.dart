@@ -7,6 +7,7 @@ import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/app_shimmer.dart';
 import 'package:opinion_easy/core/admob/admob.dart';
 import 'package:opinion_easy/view/home/widgets/poll_result_widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class QuestionView extends StatefulWidget {
   final String subCategName;
@@ -108,6 +109,41 @@ class _QuestionViewState extends State<QuestionView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
+                          // ── Flash Poll Highlight Badge ─────────────────
+                          if (question.isFlash) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColor.red.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: AppColor.red.withValues(alpha: 0.35),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.bolt,
+                                      size: 14, color: AppColor.red),
+                                  HS(4),
+                                  Text(
+                                    question.flashTag ?? '⚡ Flash Poll',
+                                    style: AppText.labelSm.copyWith(
+                                      color: AppColor.red,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            VS(10),
+                          ],
+
+                          // ── Spend / Earn / Total Votes Row ────────────
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -116,7 +152,7 @@ class _QuestionViewState extends State<QuestionView> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text('Spend', style: AppText.captionSm),
-                                    HS(8),
+                                    HS(6),
                                     _coinTag(
                                       points: question.attempPoint,
                                       color: AppColor.red,
@@ -125,13 +161,45 @@ class _QuestionViewState extends State<QuestionView> {
                                   ],
                                 ),
                               ),
-                              HS(8),
+                              if (question.totalVotes > 0)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        AppColor.cardAlt.withValues(alpha: 0.7),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: AppColor.borderFaint,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.how_to_vote_outlined,
+                                        size: 12,
+                                        color: AppColor.textGrey,
+                                      ),
+                                      HS(4),
+                                      Text(
+                                        '${question.totalVotes} ${question.totalVotes == 1 ? "vote" : "votes"}',
+                                        style: AppText.captionSm.copyWith(
+                                          fontSize: 11,
+                                          color: AppColor.textGrey,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               Flexible(
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text('Earn', style: AppText.captionSm),
-                                    HS(8),
+                                    HS(6),
                                     _coinTag(
                                       points: question.points,
                                       color: AppColor.green,
@@ -142,12 +210,92 @@ class _QuestionViewState extends State<QuestionView> {
                               ),
                             ],
                           ),
+
+                          // ── Banner Image (if available) ───────────────
+                          if (question.hasBannerImage) ...[
+                            VS(14),
+                            GestureDetector(
+                              onTap: question.hasBannerLink
+                                  ? () => _openLink(question.bannerLink!)
+                                  : null,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: Stack(
+                                  alignment: Alignment.bottomRight,
+                                  children: [
+                                    Image.network(
+                                      question.bannerImage!,
+                                      width: double.infinity,
+                                      height: 160,
+                                      fit: BoxFit.cover,
+                                      loadingBuilder:
+                                          (context, child, progress) {
+                                        if (progress == null) return child;
+                                        return Container(
+                                          height: 160,
+                                          width: double.infinity,
+                                          color: AppColor.cardAlt,
+                                          child: const Center(
+                                            child: SizedBox(
+                                              width: 24,
+                                              height: 24,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      errorBuilder: (_, __, ___) =>
+                                          const SizedBox.shrink(),
+                                    ),
+                                    if (question.hasBannerLink)
+                                      Container(
+                                        margin: const EdgeInsets.all(8),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.black
+                                              .withValues(alpha: 0.65),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Icons.open_in_new,
+                                              size: 11,
+                                              color: Colors.white,
+                                            ),
+                                            HS(4),
+                                            Text(
+                                              'Learn More',
+                                              style: AppText.captionSm.copyWith(
+                                                color: Colors.white,
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+
                           VS(14),
+
+                          // ── Question Text ────────────────────────────
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 18,
-                              vertical: 26,
+                              vertical: 24,
                             ),
                             decoration: BoxDecoration(
                               color: AppColor.cardAlt,
@@ -160,6 +308,56 @@ class _QuestionViewState extends State<QuestionView> {
                               style: AppText.h4.copyWith(height: 1.45),
                             ),
                           ),
+
+                          // ── Source Link Button (if available) ────────
+                          if (question.hasBannerLink) ...[
+                            VS(10),
+                            InkWell(
+                              borderRadius: BorderRadius.circular(20),
+                              onTap: () => _openLink(question.bannerLink!),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      AppColor.primary.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: AppColor.primary
+                                        .withValues(alpha: 0.25),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.link_rounded,
+                                      size: 14,
+                                      color: AppColor.primary,
+                                    ),
+                                    HS(5),
+                                    Text(
+                                      'Source Article',
+                                      style: AppText.captionSm.copyWith(
+                                        color: AppColor.primary,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    HS(4),
+                                    const Icon(
+                                      Icons.arrow_outward_rounded,
+                                      size: 11,
+                                      color: AppColor.primary,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+
                           if (question.expiryDate != null)
                             _buildExpiryTime(question.expiryDate!),
                         ],
@@ -590,5 +788,22 @@ class _QuestionViewState extends State<QuestionView> {
         ],
       ),
     );
+  }
+
+  void _openLink(String link) async {
+    try {
+      final clean = link.trim();
+      if (clean.isEmpty) return;
+      final uri = Uri.parse(
+        clean.startsWith('http://') || clean.startsWith('https://')
+            ? clean
+            : 'https://$clean',
+      );
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      debugPrint('Error launching url: $e');
+    }
   }
 }

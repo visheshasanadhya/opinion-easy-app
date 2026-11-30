@@ -95,8 +95,8 @@ class Question {
   final String question;
   final int points;
   final int attempPoint;
-  final String bannerLink;
-  final String bannerImage;
+  final String? bannerLink;
+  final String? bannerImage;
   final String answerStatus;
   final bool? notificationSent;
   final DateTime? createdAt;
@@ -107,6 +107,8 @@ class Question {
   final PollResult? pollResult;
   final int yesCount;
   final int noCount;
+  final bool isFlash;
+  final String? flashTag;
 
   Question({
     required this.id,
@@ -115,8 +117,8 @@ class Question {
     required this.question,
     required this.points,
     required this.attempPoint,
-    required this.bannerLink,
-    required this.bannerImage,
+    this.bannerLink,
+    this.bannerImage,
     required this.answerStatus,
     this.notificationSent,
     required this.createdAt,
@@ -127,15 +129,31 @@ class Question {
     this.pollResult,
     this.yesCount = 0,
     this.noCount = 0,
+    this.isFlash = false,
+    this.flashTag,
   });
 
   bool get isAnswered => userAnswer != null && userAnswer!.trim().isNotEmpty;
+
+  bool get hasBannerImage =>
+      bannerImage != null &&
+      bannerImage!.trim().isNotEmpty &&
+      bannerImage != 'null';
+
+  bool get hasBannerLink =>
+      bannerLink != null &&
+      bannerLink!.trim().isNotEmpty &&
+      bannerLink != 'null';
+
+  int get totalVotes => pollResult?.totalVotes ?? (yesCount + noCount);
 
   Question copyWith({
     String? userAnswer,
     PollResult? pollResult,
     int? yesCount,
     int? noCount,
+    bool? isFlash,
+    String? flashTag,
   }) {
     return Question(
       id: id,
@@ -156,6 +174,8 @@ class Question {
       pollResult: pollResult ?? this.pollResult,
       yesCount: yesCount ?? this.yesCount,
       noCount: noCount ?? this.noCount,
+      isFlash: isFlash ?? this.isFlash,
+      flashTag: flashTag ?? this.flashTag,
     );
   }
 
@@ -163,6 +183,13 @@ class Question {
     DateTime? parseDate(String? value) {
       if (value == null || value.isEmpty) return null;
       return DateTime.tryParse(value);
+    }
+
+    String? cleanString(dynamic value) {
+      if (value == null) return null;
+      final s = value.toString().trim();
+      if (s.isEmpty || s == 'null' || s == 'undefined') return null;
+      return s;
     }
 
     final pollJson = json['poll_result'];
@@ -177,16 +204,20 @@ class Question {
         ? json['no_count'] as int
         : (poll?.noCount ?? 0);
 
+    final isFlash = json['is_flash'] == true ||
+        json['is_flash'] == 1 ||
+        json['is_flash'] == '1';
+
     return Question(
       id: json['id'] ?? 0,
       categoryId: json['category_id'] as int?,
       subcategoryId: json['subcategory_id'] as int?,
-      question: json['question'].toString(),
+      question: json['question']?.toString() ?? '',
       points: json['points'] ?? 0,
       attempPoint: json['attempt_point'] ?? 0,
-      bannerLink: json['banner_link'].toString(),
-      bannerImage: json['banner_image'].toString(),
-      answerStatus: json['answer_status'].toString(),
+      bannerLink: cleanString(json['banner_link']),
+      bannerImage: cleanString(json['banner_image']),
+      answerStatus: json['answer_status']?.toString() ?? '',
       notificationSent: json['notification_sent'] == true ||
           json['notification_sent'] == 1 ||
           json['notification_sent'] == '1',
@@ -194,10 +225,12 @@ class Question {
       updatedAt: parseDate(json['updated_at']),
       expiryDate: parseDate(json['expiry_date']),
       visibleTime: parseDate(json['visible_time']),
-      userAnswer: json['user_answer']?.toString(),
+      userAnswer: cleanString(json['user_answer']),
       pollResult: poll,
       yesCount: yes,
       noCount: no,
+      isFlash: isFlash,
+      flashTag: cleanString(json['flash_tag']),
     );
   }
 }
