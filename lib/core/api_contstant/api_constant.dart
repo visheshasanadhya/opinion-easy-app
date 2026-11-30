@@ -2,7 +2,6 @@ class ApiEndpoints {
   // static String baseUrl = "https://opinioneasy.com/api/customer";
   //static String baseUrl = "https://3.26.41.94/api/customer";
   static String baseUrl = "http://3.26.41.94/api/customer";
-  static String baseRootUrl = "http://3.26.41.94/api";
   static String signUp = "$baseUrl/signup";
   static String login = "$baseUrl/login";
   static String forgotMPIN = "$baseUrl/forgot-mpin";
@@ -41,8 +40,7 @@ class ApiEndpoints {
   static String privacy = "$baseUrl/privacy";
   static String aboutUs = "$baseUrl/about-us";
   static String helpSupport = "$baseUrl/help-support";
-  static String streakConfig =
-      "$baseRootUrl/streak-config"; // dynamic streak milestones
+  static String streakConfig = "$baseUrl/streak-config"; // dynamic streak milestones
 
   // ==================== PAGINATION CONSTANTS ==================== //
   static const int startPagination = 1;
