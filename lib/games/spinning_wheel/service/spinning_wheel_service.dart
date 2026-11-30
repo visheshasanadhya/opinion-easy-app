@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:opinion_easy/core/api_contstant/api_constant.dart';
 import 'package:opinion_easy/data/service/api_client.dart';
-import 'package:opinion_easy/games/model/spin_wheel_model.dart';
+import 'package:opinion_easy/games/spinning_wheel/model/spinning_wheel_model.dart';
 
-class SpinWheelService {
+class SpinningWheelService {
   Future<SpinWheelModel> fetchWheelData() async {
     final url = Uri.parse(ApiEndpoints.spinWheel);
     final response = await ApiClient.get(url);

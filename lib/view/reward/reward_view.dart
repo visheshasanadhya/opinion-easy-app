@@ -5,8 +5,8 @@ import 'package:opinion_easy/controller/reward_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
-import 'package:opinion_easy/games/controller/free_bonus_controller.dart';
-import 'package:opinion_easy/games/spin_wheel_view.dart';
+import 'package:opinion_easy/games/free_bonus/controller/free_bonus_controller.dart';
+import 'package:opinion_easy/games/spinning_wheel/view/spinning_wheel_view.dart';
 import 'package:opinion_easy/view/reward/widgets/daily_reward_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -153,7 +153,7 @@ class _RewardViewState extends State<RewardView> {
               Expanded(
                 child: InkWell(
                   onTap: () {
-                    Get.to(() => const SpinWheelView());
+                    Get.to(() => const SpinningWheelView());
                   },
                   borderRadius: BorderRadius.circular(20),
                   child: Container(

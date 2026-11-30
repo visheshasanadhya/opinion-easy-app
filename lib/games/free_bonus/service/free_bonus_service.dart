@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:opinion_easy/core/api_contstant/api_constant.dart';
 import 'package:opinion_easy/data/service/api_client.dart';
-import 'package:opinion_easy/games/model/free_bonus_model.dart';
+import 'package:opinion_easy/games/free_bonus/model/free_bonus_model.dart';
 
 class FreeBonusService {
   Future<FreeBonusModel> getStatus() async {

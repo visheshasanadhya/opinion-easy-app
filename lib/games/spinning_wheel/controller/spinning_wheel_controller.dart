@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/core/admob/ad_service.dart';
-import 'package:opinion_easy/games/model/spin_wheel_model.dart';
-import 'package:opinion_easy/games/service/spin_wheel_service.dart';
+import 'package:opinion_easy/games/spinning_wheel/model/spinning_wheel_model.dart';
+import 'package:opinion_easy/games/spinning_wheel/service/spinning_wheel_service.dart';
 import 'package:spinning_wheel/spinning_wheel.dart';
 
-class SpinWheelController extends GetxController {
-  final SpinWheelService _service = SpinWheelService();
+class SpinningWheelController extends GetxController {
+  final SpinningWheelService _service = SpinningWheelService();
   final SpinnerController spinnerController = SpinnerController();
 
   var isLoading = false.obs;
@@ -50,7 +50,6 @@ class SpinWheelController extends GetxController {
       }
     } catch (e) {
       debugPrint("Error fetching spin wheel: $e");
-      // Fallback default slices if offline/initial
       _buildFallbackSegments();
     } finally {
       isLoading.value = false;

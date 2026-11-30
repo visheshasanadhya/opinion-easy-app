@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/core/admob/ad_service.dart';
-import 'package:opinion_easy/games/service/free_bonus_service.dart';
+import 'package:opinion_easy/games/free_bonus/service/free_bonus_service.dart';
 
 class FreeBonusController extends GetxController {
   final FreeBonusService _service = FreeBonusService();

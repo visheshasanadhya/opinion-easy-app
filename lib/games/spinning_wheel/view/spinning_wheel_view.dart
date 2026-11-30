@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
-import 'package:opinion_easy/games/controller/spin_wheel_controller.dart';
-import 'package:opinion_easy/games/model/spin_wheel_model.dart';
+import 'package:opinion_easy/games/spinning_wheel/controller/spinning_wheel_controller.dart';
+import 'package:opinion_easy/games/spinning_wheel/model/spinning_wheel_model.dart';
 import 'package:spinning_wheel/spinning_wheel.dart';
 
-class SpinWheelView extends StatelessWidget {
-  const SpinWheelView({super.key});
+class SpinningWheelView extends StatelessWidget {
+  const SpinningWheelView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(SpinWheelController());
+    final controller = Get.put(SpinningWheelController());
 
     return Scaffold(
       backgroundColor: AppColor.scaffold,
