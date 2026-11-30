@@ -1,9 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:opinion_easy/controller/daily_reward_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/controller/reward_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
+import 'package:opinion_easy/view/reward/widgets/daily_reward_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
@@ -24,6 +26,10 @@ class _RewardViewState extends State<RewardView> {
       Get.isRegistered<ProfileController>()
           ? Get.find<ProfileController>()
           : Get.put(ProfileController());
+  final DailyRewardController dailyRewardController =
+      Get.isRegistered<DailyRewardController>()
+          ? Get.find<DailyRewardController>()
+          : Get.put(DailyRewardController());
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +45,7 @@ class _RewardViewState extends State<RewardView> {
             await Future.wait([
               rewardController.fetchRewards(),
               profileController.fetchProfile(),
+              dailyRewardController.fetchStatus(),
             ]);
           },
           child: CustomScrollView(
@@ -46,9 +53,14 @@ class _RewardViewState extends State<RewardView> {
               // ── Balance card ─────────────────────────────
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
                   child: _buildBalanceCard(),
                 ),
+              ),
+
+              // ── Daily Reward ─────────────────────────────
+              const SliverToBoxAdapter(
+                child: DailyRewardWidget(),
               ),
 
               // ── Section heading ──────────────────────────
