@@ -126,6 +126,78 @@ class AdService extends GetxService with WidgetsBindingObserver {
     _interstitialAd!.show();
   }
 
+  // ── Rewarded Ad ──────────────────────────────────────────────
+  RewardedAd? _rewardedAd;
+  bool _isRewardedLoading = false;
+
+  void preloadRewardedAd() {
+    if (_rewardedAd != null || _isRewardedLoading) return;
+    _isRewardedLoading = true;
+
+    RewardedAd.load(
+      adUnitId: AdUnits.rewarded,
+      request: const AdRequest(),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          _rewardedAd = ad;
+          _isRewardedLoading = false;
+        },
+        onAdFailedToLoad: (error) {
+          _rewardedAd = null;
+          _isRewardedLoading = false;
+        },
+      ),
+    );
+  }
+
+  void showRewardedAd({
+    required VoidCallback onUserEarnedReward,
+    VoidCallback? onAdClosed,
+  }) {
+    if (_rewardedAd == null) {
+      preloadRewardedAd();
+      if (_interstitialAd != null) {
+        showInterstitial(
+          onComplete: () {
+            onUserEarnedReward();
+            onAdClosed?.call();
+          },
+        );
+      } else {
+        onUserEarnedReward();
+        onAdClosed?.call();
+      }
+      return;
+    }
+
+    bool userEarnedReward = false;
+
+    _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        _rewardedAd = null;
+        preloadRewardedAd();
+        if (userEarnedReward) {
+          onUserEarnedReward();
+        }
+        onAdClosed?.call();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        _rewardedAd = null;
+        preloadRewardedAd();
+        onUserEarnedReward();
+        onAdClosed?.call();
+      },
+    );
+
+    _rewardedAd!.show(
+      onUserEarnedReward: (ad, reward) {
+        userEarnedReward = true;
+      },
+    );
+  }
+
   // ── Lifecycle ────────────────────────────────────────────────
   @override
   void onInit() {
@@ -133,6 +205,7 @@ class AdService extends GetxService with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     preloadAppOpenAd();
     preloadInterstitial();
+    preloadRewardedAd();
   }
 
   @override
@@ -149,6 +222,8 @@ class AdService extends GetxService with WidgetsBindingObserver {
     _appOpenAd = null;
     _interstitialAd?.dispose();
     _interstitialAd = null;
+    _rewardedAd?.dispose();
+    _rewardedAd = null;
     super.onClose();
   }
 }

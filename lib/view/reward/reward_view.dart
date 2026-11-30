@@ -5,6 +5,7 @@ import 'package:opinion_easy/controller/reward_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
+import 'package:opinion_easy/games/controller/free_bonus_controller.dart';
 import 'package:opinion_easy/games/spin_wheel_view.dart';
 import 'package:opinion_easy/view/reward/widgets/daily_reward_widget.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +32,10 @@ class _RewardViewState extends State<RewardView> {
       Get.isRegistered<DailyRewardController>()
           ? Get.find<DailyRewardController>()
           : Get.put(DailyRewardController());
+  final FreeBonusController freeBonusController =
+      Get.isRegistered<FreeBonusController>()
+          ? Get.find<FreeBonusController>()
+          : Get.put(FreeBonusController());
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +52,7 @@ class _RewardViewState extends State<RewardView> {
               rewardController.fetchRewards(),
               profileController.fetchProfile(),
               dailyRewardController.fetchStatus(),
+              freeBonusController.fetchStatus(),
             ]);
           },
           child: CustomScrollView(
@@ -208,7 +214,7 @@ class _RewardViewState extends State<RewardView> {
               Expanded(
                 child: InkWell(
                   onTap: () {
-                    dailyRewardController.onClaimTap();
+                    freeBonusController.onFreeBonusTap();
                   },
                   borderRadius: BorderRadius.circular(20),
                   child: Container(

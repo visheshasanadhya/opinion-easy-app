@@ -19,6 +19,8 @@ class ApiEndpoints {
   static String dailyRewardClaim = "$baseUrl/daily-reward/claim";
   static String spinWheel = "$baseUrl/games/spin-wheel";
   static String spinWheelAction = "$baseUrl/games/spin-wheel/spin";
+  static String freeBonus = "$baseUrl/games/free-bonus";
+  static String freeBonusClaim = "$baseUrl/games/free-bonus/claim";
   static String history = "$baseUrl/customer-answers";
   static String topper = "$baseUrl/top-customers";
   static String leaderboard = "$baseUrl/top-customers";
