@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:opinion_easy/controller/banner_controller.dart';
 import 'package:opinion_easy/controller/category_controller.dart';
 import 'package:opinion_easy/controller/flash_poll_controller.dart';
@@ -7,17 +9,19 @@ import 'package:opinion_easy/controller/nav_controller.dart';
 import 'package:opinion_easy/controller/notification_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/controller/sub_categ_controller.dart';
+import 'package:opinion_easy/controller/theme_controller.dart';
 import 'package:opinion_easy/core/admob/admob.dart';
+import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
+import 'package:opinion_easy/core/utils/widgets/app_search_bar.dart';
+import 'package:opinion_easy/core/utils/widgets/app_shimmer.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:opinion_easy/data/model/banner_model.dart';
 import 'package:opinion_easy/data/service/fcm_service.dart';
-import 'package:opinion_easy/core/utils/app_constants.dart';
-import 'package:opinion_easy/core/utils/widgets/app_shimmer.dart';
-import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:opinion_easy/view/home/widgets/category_card_widget.dart';
 import 'package:opinion_easy/view/home/widgets/flash_poll_card_widget.dart';
-import 'package:opinion_easy/view/home/widgets/live_indicator.dart';
+import 'package:opinion_easy/view/profile/widgets/profile_avatar.dart';
+import 'package:opinion_easy/view/profile/widgets/share_and_earn_widget.dart';
 import 'package:opinion_easy/view/home/widgets/streak_bottom_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -37,7 +41,8 @@ class _HomeViewState extends State<HomeView> {
   late final ProfileController profileController;
   late final NotificationController notificationController;
 
-  final RxInt _currentBanner = 0.obs;
+  final TextEditingController searchController = TextEditingController();
+  final RxInt bannerIndex = 0.obs;
 
   @override
   void initState() {
@@ -51,14 +56,23 @@ class _HomeViewState extends State<HomeView> {
         ? Get.find<ProfileController>()
         : Get.put(ProfileController(), permanent: true);
     notificationController = Get.put(NotificationController());
-    _initializeFCM();
+
+    try {
+      FCMService.initialize();
+    } catch (_) {}
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _refreshData();
+      refreshData();
     });
   }
 
-  Future<void> _refreshData() async {
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> refreshData() async {
     await Future.wait([
       categoryController.fetchCategories(),
       bannerController.fetchBanners(),
@@ -68,15 +82,7 @@ class _HomeViewState extends State<HomeView> {
     ]);
   }
 
-  void _initializeFCM() async {
-    try {
-      await FCMService.initialize();
-    } catch (e) {
-      debugPrint('$e');
-    }
-  }
-
-  void _handleBannerTap(BannerModel banner) {
+  void handleBannerTap(BannerModel banner) {
     final link = banner.link;
     if (link == null || link.isEmpty || link == 'null') return;
     if (link.startsWith('/')) {
@@ -89,31 +95,50 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     final double sw = MediaQuery.of(context).size.width;
+
     return Scaffold(
       backgroundColor: AppColor.scaffold,
       body: SafeArea(
         child: Column(
           children: [
             Container(
-              color: AppColor.card,
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
-              child: _buildHeader(),
+              decoration: BoxDecoration(
+                color: AppColor.card,
+                border: Border(bottom: BorderSide(color: AppColor.borderFaint)),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  buildAvatar(),
+                  HS(8),
+                  buildGreeting(),
+                  HS(6),
+                  buildStreakBadge(context),
+                  HS(6),
+                  buildPointsBadge(),
+                  HS(6),
+                  buildThemeSwitcher(),
+                  HS(6),
+                  buildNotificationButton(),
+                ],
+              ),
             ),
             Expanded(
               child: AppRefresh(
-                onRefresh: () async => await _refreshData(),
+                onRefresh: refreshData,
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(0, 16, 0, 24),
+                      padding: const EdgeInsets.symmetric(vertical: 18),
                       sliver: SliverList(
                         delegate: SliverChildListDelegate([
-                          _buildStreakSaverBanner(),
-                          _buildBanners(sw),
+                          buildStreakSaverBanner(),
+                          buildBanners(sw),
                           VS(20),
                           Obx(() {
-                            final polls = flashPollController.flashPolls.toList();
+                            final polls =
+                                flashPollController.flashPolls.toList();
                             if (polls.isEmpty) return const SizedBox.shrink();
                             return Column(
                               mainAxisSize: MainAxisSize.min,
@@ -123,7 +148,9 @@ class _HomeViewState extends State<HomeView> {
                               ],
                             );
                           }),
-                          _buildCategories(),
+                          buildCategories(),
+                          VS(16),
+                          const ShareAndEarnWidget(),
                           VS(24),
                         ]),
                       ),
@@ -139,72 +166,32 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _buildHeader() {
-    return Row(
-      children: [
-        Obx(() {
-          final profile = profileController.profile.value;
-          final hasImage =
-              profile?.profilePic != null && profile!.profilePic!.isNotEmpty;
-          return Container(
-            height: 44,
-            width: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColor.borderLight, width: 1.5),
-            ),
-            child: ClipOval(
-              child: hasImage
-                  ? CachedNetworkImage(
-                      imageUrl: profile.profilePic!,
-                      memCacheWidth: 150,
-                      memCacheHeight: 150,
-                      fit: BoxFit.cover,
-                      placeholder: (_, __) =>
-                          Container(color: AppColor.cardAlt),
-                      errorWidget: (_, __, ___) =>
-                          Icon(Icons.person, color: AppColor.textGrey),
-                    )
-                  : Container(
-                      color: AppColor.cardAlt,
-                      child: Icon(Icons.person, color: AppColor.textGrey),
-                    ),
-            ),
-          );
-        }),
-        HS(12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Obx(() {
-                final name = profileController.profile.value?.name;
-                return Text(
-                  name != null && name.isNotEmpty
-                      ? 'Hi, $name 👋'
-                      : 'Welcome back 👋',
-                  style: AppText.body,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                );
-              }),
-              VS(2),
-              Text("Today's topics", style: AppText.captionSm),
-            ],
-          ),
-        ),
-        HS(8),
-        _buildStreakBadge(),
-        HS(8),
-        _buildPointsBadge(),
-        HS(8),
-        _buildNotificationButton(),
-      ],
+  Widget buildAvatar() => const ProfileAvatar(size: 38);
+
+  Widget buildGreeting() {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Obx(() {
+            final name = profileController.profile.value?.name;
+            return Text(
+              name != null && name.isNotEmpty ? 'Hi, $name 👋' : 'Welcome 👋',
+              style: AppText.bodySm.copyWith(fontWeight: FontWeight.w700),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            );
+          }),
+          VS(1),
+          Text("Today's topics",
+              style: AppText.captionSm.copyWith(fontSize: 11)),
+        ],
+      ),
     );
   }
 
-  Widget _buildStreakBadge() {
+  Widget buildStreakBadge(BuildContext context) {
     return Obx(() {
       final profile = profileController.profile.value;
       final streak = profile?.answerStreak ?? 0;
@@ -221,31 +208,30 @@ class _HomeViewState extends State<HomeView> {
           );
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: BoxDecoration(
             color: hasAnsweredToday
-                ? const Color(0xFFFF5500).withValues(alpha: 0.15)
+                ? AppColor.orange.withValues(alpha: 0.15)
                 : AppColor.cardAlt,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: hasAnsweredToday
-                  ? const Color(0xFFFF5500).withValues(alpha: 0.5)
+                  ? AppColor.orange.withValues(alpha: 0.4)
                   : AppColor.borderLight,
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text("🔥", style: TextStyle(fontSize: 13)),
+              const Text("🔥", style: TextStyle(fontSize: 11)),
               const SizedBox(width: 3),
               Text(
                 "$streak",
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: hasAnsweredToday
-                      ? const Color(0xFFFF5500)
-                      : AppColor.textGrey,
+                  color:
+                      hasAnsweredToday ? AppColor.orange : AppColor.textWhite,
                 ),
               ),
             ],
@@ -255,71 +241,28 @@ class _HomeViewState extends State<HomeView> {
     });
   }
 
-  Widget _buildStreakSaverBanner() {
-    return Obx(() {
-      final profile = profileController.profile.value;
-      if (profile == null) return const SizedBox.shrink();
-      final streak = profile.answerStreak ?? 0;
-      if (streak <= 0) return const SizedBox.shrink();
-
-      final todayStr = DateTime.now().toIso8601String().substring(0, 10);
-      if (profile.lastAnswerDate == todayStr) return const SizedBox.shrink();
-
-      return Container(
-        margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              const Color(0xFFFF5500).withValues(alpha: 0.15),
-              const Color(0xFFFF9900).withValues(alpha: 0.1),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: const Color(0xFFFF5500).withValues(alpha: 0.35),
-          ),
-        ),
-        child: Row(
-          children: [
-            const Text("⚠️", style: TextStyle(fontSize: 16)),
-            HS(10),
-            Expanded(
-              child: Text(
-                "Keep your $streak-day streak alive! Answer today's poll to protect your flame & earn bonus rewards.",
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFFFF5500),
-                  height: 1.3,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    });
-  }
-
-  Widget _buildPointsBadge() {
+  Widget buildPointsBadge() {
     return GestureDetector(
       onTap: () => bottomNavController.changeIndex(1),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
           color: AppColor.cardAlt,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColor.borderLight),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset(AppAsset.coin, height: 20, width: 20),
-            HS(6),
+            Image.asset(AppAsset.coin, height: 16, width: 16),
+            HS(4),
             Obx(
               () => Text(
                 '${profileController.profile.value?.points ?? 0}',
-                style: AppText.labelSm,
+                style: AppText.captionSm.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColor.textWhite,
+                ),
               ),
             ),
           ],
@@ -328,14 +271,41 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _buildNotificationButton() {
+  Widget buildThemeSwitcher() {
+    return Obx(() {
+      final isDark = ThemeController.to.isDark;
+      return GestureDetector(
+        onTap: () {
+          ThemeController.to.setThemeMode(
+            isDark ? ThemeMode.light : ThemeMode.dark,
+          );
+        },
+        child: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: AppColor.cardAlt,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColor.borderLight),
+          ),
+          child: Icon(
+            isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+            color: isDark ? const Color(0xFFFFB703) : AppColor.primary,
+            size: 18,
+          ),
+        ),
+      );
+    });
+  }
+
+  Widget buildNotificationButton() {
     return Obx(() {
       final unread = notificationController.unreadCount.value;
       return GestureDetector(
         onTap: () => Get.toNamed('/notification'),
         child: Container(
-          width: 44,
-          height: 44,
+          width: 38,
+          height: 38,
           decoration: BoxDecoration(
             color: AppColor.cardAlt,
             borderRadius: BorderRadius.circular(12),
@@ -344,15 +314,12 @@ class _HomeViewState extends State<HomeView> {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Icon(
-                Icons.notifications_none_rounded,
-                color: AppColor.textWhite,
-                size: 22,
-              ),
+              Icon(Icons.notifications_none_rounded,
+                  color: AppColor.textWhite, size: 19),
               if (unread > 0)
                 Positioned(
-                  right: 10,
-                  top: 10,
+                  right: 8,
+                  top: 8,
                   child: Container(
                     height: 8,
                     width: 8,
@@ -370,8 +337,52 @@ class _HomeViewState extends State<HomeView> {
     });
   }
 
-  Widget _buildBanners(double sw) {
-    final double bannerHeight = sw * 0.36;
+  Widget buildStreakSaverBanner() {
+    return Obx(() {
+      final profile = profileController.profile.value;
+      if (profile == null) return const SizedBox.shrink();
+      final streak = profile.answerStreak ?? 0;
+      if (streak <= 0) return const SizedBox.shrink();
+
+      final todayStr = DateTime.now().toIso8601String().substring(0, 10);
+      if (profile.lastAnswerDate == todayStr) return const SizedBox.shrink();
+
+      return Container(
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColor.orange.withValues(alpha: 0.15),
+              AppColor.orange.withValues(alpha: 0.08),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColor.orange.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            const Text("⚠️", style: TextStyle(fontSize: 18)),
+            HS(12),
+            Expanded(
+              child: Text(
+                "Keep your $streak-day streak alive! Answer today's poll to protect your flame & earn bonus rewards.",
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColor.orange,
+                  height: 1.35,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget buildBanners(double sw) {
+    final double bannerHeight = sw * 0.38;
 
     return Obx(() {
       if (bannerController.isLoading.value) {
@@ -382,21 +393,14 @@ class _HomeViewState extends State<HomeView> {
         return Container(
           height: bannerHeight,
           margin: const EdgeInsets.symmetric(horizontal: 20),
-          decoration: BoxDecoration(
-            color: AppColor.cardAlt,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColor.borderFaint),
-          ),
+          decoration: AppDeco.card,
           child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.campaign_outlined,
-                  color: AppColor.textGrey,
-                  size: 40,
-                ),
-                VS(10),
+                Icon(Icons.campaign_outlined,
+                    color: AppColor.textGrey, size: 36),
+                VS(8),
                 Text("Double Points Today!", style: AppText.caption),
               ],
             ),
@@ -412,16 +416,16 @@ class _HomeViewState extends State<HomeView> {
             banner.link!.isNotEmpty &&
             banner.link != 'null';
         return GestureDetector(
-          onTap: hasLink ? () => _handleBannerTap(banner) : null,
+          onTap: hasLink ? () => handleBannerTap(banner) : null,
           child: Container(
             height: bannerHeight,
             margin: const EdgeInsets.symmetric(horizontal: 20),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppDeco.radiusLg),
               border: Border.all(color: AppColor.borderFaint),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppDeco.radiusLg),
               child: CachedNetworkImage(
                 imageUrl: banner.image ?? '',
                 memCacheWidth: 800,
@@ -431,11 +435,8 @@ class _HomeViewState extends State<HomeView> {
                     AppShimmer.box(height: bannerHeight, radius: 0),
                 errorWidget: (_, __, ___) => Container(
                   color: AppColor.cardAlt,
-                  child: Icon(
-                    Icons.broken_image_rounded,
-                    color: AppColor.textDisabled,
-                    size: 40,
-                  ),
+                  child: Icon(Icons.broken_image_rounded,
+                      color: AppColor.textDisabled, size: 36),
                 ),
               ),
             ),
@@ -453,15 +454,15 @@ class _HomeViewState extends State<HomeView> {
                   banner.link!.isNotEmpty &&
                   banner.link != 'null';
               return GestureDetector(
-                onTap: hasLink ? () => _handleBannerTap(banner) : null,
+                onTap: hasLink ? () => handleBannerTap(banner) : null,
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppDeco.radiusLg),
                     border: Border.all(color: AppColor.borderFaint),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppDeco.radiusLg),
                     child: CachedNetworkImage(
                       imageUrl: banner.image ?? '',
                       memCacheWidth: 800,
@@ -471,11 +472,8 @@ class _HomeViewState extends State<HomeView> {
                           AppShimmer.box(height: bannerHeight, radius: 0),
                       errorWidget: (_, __, ___) => Container(
                         color: AppColor.cardAlt,
-                        child: Icon(
-                          Icons.broken_image_rounded,
-                          color: AppColor.textDisabled,
-                          size: 40,
-                        ),
+                        child: Icon(Icons.broken_image_rounded,
+                            color: AppColor.textDisabled, size: 36),
                       ),
                     ),
                   ),
@@ -490,10 +488,10 @@ class _HomeViewState extends State<HomeView> {
               autoPlayInterval: const Duration(seconds: 4),
               autoPlayAnimationDuration: const Duration(milliseconds: 700),
               autoPlayCurve: Curves.fastOutSlowIn,
-              onPageChanged: (index, _) => _currentBanner.value = index,
+              onPageChanged: (index, _) => bannerIndex.value = index,
             ),
           ),
-          VS(14),
+          VS(12),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(
@@ -502,11 +500,11 @@ class _HomeViewState extends State<HomeView> {
                 () => AnimatedContainer(
                   duration: const Duration(milliseconds: 250),
                   margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: _currentBanner.value == index ? 24 : 6,
+                  width: bannerIndex.value == index ? 22 : 6,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: _currentBanner.value == index
-                        ? (AppColor.isDark ? AppColor.white : AppColor.primary)
+                    color: bannerIndex.value == index
+                        ? AppColor.primary
                         : AppColor.cardLight,
                     borderRadius: BorderRadius.circular(3),
                   ),
@@ -519,28 +517,13 @@ class _HomeViewState extends State<HomeView> {
     });
   }
 
-  Widget _buildCategories() {
+  Widget buildCategories() {
     return Obx(() {
       if (categoryController.isLoading.value) return AppShimmer.categoryList();
+
+      final totalCount = categoryController.categories.length;
       final categories = categoryController.sortedCategories;
-      if (categories.isEmpty) {
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(40),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.category_outlined,
-                  size: 48,
-                  color: AppColor.textDisabled,
-                ),
-                VS(14),
-                Text('No categories available', style: AppText.caption),
-              ],
-            ),
-          ),
-        );
-      }
+      final isSearching = categoryController.searchQuery.isNotEmpty;
 
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -549,181 +532,140 @@ class _HomeViewState extends State<HomeView> {
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  "Explore Categories",
-                  style: AppText.h3.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Explore Categories",
+                        style: AppText.h3.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        "$totalCount active topic channels ready for your opinion",
+                        style: AppText.captionSm,
+                      ),
+                    ],
                   ),
                 ),
-                if (categoryController.pinnedIds.isNotEmpty)
+                if (categoryController.pinnedIds.isNotEmpty) ...[
+                  HS(8),
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                      color: AppColor.orange.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(100),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.push_pin_rounded,
-                            size: 11, color: Color(0xFFF59E0B)),
-                        const SizedBox(width: 3),
+                        Icon(Icons.push_pin_rounded,
+                            size: 12, color: AppColor.orange),
+                        const SizedBox(width: 4),
                         Text(
                           "${categoryController.pinnedIds.length} Pinned",
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFFF59E0B),
+                            color: AppColor.orange,
                           ),
                         ),
                       ],
                     ),
                   ),
+                ],
               ],
             ),
-            VS(12),
-            ...List.generate(categories.length, (index) {
-              final category = categories[index];
-              final String title = category.name?.trim() ?? 'Unknown';
-              final bool hasNew = (category.leftQuestionCount ?? 0) > 0;
-              final bool isPinned =
-                  categoryController.isPinned(category.id ?? 0);
-
-              return Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: AppDeco.card,
-                child: InkWell(
-                  onTap: () {
-                    categoryController.setCategoryInfo(
-                      category.name.toString(),
-                      category.id ?? 0,
-                    );
-                    Get.toNamed('/sub-categ');
-                  },
-                  borderRadius: BorderRadius.circular(AppDeco.radius),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: AppColor.cardAlt,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColor.borderLight),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: CachedNetworkImage(
-                              imageUrl: category.image ?? '',
-                              memCacheWidth: 150,
-                              memCacheHeight: 150,
-                              width: 48,
-                              height: 48,
-                              fit: BoxFit.contain,
-                              placeholder: (_, __) => const SizedBox(),
-                              errorWidget: (_, __, ___) => Icon(
-                                Icons.category,
-                                color: AppColor.textGrey,
-                                size: 24,
-                              ),
-                            ),
-                          ),
-                        ),
-                        HS(14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      title,
-                                      style: AppText.bodyMd,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  if (isPinned) ...[
-                                    HS(6),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 5,
-                                        vertical: 1.5,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFF59E0B)
-                                            .withValues(alpha: 0.15),
-                                        borderRadius: BorderRadius.circular(5),
-                                        border: Border.all(
-                                          color: const Color(0xFFF59E0B)
-                                              .withValues(alpha: 0.4),
-                                        ),
-                                      ),
-                                      child: const Text(
-                                        "PINNED",
-                                        style: TextStyle(
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.w800,
-                                          color: Color(0xFFF59E0B),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                  if (hasNew) ...[
-                                    HS(8),
-                                    const LiveIndicator(),
-                                  ],
-                                ],
-                              ),
-                              if (category.description != null &&
-                                  category.description!.isNotEmpty) ...[
-                                VS(3),
-                                Text(
-                                  category.description!,
-                                  style: AppText.captionSm,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        HS(10),
-                        // Pin button
-                        InkWell(
-                          onTap: () =>
-                              categoryController.togglePin(category.id ?? 0),
-                          borderRadius: BorderRadius.circular(8),
-                          child: Padding(
-                            padding: const EdgeInsets.all(6),
-                            child: Icon(
-                              isPinned
-                                  ? Icons.push_pin_rounded
-                                  : Icons.push_pin_outlined,
-                              size: 18,
-                              color: isPinned
-                                  ? const Color(0xFFF59E0B)
-                                  : AppColor.textGrey.withValues(alpha: 0.4),
-                            ),
-                          ),
-                        ),
-                        HS(4),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: AppColor.textGrey,
-                          size: 14,
-                        ),
-                      ],
-                    ),
+            VS(14),
+            Row(
+              children: [
+                Expanded(
+                  child: AppSearchBar(
+                    controller: searchController,
+                    isSearching: isSearching,
+                    hintText:
+                        "Search topics like Cricket, Politics, Business, Stocks...",
+                    onChanged: (val) => categoryController.setSearchQuery(val),
+                    onClear: () {
+                      searchController.clear();
+                      categoryController.clearSearch();
+                    },
                   ),
                 ),
-              );
-            }),
+                HS(10),
+                Obx(
+                  () => ViewModeToggle(
+                    isGridView: bottomNavController.isGridView.value,
+                    onSelect: (val) => bottomNavController.toggleViewMode(val),
+                  ),
+                ),
+              ],
+            ),
+            VS(16),
+            if (categories.isEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(28),
+                decoration: AppDeco.card,
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.search_off_rounded,
+                      size: 40,
+                      color: AppColor.textDisabled,
+                    ),
+                    VS(12),
+                    Text(
+                      "No matching categories found",
+                      style: AppText.body.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    VS(6),
+                    Text(
+                      "Try clearing your search or refreshing the topics list.",
+                      style: AppText.captionSm,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              )
+            else
+              Obx(() {
+                final bool grid = bottomNavController.isGridView.value;
+                if (grid) {
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: categories.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      mainAxisExtent: 104,
+                    ),
+                    itemBuilder: (context, index) {
+                      return CategoryCardWidget(category: categories[index]);
+                    },
+                  );
+                }
+
+                return Column(
+                  children: List.generate(categories.length, (index) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: CategoryCardWidget(category: categories[index]),
+                    );
+                  }),
+                );
+              }),
           ],
         ),
       );

@@ -9,6 +9,7 @@ class CategoryController extends GetxController {
   var isLoading = false.obs;
   var categories = <CategoriesData>[].obs;
   final RxSet<int> pinnedIds = <int>{}.obs;
+  var searchQuery = ''.obs;
 
   static const String _pinnedKey = 'user_pinned_categories';
 
@@ -18,6 +19,14 @@ class CategoryController extends GetxController {
   void setCategoryInfo(String name, int id) {
     categName.value = name;
     categId = id;
+  }
+
+  void setSearchQuery(String query) {
+    searchQuery.value = query;
+  }
+
+  void clearSearch() {
+    searchQuery.value = '';
   }
 
   final CategoriesService categoriesService = CategoriesService();
@@ -33,7 +42,8 @@ class CategoryController extends GetxController {
     try {
       final prefs = await SharedPreferences.getInstance();
       final list = prefs.getStringList(_pinnedKey) ?? [];
-      pinnedIds.assignAll(list.map((e) => int.tryParse(e) ?? 0).where((id) => id > 0));
+      pinnedIds.assignAll(
+          list.map((e) => int.tryParse(e) ?? 0).where((id) => id > 0));
     } catch (_) {}
   }
 
@@ -49,17 +59,28 @@ class CategoryController extends GetxController {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(_pinnedKey, pinnedIds.map((e) => e.toString()).toList());
+      await prefs.setStringList(
+          _pinnedKey, pinnedIds.map((e) => e.toString()).toList());
     } catch (_) {}
   }
 
   List<CategoriesData> get sortedCategories {
-    if (pinnedIds.isEmpty) return categories;
+    List<CategoriesData> list = categories;
+    if (searchQuery.isNotEmpty) {
+      final q = searchQuery.value.toLowerCase().trim();
+      list = list.where((c) {
+        final name = (c.name ?? '').toLowerCase();
+        final desc = (c.description ?? '').toLowerCase();
+        return name.contains(q) || desc.contains(q);
+      }).toList();
+    }
+
+    if (pinnedIds.isEmpty) return list;
 
     final pinned = <CategoriesData>[];
     final unpinned = <CategoriesData>[];
 
-    for (final c in categories) {
+    for (final c in list) {
       if (pinnedIds.contains(c.id ?? 0)) {
         pinned.add(c);
       } else {

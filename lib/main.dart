@@ -7,6 +7,7 @@ import 'package:opinion_easy/data/service/internet_monitor.dart';
 import 'package:opinion_easy/data/service/streak_config_service.dart';
 import 'package:opinion_easy/firebase_options.dart';
 import 'package:opinion_easy/routes/page_path.dart';
+import 'package:device_preview/device_preview.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';

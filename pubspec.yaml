@@ -38,6 +38,7 @@ dependencies:
   spinning_wheel: ^1.0.0
   scratcher: ^2.5.0
   path_provider: ^2.1.2
+  device_preview: ^1.2.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

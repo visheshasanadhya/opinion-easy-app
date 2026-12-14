@@ -1,0 +1,256 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:opinion_easy/controller/category_controller.dart';
+import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
+import 'package:opinion_easy/data/model/categories_model.dart';
+import 'package:opinion_easy/view/home/widgets/live_indicator.dart';
+
+class CategoryCardWidget extends StatelessWidget {
+  final CategoriesData category;
+
+  const CategoryCardWidget({
+    super.key,
+    required this.category,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final CategoryController categoryController =
+        Get.find<CategoryController>();
+
+    final String title = category.name?.trim() ?? 'Unknown';
+    final bool hasNew = (category.leftQuestionCount ?? 0) > 0;
+
+    return Obx(() {
+      final bool isPinned = categoryController.isPinned(category.id ?? 0);
+
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final bool isGrid = constraints.maxWidth < 280;
+
+          return Container(
+            decoration: AppDeco.card,
+            child: InkWell(
+              onTap: () {
+                categoryController.setCategoryInfo(
+                  category.name.toString(),
+                  category.id ?? 0,
+                );
+                Get.toNamed('/sub-categ');
+              },
+              borderRadius: BorderRadius.circular(AppDeco.radius),
+              child: Padding(
+                padding: EdgeInsets.all(isGrid ? 10 : 14),
+                child: isGrid
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: AppColor.cardAlt,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border:
+                                      Border.all(color: AppColor.borderLight),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: CachedNetworkImage(
+                                    imageUrl: category.image ?? '',
+                                    memCacheWidth: 100,
+                                    memCacheHeight: 100,
+                                    fit: BoxFit.contain,
+                                    placeholder: (_, __) => const SizedBox(),
+                                    errorWidget: (_, __, ___) => Icon(
+                                      Icons.category_rounded,
+                                      color: AppColor.textGrey,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const Spacer(),
+                              InkWell(
+                                onTap: () => categoryController
+                                    .togglePin(category.id ?? 0),
+                                borderRadius: BorderRadius.circular(8),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(4),
+                                  child: Icon(
+                                    isPinned
+                                        ? Icons.push_pin_rounded
+                                        : Icons.push_pin_outlined,
+                                    size: 16,
+                                    color: isPinned
+                                        ? AppColor.orange
+                                        : AppColor.textGrey
+                                            .withValues(alpha: 0.4),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  title,
+                                  style: AppText.bodySm.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12.5,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (hasNew) ...[
+                                HS(4),
+                                Transform.scale(
+                                  scale: 0.7,
+                                  child: const LiveIndicator(),
+                                ),
+                              ],
+                            ],
+                          ),
+                          if (category.description != null &&
+                              category.description!.isNotEmpty)
+                            Text(
+                              category.description!,
+                              style: AppText.captionSm.copyWith(fontSize: 10),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: AppColor.cardAlt,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppColor.borderLight),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: CachedNetworkImage(
+                                imageUrl: category.image ?? '',
+                                memCacheWidth: 150,
+                                memCacheHeight: 150,
+                                width: 48,
+                                height: 48,
+                                fit: BoxFit.contain,
+                                placeholder: (_, __) => const SizedBox(),
+                                errorWidget: (_, __, ___) => Icon(
+                                  Icons.category_rounded,
+                                  color: AppColor.textGrey,
+                                  size: 24,
+                                ),
+                              ),
+                            ),
+                          ),
+                          HS(12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        title,
+                                        style: AppText.bodyMd.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    if (isPinned) ...[
+                                      HS(6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 5,
+                                          vertical: 1.5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColor.orange
+                                              .withValues(alpha: 0.15),
+                                          borderRadius:
+                                              BorderRadius.circular(5),
+                                          border: Border.all(
+                                            color: AppColor.orange
+                                                .withValues(alpha: 0.4),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          "PINNED",
+                                          style: TextStyle(
+                                            fontSize: 8.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColor.orange,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                    if (hasNew) ...[
+                                      HS(6),
+                                      const LiveIndicator(),
+                                    ],
+                                  ],
+                                ),
+                                if (category.description != null &&
+                                    category.description!.isNotEmpty) ...[
+                                  VS(3),
+                                  Text(
+                                    category.description!,
+                                    style: AppText.captionSm,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          HS(8),
+                          InkWell(
+                            onTap: () =>
+                                categoryController.togglePin(category.id ?? 0),
+                            borderRadius: BorderRadius.circular(8),
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: Icon(
+                                isPinned
+                                    ? Icons.push_pin_rounded
+                                    : Icons.push_pin_outlined,
+                                size: 17,
+                                color: isPinned
+                                    ? AppColor.orange
+                                    : AppColor.textGrey.withValues(alpha: 0.4),
+                              ),
+                            ),
+                          ),
+                          HS(2),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColor.textGrey.withValues(alpha: 0.6),
+                            size: 13,
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          );
+        },
+      );
+    });
+  }
+}

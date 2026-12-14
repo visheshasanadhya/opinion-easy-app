@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:opinion_easy/controller/theme_controller.dart';
 import 'package:opinion_easy/core/admob/ad_widgets.dart';
 import 'package:opinion_easy/controller/history_controller.dart';
@@ -10,9 +9,9 @@ import 'package:opinion_easy/core/utils/widgets/btn_widget.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:opinion_easy/view/profile/widgets/profile_avatar.dart';
+import 'package:opinion_easy/view/profile/widgets/share_and_earn_widget.dart';
 import 'package:opinion_easy/view/home/widgets/streak_bottom_sheet.dart';
-import 'package:opinion_easy/view/profile/profile_content/refer_and_earn.dart';
-import 'package:share_plus/share_plus.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -69,18 +68,7 @@ class _ProfileViewState extends State<ProfileView> {
                     children: [
                       _buildProfileCard(),
                       VS(22),
-                      _section("Account Settings", [
-                        _referItem(),
-                        _streakItem(context),
-                        _item(Icons.history_rounded, "History", () {
-                          historyController.fetchHistory();
-                          Get.toNamed('/history');
-                        }),
-                        _item(
-                          Icons.account_balance_outlined,
-                          "Bank Details",
-                          () => Get.toNamed('/bank'),
-                        ),
+                      _section("Appearance", [
                         _item(
                           Icons.palette_outlined,
                           "Appearance",
@@ -103,6 +91,21 @@ class _ProfileViewState extends State<ProfileView> {
                               ),
                             ],
                           ),
+                        ),
+                      ]),
+                      VS(22),
+                      const ShareAndEarnWidget(padding: EdgeInsets.zero),
+                      VS(22),
+                      _section("Account Settings", [
+                        _streakItem(context),
+                        _item(Icons.history_rounded, "History", () {
+                          historyController.fetchHistory();
+                          Get.toNamed('/history');
+                        }),
+                        _item(
+                          Icons.account_balance_outlined,
+                          "Bank Details",
+                          () => Get.toNamed('/bank'),
                         ),
                       ]),
                       VS(22),
@@ -166,33 +169,7 @@ class _ProfileViewState extends State<ProfileView> {
         decoration: AppDeco.card,
         child: Row(
           children: [
-            Obx(() {
-              final profile = profileController.profile.value;
-              final hasImage = profile?.profilePic != null &&
-                  profile!.profilePic!.isNotEmpty;
-              return Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColor.cardAlt,
-                  border: Border.all(color: AppColor.borderLight, width: 1.5),
-                  image: hasImage
-                      ? DecorationImage(
-                          image: NetworkImage(profile.profilePic!),
-                          fit: BoxFit.cover,
-                        )
-                      : null,
-                ),
-                child: !hasImage
-                    ? Icon(
-                        Icons.person,
-                        size: 32,
-                        color: AppColor.textGrey,
-                      )
-                    : null,
-              );
-            }),
+            const ProfileAvatar(size: 58),
             HS(14),
             Expanded(
               child: Obx(() {
@@ -275,114 +252,6 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  /// ── Refer & Earn item with inline referral code + copy/share icons ──
-  Widget _referItem() {
-    return ListTile(
-      onTap: () => Get.toNamed('/refer-earn'),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      leading: Container(
-        padding: const EdgeInsets.all(7),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColor.borderLight),
-        ),
-        child: Icon(
-          Icons.ios_share_rounded,
-          color: AppColor.textGrey,
-          size: 18,
-        ),
-      ),
-      title: Text("Refer & Earn", style: AppText.bodyMd),
-      subtitle: Obx(() {
-        final code = profileController.profile.value?.refferalCode;
-        if (code == null || code.isEmpty) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Row(
-            children: [
-              // Referral code pill
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColor.cardAlt,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppColor.borderStrong),
-                ),
-                child: Text(
-                  code,
-                  style: AppText.label.copyWith(
-                    letterSpacing: 2.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              HS(20),
-              // Copy icon button
-              GestureDetector(
-                onTap: () => _copyCode(code),
-                child: Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColor.borderLight),
-                  ),
-                  child: Icon(
-                    Icons.copy_rounded,
-                    size: 20,
-                    color: AppColor.borderStrong,
-                  ),
-                ),
-              ),
-              HS(12),
-              // Share icon button
-              GestureDetector(
-                onTap: () => _shareCode(code),
-                child: Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColor.borderLight),
-                  ),
-                  child: Icon(
-                    Icons.share_rounded,
-                    size: 20,
-                    color: AppColor.borderStrong,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      }),
-      trailing: Icon(
-        Icons.arrow_forward_ios_rounded,
-        size: 13,
-        color: AppColor.textGrey,
-      ),
-    );
-  }
-
-  void _copyCode(String code) {
-    Clipboard.setData(ClipboardData(text: code));
-    Get.snackbar(
-      "Copied! 🎉",
-      "Referral code copied to clipboard",
-      snackPosition: SnackPosition.BOTTOM,
-    );
-  }
-
-  void _shareCode(String code) {
-    final shareText = shareMessageTemplate.replaceAll("{CODE}", code);
-    SharePlus.instance.share(
-      ShareParams(text: shareText, subject: shareSubject),
-    );
-  }
-
   /// ── Daily Answer Streak item with streak flame & open StreakBottomSheet ──
   Widget _streakItem(BuildContext context) {
     return Obx(() {
@@ -427,9 +296,8 @@ class _ProfileViewState extends State<ProfileView> {
               ? "Streak active for today! 🔥"
               : "Answer today's poll to keep streak",
           style: AppText.captionSm.copyWith(
-            color: hasAnsweredToday
-                ? const Color(0xFFFF8800)
-                : AppColor.textGrey,
+            color:
+                hasAnsweredToday ? const Color(0xFFFF8800) : AppColor.textGrey,
           ),
         ),
         trailing: Row(

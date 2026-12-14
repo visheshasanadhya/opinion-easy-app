@@ -29,115 +29,199 @@ class SubCategoryCard extends StatelessWidget {
         : "No description available.";
     final bool hasNew = (subCategory.leftQuestionCount ?? 0) > 0;
 
-    return GestureDetector(
-      onTap: () {
-        Get.to(
-          () => QuestionView(
-            subCategName: subCategory.name.toString(),
-            categInt: subCategory.id ?? 0,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isGrid = constraints.maxWidth < 280;
+
+        return GestureDetector(
+          onTap: () {
+            Get.to(
+              () => QuestionView(
+                subCategName: subCategory.name.toString(),
+                categInt: subCategory.id ?? 0,
+              ),
+            );
+          },
+          child: Container(
+            padding: EdgeInsets.all(isGrid ? 10 : 16),
+            decoration: BoxDecoration(
+              color: AppColor.card,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColor.borderFaint),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColor.isDark
+                      ? Colors.black.withValues(alpha: 0.3)
+                      : Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: isGrid
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: AppColor.cardAlt,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppColor.borderLight),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              "${index + 1}",
+                              style: TextStyle(
+                                color: AppColor.textWhite,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: AppColor.cardAlt,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: AppColor.borderLight),
+                            ),
+                            child: Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: AppColor.textGrey,
+                              size: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColor.textWhite,
+                                letterSpacing: -0.2,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (hasNew) ...[
+                            HS(4),
+                            Transform.scale(
+                              scale: 0.7,
+                              child: const LiveIndicator(),
+                            ),
+                          ],
+                        ],
+                      ),
+                      Text(
+                        subTitle,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          height: 1.3,
+                          fontWeight: FontWeight.w400,
+                          color: AppColor.textGrey,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // ── Index badge ────────────────────────────
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppColor.cardAlt,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColor.borderLight),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          "${index + 1}",
+                          style: TextStyle(
+                            color: AppColor.textWhite,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+
+                      // ── Text ───────────────────────────────────
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    title,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColor.textWhite,
+                                      letterSpacing: -0.2,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                if (hasNew) ...[
+                                  HS(8),
+                                  const LiveIndicator(),
+                                ],
+                              ],
+                            ),
+                            VS(4),
+                            Text(
+                              subTitle,
+                              style: TextStyle(
+                                fontSize: 13,
+                                height: 1.4,
+                                fontWeight: FontWeight.w400,
+                                color: AppColor.textGrey,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+
+                      // ── Arrow ──────────────────────────────────
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColor.cardAlt,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColor.borderLight),
+                        ),
+                        child: Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          color: AppColor.textGrey,
+                          size: 14,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         );
       },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        decoration: BoxDecoration(
-          color: AppColor.card,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColor.borderFaint),
-          boxShadow: [
-            BoxShadow(
-              color: AppColor.isDark
-                  ? Colors.black.withValues(alpha: 0.3)
-                  : Colors.black.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // ── Index badge ────────────────────────────
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColor.cardAlt,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColor.borderLight),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                "${index + 1}",
-                style: TextStyle(
-                  color: AppColor.textWhite,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
-
-            // ── Text ───────────────────────────────────
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColor.textWhite,
-                            letterSpacing: -0.2,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (hasNew) ...[
-                        HS(8),
-                        const LiveIndicator(),
-                      ],
-                    ],
-                  ),
-                  VS(4),
-                  Text(
-                    subTitle,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      fontWeight: FontWeight.w400,
-                      color: AppColor.textGrey,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-
-            // ── Arrow ──────────────────────────────────
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColor.cardAlt,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColor.borderLight),
-              ),
-              child: Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: AppColor.textGrey,
-                size: 14,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

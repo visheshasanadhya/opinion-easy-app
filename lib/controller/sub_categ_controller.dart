@@ -6,9 +6,33 @@ import 'package:get/get.dart';
 class SubCategController extends GetxController {
   var isLoading = false.obs;
   var subCategList = <SubCategModel>[].obs;
+  var searchQuery = ''.obs;
+
+  void setSearchQuery(String query) {
+    searchQuery.value = query;
+  }
+
+  void clearSearch() {
+    searchQuery.value = '';
+  }
+
+  List<SubCategModel> get sortedSubCategList {
+    List<SubCategModel> list = subCategList;
+    if (searchQuery.isNotEmpty) {
+      final q = searchQuery.value.toLowerCase().trim();
+      list = list.where((c) {
+        final name = (c.name ?? '').toLowerCase();
+        final desc = (c.description ?? '').toLowerCase();
+        return name.contains(q) || desc.contains(q);
+      }).toList();
+    }
+    return list;
+  }
+
   final SubCategService subCategService = SubCategService();
 
-  Future<void> fetchSubCateg(int categId, [String? categName, bool navigate = false]) async {
+  Future<void> fetchSubCateg(int categId,
+      [String? categName, bool navigate = false]) async {
     try {
       isLoading.value = true;
 

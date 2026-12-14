@@ -83,6 +83,9 @@ class AppColor {
     Color(0xFFFF512F),
     Color(0xFFDD2476),
   ];
+  static List<Color> get gradientPurpleCard => _isDark
+      ? const [Color(0xFF2E1C53), Color(0xFF1E1438)]
+      : const [Color(0xFFF3E8FF), Color(0xFFEDE9FE)];
 
   // Helpers
   static Color whiteOp(double opacity) => _isDark
