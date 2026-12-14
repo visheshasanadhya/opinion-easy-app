@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:opinion_easy/data/service/internet_monitor.dart';
 import 'package:opinion_easy/data/service/legal_service.dart';
 
 class LegalController extends GetxController {
@@ -55,34 +56,46 @@ class LegalController extends GetxController {
   }
 
   Future<void> fetchTerms() async {
+    if (InternetMonitor.isOffline) {
+      isTermsLoading.value = false;
+      return;
+    }
     try {
       isTermsLoading.value = true;
       final data = await _service.fetchTerms();
       termsTitle.value = data['title'] ?? 'Terms & Conditions';
       termsContent.value = data['content'] ?? '';
       termsUpdatedAt.value = data['updated_at'] ?? '';
-    } catch (_) {
-      // failed to fetch terms
+    } catch (e) {
+      if (InternetMonitor.isNetworkError(e)) return;
     } finally {
       isTermsLoading.value = false;
     }
   }
 
   Future<void> fetchPrivacy() async {
+    if (InternetMonitor.isOffline) {
+      isPrivacyLoading.value = false;
+      return;
+    }
     try {
       isPrivacyLoading.value = true;
       final data = await _service.fetchPrivacy();
       privacyTitle.value = data['title'] ?? 'Privacy Policy';
       privacyContent.value = data['content'] ?? '';
       privacyUpdatedAt.value = data['updated_at'] ?? '';
-    } catch (_) {
-      // failed to fetch terms
+    } catch (e) {
+      if (InternetMonitor.isNetworkError(e)) return;
     } finally {
       isPrivacyLoading.value = false;
     }
   }
 
   Future<void> fetchAboutUs() async {
+    if (InternetMonitor.isOffline) {
+      isAboutLoading.value = false;
+      return;
+    }
     try {
       isAboutLoading.value = true;
       final data = await _service.fetchAboutUs();
@@ -95,14 +108,18 @@ class LegalController extends GetxController {
           (data['stats'] as List).map((e) => Map<String, dynamic>.from(e)),
         );
       }
-    } catch (_) {
-      // failed to fetch terms
+    } catch (e) {
+      if (InternetMonitor.isNetworkError(e)) return;
     } finally {
       isAboutLoading.value = false;
     }
   }
 
   Future<void> fetchHelpSupport() async {
+    if (InternetMonitor.isOffline) {
+      isHelpLoading.value = false;
+      return;
+    }
     try {
       isHelpLoading.value = true;
       final data = await _service.fetchHelpSupport();
@@ -121,8 +138,8 @@ class LegalController extends GetxController {
       helpFooterNote.value = data['footer_note'] ??
           'We value your feedback — helping us improve your experience every day.';
       helpUpdatedAt.value = data['updated_at'] ?? '';
-    } catch (_) {
-      // failed to fetch terms
+    } catch (e) {
+      if (InternetMonitor.isNetworkError(e)) return;
     } finally {
       isHelpLoading.value = false;
     }

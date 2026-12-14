@@ -11,6 +11,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool centerTitle;
   final PreferredSizeWidget? bottom;
   final Color? backgroundColor;
+  final double? leadingWidth;
 
   const CustomAppBar({
     super.key,
@@ -23,6 +24,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.centerTitle = true,
     this.bottom,
     this.backgroundColor,
+    this.leadingWidth,
   });
 
   @override
@@ -38,15 +40,40 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       centerTitle: centerTitle,
       automaticallyImplyLeading: false,
+      leadingWidth: leadingWidth,
       leading: showBackButton
           ? (leading ??
-              IconButton(
-                icon: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  size: 20,
-                  color: AppColor.textWhite,
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 12),
+                  child: InkWell(
+                    onTap: onBackButtonPressed ?? () => Navigator.pop(context),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: AppColor.cardAlt,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColor.borderLight),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColor.isDark
+                                ? Colors.black.withValues(alpha: 0.25)
+                                : Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.chevron_left_rounded,
+                        size: 26,
+                        color: AppColor.textWhite,
+                      ),
+                    ),
+                  ),
                 ),
-                onPressed: onBackButtonPressed ?? () => Navigator.pop(context),
               ))
           : leading,
       actions: actions,

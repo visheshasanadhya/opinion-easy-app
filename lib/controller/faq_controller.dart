@@ -15,6 +15,10 @@ class FaqController extends GetxController {
   }
 
   Future<void> fetchFaqs() async {
+    if (InternetMonitor.isOffline) {
+      isLoading.value = false;
+      return;
+    }
     try {
       isLoading.value = true;
 

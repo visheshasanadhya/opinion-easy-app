@@ -31,6 +31,10 @@ class QuestionController extends GetxController {
   // ── Data ───────────────────────────────────────────────────
 
   Future<void> fetchQuestions(String subCategName, String subCategId) async {
+    if (InternetMonitor.isOffline) {
+      isLoading(false);
+      return;
+    }
     try {
       isLoading(true);
 
@@ -126,6 +130,7 @@ class QuestionController extends GetxController {
 
   Future<void> submitAnswer(String answer) async {
     if (isSubmitting.value) return;
+    if (InternetMonitor.isOffline) return;
 
     final currentQuestion = questions[currentIndex.value];
     isSubmitting.value = true;

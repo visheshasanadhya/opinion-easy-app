@@ -47,14 +47,19 @@ class SubCategoryCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColor.card,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColor.borderFaint),
+              border: Border.all(
+                color: AppColor.isDark
+                    ? AppColor.borderLight
+                    : const Color(0xFFE2E8F0),
+                width: 1.2,
+              ),
               boxShadow: [
                 BoxShadow(
                   color: AppColor.isDark
                       ? Colors.black.withValues(alpha: 0.3)
-                      : Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+                      : const Color(0xFF64748B).withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
@@ -66,11 +71,11 @@ class SubCategoryCard extends StatelessWidget {
                       Row(
                         children: [
                           Container(
-                            width: 32,
-                            height: 32,
+                            width: 36,
+                            height: 36,
                             decoration: BoxDecoration(
                               color: AppColor.cardAlt,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: AppColor.borderLight),
                             ),
                             alignment: Alignment.center,
@@ -88,7 +93,7 @@ class SubCategoryCard extends StatelessWidget {
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
                               color: AppColor.cardAlt,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(10),
                               border: Border.all(color: AppColor.borderLight),
                             ),
                             child: Icon(
@@ -141,11 +146,11 @@ class SubCategoryCard extends StatelessWidget {
                     children: [
                       // ── Index badge ────────────────────────────
                       Container(
-                        width: 40,
-                        height: 40,
+                        width: 46,
+                        height: 46,
                         decoration: BoxDecoration(
                           color: AppColor.cardAlt,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: AppColor.borderLight),
                         ),
                         alignment: Alignment.center,
@@ -154,7 +159,7 @@ class SubCategoryCard extends StatelessWidget {
                           style: TextStyle(
                             color: AppColor.textWhite,
                             fontWeight: FontWeight.w800,
-                            fontSize: 15,
+                            fontSize: 16,
                           ),
                         ),
                       ),
@@ -205,10 +210,10 @@ class SubCategoryCard extends StatelessWidget {
 
                       // ── Arrow ──────────────────────────────────
                       Container(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: AppColor.cardAlt,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: AppColor.borderLight),
                         ),
                         child: Icon(

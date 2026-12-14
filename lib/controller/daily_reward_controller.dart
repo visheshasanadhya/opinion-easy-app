@@ -4,6 +4,7 @@ import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/core/admob/ad_service.dart';
 import 'package:opinion_easy/data/model/daily_reward_model.dart';
 import 'package:opinion_easy/data/service/daily_reward_service.dart';
+import 'package:opinion_easy/data/service/internet_monitor.dart';
 
 class DailyRewardController extends GetxController {
   final DailyRewardService _service = DailyRewardService();
@@ -36,6 +37,10 @@ class DailyRewardController extends GetxController {
   }
 
   Future<void> fetchStatus() async {
+    if (InternetMonitor.isOffline) {
+      isLoading.value = false;
+      return;
+    }
     try {
       isLoading.value = true;
       final result = await _service.getStatus();
@@ -43,6 +48,7 @@ class DailyRewardController extends GetxController {
         _updateData(result.data!);
       }
     } catch (e) {
+      if (InternetMonitor.isNetworkError(e)) return;
       debugPrint("Error fetching daily reward status: $e");
     } finally {
       isLoading.value = false;
@@ -73,7 +79,6 @@ class DailyRewardController extends GetxController {
   }
 
   void onClaimTap() {
-    // If already collected today, directly show toaster
     if (todayClaimed.value || !canClaim.value) {
       showAlreadyCollectedToast();
       return;
@@ -81,7 +86,6 @@ class DailyRewardController extends GetxController {
 
     if (isClaiming.value) return;
 
-    // Show Interstitial Full Page Ad first
     try {
       if (Get.isRegistered<AdService>()) {
         AdService.to.showInterstitial(
@@ -99,6 +103,7 @@ class DailyRewardController extends GetxController {
   }
 
   Future<void> _executeClaim() async {
+    if (InternetMonitor.isOffline) return;
     try {
       isClaiming.value = true;
       final result = await _service.claim();
@@ -106,12 +111,10 @@ class DailyRewardController extends GetxController {
       if (result.status && result.data != null) {
         _updateData(result.data!);
 
-        // Refresh profile so updated points show immediately
         if (Get.isRegistered<ProfileController>()) {
           Get.find<ProfileController>().fetchProfile();
         }
 
-        // Show the toaster confirmation
         showAlreadyCollectedToast();
       } else {
         if (result.message != null &&
@@ -141,6 +144,7 @@ class DailyRewardController extends GetxController {
         }
       }
     } catch (e) {
+      if (InternetMonitor.isNetworkError(e)) return;
       debugPrint("Daily reward claim error: $e");
       showAlreadyCollectedToast();
     } finally {

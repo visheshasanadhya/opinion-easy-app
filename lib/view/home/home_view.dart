@@ -1,5 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/banner_controller.dart';
@@ -10,20 +8,19 @@ import 'package:opinion_easy/controller/notification_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/controller/sub_categ_controller.dart';
 import 'package:opinion_easy/controller/theme_controller.dart';
-import 'package:opinion_easy/core/admob/admob.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
 import 'package:opinion_easy/core/utils/widgets/app_search_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/app_shimmer.dart';
+import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
-import 'package:opinion_easy/data/model/banner_model.dart';
 import 'package:opinion_easy/data/service/fcm_service.dart';
 import 'package:opinion_easy/view/home/widgets/category_card_widget.dart';
 import 'package:opinion_easy/view/home/widgets/flash_poll_card_widget.dart';
 import 'package:opinion_easy/view/profile/widgets/profile_avatar.dart';
 import 'package:opinion_easy/view/profile/widgets/share_and_earn_widget.dart';
+import 'package:opinion_easy/view/home/widgets/home_banner_widget.dart';
 import 'package:opinion_easy/view/home/widgets/streak_bottom_sheet.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -42,7 +39,6 @@ class _HomeViewState extends State<HomeView> {
   late final NotificationController notificationController;
 
   final TextEditingController searchController = TextEditingController();
-  final RxInt bannerIndex = 0.obs;
 
   @override
   void initState() {
@@ -82,85 +78,67 @@ class _HomeViewState extends State<HomeView> {
     ]);
   }
 
-  void handleBannerTap(BannerModel banner) {
-    final link = banner.link;
-    if (link == null || link.isEmpty || link == 'null') return;
-    if (link.startsWith('/')) {
-      Get.toNamed(link);
-    } else {
-      launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final double sw = MediaQuery.of(context).size.width;
-
     return Scaffold(
       backgroundColor: AppColor.scaffold,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: AppColor.card,
-                border: Border(bottom: BorderSide(color: AppColor.borderFaint)),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                children: [
-                  buildAvatar(),
-                  HS(8),
-                  buildGreeting(),
-                  HS(6),
-                  buildStreakBadge(context),
-                  HS(6),
-                  buildPointsBadge(),
-                  HS(6),
-                  buildThemeSwitcher(),
-                  HS(6),
-                  buildNotificationButton(),
-                ],
-              ),
+      appBar: CustomAppBar(
+        showBackButton: false,
+        leadingWidth: 56,
+        leading: Center(child: buildAvatar()),
+        titleWidget: buildGreeting(),
+        centerTitle: false,
+        actions: [
+          Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                buildStreakBadge(context),
+                HS(6),
+                buildPointsBadge(),
+                HS(6),
+                buildThemeSwitcher(),
+                HS(6),
+                buildNotificationButton(),
+                HS(14),
+              ],
             ),
-            Expanded(
-              child: AppRefresh(
-                onRefresh: refreshData,
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      sliver: SliverList(
-                        delegate: SliverChildListDelegate([
-                          buildStreakSaverBanner(),
-                          buildBanners(sw),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: AppRefresh(
+          onRefresh: refreshData,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    buildStreakSaverBanner(),
+                    const HomeBannerWidget(),
+                    VS(20),
+                    Obx(() {
+                      final polls = flashPollController.flashPolls.toList();
+                      if (polls.isEmpty) return const SizedBox.shrink();
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FlashPollSection(polls: polls),
                           VS(20),
-                          Obx(() {
-                            final polls =
-                                flashPollController.flashPolls.toList();
-                            if (polls.isEmpty) return const SizedBox.shrink();
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                FlashPollSection(polls: polls),
-                                VS(20),
-                              ],
-                            );
-                          }),
-                          buildCategories(),
-                          VS(16),
-                          const ShareAndEarnWidget(),
-                          VS(24),
-                        ]),
-                      ),
-                    ),
-                  ],
+                        ],
+                      );
+                    }),
+                    buildCategories(),
+                    VS(16),
+                    const ShareAndEarnWidget(),
+                    VS(24),
+                  ]),
                 ),
               ),
-            ),
-            const AppBannerAd(),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -381,141 +359,7 @@ class _HomeViewState extends State<HomeView> {
     });
   }
 
-  Widget buildBanners(double sw) {
-    final double bannerHeight = sw * 0.38;
-
-    return Obx(() {
-      if (bannerController.isLoading.value) {
-        return AppShimmer.banner(height: bannerHeight);
-      }
-
-      if (bannerController.banners.isEmpty) {
-        return Container(
-          height: bannerHeight,
-          margin: const EdgeInsets.symmetric(horizontal: 20),
-          decoration: AppDeco.card,
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.campaign_outlined,
-                    color: AppColor.textGrey, size: 36),
-                VS(8),
-                Text("Double Points Today!", style: AppText.caption),
-              ],
-            ),
-          ),
-        );
-      }
-
-      final banners = bannerController.banners;
-
-      if (banners.length == 1) {
-        final banner = banners.first;
-        final hasLink = banner.link != null &&
-            banner.link!.isNotEmpty &&
-            banner.link != 'null';
-        return GestureDetector(
-          onTap: hasLink ? () => handleBannerTap(banner) : null,
-          child: Container(
-            height: bannerHeight,
-            margin: const EdgeInsets.symmetric(horizontal: 20),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppDeco.radiusLg),
-              border: Border.all(color: AppColor.borderFaint),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppDeco.radiusLg),
-              child: CachedNetworkImage(
-                imageUrl: banner.image ?? '',
-                memCacheWidth: 800,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                placeholder: (_, __) =>
-                    AppShimmer.box(height: bannerHeight, radius: 0),
-                errorWidget: (_, __, ___) => Container(
-                  color: AppColor.cardAlt,
-                  child: Icon(Icons.broken_image_rounded,
-                      color: AppColor.textDisabled, size: 36),
-                ),
-              ),
-            ),
-          ),
-        );
-      }
-
-      return Column(
-        children: [
-          CarouselSlider.builder(
-            itemCount: banners.length,
-            itemBuilder: (context, index, _) {
-              final banner = banners[index];
-              final hasLink = banner.link != null &&
-                  banner.link!.isNotEmpty &&
-                  banner.link != 'null';
-              return GestureDetector(
-                onTap: hasLink ? () => handleBannerTap(banner) : null,
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 6),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppDeco.radiusLg),
-                    border: Border.all(color: AppColor.borderFaint),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppDeco.radiusLg),
-                    child: CachedNetworkImage(
-                      imageUrl: banner.image ?? '',
-                      memCacheWidth: 800,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      placeholder: (_, __) =>
-                          AppShimmer.box(height: bannerHeight, radius: 0),
-                      errorWidget: (_, __, ___) => Container(
-                        color: AppColor.cardAlt,
-                        child: Icon(Icons.broken_image_rounded,
-                            color: AppColor.textDisabled, size: 36),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-            options: CarouselOptions(
-              height: bannerHeight,
-              autoPlay: true,
-              enlargeCenterPage: true,
-              viewportFraction: 0.92,
-              autoPlayInterval: const Duration(seconds: 4),
-              autoPlayAnimationDuration: const Duration(milliseconds: 700),
-              autoPlayCurve: Curves.fastOutSlowIn,
-              onPageChanged: (index, _) => bannerIndex.value = index,
-            ),
-          ),
-          VS(12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(
-              banners.length,
-              (index) => Obx(
-                () => AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: bannerIndex.value == index ? 22 : 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: bannerIndex.value == index
-                        ? AppColor.primary
-                        : AppColor.cardLight,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
-    });
-  }
+  // buildBanners removed - using HomeBannerWidget
 
   Widget buildCategories() {
     return Obx(() {

@@ -1,7 +1,7 @@
 import 'package:opinion_easy/core/utils/app_constants.dart';
-
 import 'package:opinion_easy/data/model/reward_model.dart';
 import 'package:opinion_easy/data/service/reward_service.dart';
+import 'package:opinion_easy/data/service/internet_monitor.dart';
 import 'package:get/get.dart';
 
 class RewardController extends GetxController {
@@ -19,22 +19,26 @@ class RewardController extends GetxController {
   }
 
   Future<void> fetchRewards() async {
+    if (InternetMonitor.isOffline) {
+      isLoading.value = false;
+      return;
+    }
     try {
       isLoading.value = true;
 
       RewardModel result = await rewardService.fetchRewards();
       rewards.value = result;
-      print("valur ${result.remainingRedemptions}");
       remainingRedemption.value = result.remainingRedemptions;
     } catch (e) {
+      if (InternetMonitor.isNetworkError(e)) return;
       isLoading.value = false;
-      print(e);
     } finally {
       isLoading.value = false;
     }
   }
 
   Future<bool> redeem(int rewardId) async {
+    if (InternetMonitor.isOffline) return false;
     try {
       isRedeeming.value = rewardId;
       var result = await rewardService.redeem(rewardId);
@@ -51,8 +55,8 @@ class RewardController extends GetxController {
         return false;
       }
     } catch (e) {
+      if (InternetMonitor.isNetworkError(e)) return false;
       isRedeeming.value = (-1);
-      print(e);
       return false;
     } finally {
       isRedeeming.value = (-1);
