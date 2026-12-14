@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:opinion_easy/data/model/sub_categ_model.dart';
 import 'package:opinion_easy/data/service/sub_categ_service.dart';
 import 'package:opinion_easy/data/service/internet_monitor.dart';
@@ -8,35 +9,37 @@ class SubCategController extends GetxController {
   var subCategList = <SubCategModel>[].obs;
   var searchQuery = ''.obs;
 
+  Timer? _debounceTimer;
+
   void setSearchQuery(String query) {
     searchQuery.value = query;
+    if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 350), () {
+      fetchSubCateg(categId, null, false, query);
+    });
   }
 
   void clearSearch() {
+    _debounceTimer?.cancel();
     searchQuery.value = '';
+    fetchSubCateg(categId, null, false, '');
   }
 
+  int categId = 0;
+
   List<SubCategModel> get sortedSubCategList {
-    List<SubCategModel> list = subCategList;
-    if (searchQuery.isNotEmpty) {
-      final q = searchQuery.value.toLowerCase().trim();
-      list = list.where((c) {
-        final name = (c.name ?? '').toLowerCase();
-        final desc = (c.description ?? '').toLowerCase();
-        return name.contains(q) || desc.contains(q);
-      }).toList();
-    }
-    return list;
+    return subCategList;
   }
 
   final SubCategService subCategService = SubCategService();
 
-  Future<void> fetchSubCateg(int categId,
-      [String? categName, bool navigate = false]) async {
+  Future<void> fetchSubCateg(int id,
+      [String? categName, bool navigate = false, String? searchQuery]) async {
+    categId = id;
     try {
       isLoading.value = true;
 
-      var response = await subCategService.fetchSubCateg(categId);
+      var response = await subCategService.fetchSubCateg(categId, searchQuery);
       subCategList.assignAll(response);
 
       if (navigate && Get.currentRoute != '/sub-categ') {
@@ -52,5 +55,11 @@ class SubCategController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  @override
+  void onClose() {
+    _debounceTimer?.cancel();
+    super.onClose();
   }
 }

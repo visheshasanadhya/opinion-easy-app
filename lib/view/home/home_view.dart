@@ -359,8 +359,6 @@ class _HomeViewState extends State<HomeView> {
     });
   }
 
-  // buildBanners removed - using HomeBannerWidget
-
   Widget buildCategories() {
     return Obx(() {
       if (categoryController.isLoading.value) return AppShimmer.categoryList();

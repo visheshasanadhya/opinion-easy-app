@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:opinion_easy/data/model/categories_model.dart';
 import 'package:opinion_easy/data/service/categories_service.dart';
@@ -16,6 +17,8 @@ class CategoryController extends GetxController {
   var categName = "Select one by one".obs;
   int categId = 0;
 
+  Timer? _debounceTimer;
+
   void setCategoryInfo(String name, int id) {
     categName.value = name;
     categId = id;
@@ -23,10 +26,16 @@ class CategoryController extends GetxController {
 
   void setSearchQuery(String query) {
     searchQuery.value = query;
+    if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 350), () {
+      fetchCategories(query);
+    });
   }
 
   void clearSearch() {
+    _debounceTimer?.cancel();
     searchQuery.value = '';
+    fetchCategories('');
   }
 
   final CategoriesService categoriesService = CategoriesService();
@@ -36,6 +45,12 @@ class CategoryController extends GetxController {
     super.onInit();
     _loadPinnedIds();
     fetchCategories();
+  }
+
+  @override
+  void onClose() {
+    _debounceTimer?.cancel();
+    super.onClose();
   }
 
   Future<void> _loadPinnedIds() async {
@@ -66,15 +81,6 @@ class CategoryController extends GetxController {
 
   List<CategoriesData> get sortedCategories {
     List<CategoriesData> list = categories;
-    if (searchQuery.isNotEmpty) {
-      final q = searchQuery.value.toLowerCase().trim();
-      list = list.where((c) {
-        final name = (c.name ?? '').toLowerCase();
-        final desc = (c.description ?? '').toLowerCase();
-        return name.contains(q) || desc.contains(q);
-      }).toList();
-    }
-
     if (pinnedIds.isEmpty) return list;
 
     final pinned = <CategoriesData>[];
@@ -91,14 +97,14 @@ class CategoryController extends GetxController {
     return [...pinned, ...unpinned];
   }
 
-  Future<void> fetchCategories() async {
+  Future<void> fetchCategories([String? query]) async {
     if (InternetMonitor.isOffline) {
       isLoading.value = false;
       return;
     }
     try {
       isLoading.value = true;
-      var response = await categoriesService.fetchCategories();
+      var response = await categoriesService.fetchCategories(query);
       if (response.success == true) {
         categories.value = response.data ?? [];
       }
