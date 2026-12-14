@@ -48,7 +48,7 @@
         <!-- AdMob App ID -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-2884539585662970~7479919514"/>
+            android:value="ca-app-pub-4233661296062677~4064308323"/>
 
         <!--
             FCM default notification channel.

@@ -1,44 +1,47 @@
 import 'package:flutter/foundation.dart';
 
-/// Centralized Google AdMob ad unit IDs.
-///
-/// Follows standard AdMob architecture: ONE ID per ad format.
-/// Screen-specific IDs should only be added if separately provisioned
-/// in the AdMob Dashboard for granular reporting.
 class AdUnits {
   AdUnits._();
 
-  // ── App ID ───────────────────────────────────────────────────
-  static const String appId = 'ca-app-pub-2884539585662970~7479919514';
-
-  // ── Test Unit IDs (Official Google Test IDs) ─────────────────
-  static const String _testBanner = 'ca-app-pub-3940256099942544/6300978111';
-  static const String _testNative = 'ca-app-pub-3940256099942544/2247696110';
-  static const String _testInterstitial =
-      'ca-app-pub-3940256099942544/1033173712';
-  static const String _testRewarded = 'ca-app-pub-3940256099942544/5224354917';
-  static const String _testRewardedInterstitial =
-      'ca-app-pub-3940256099942544/5354046379';
-  static const String _testAppOpen = 'ca-app-pub-3940256099942544/9257390321';
-
-  // ── Production Unit IDs (One per format) ─────────────────────
-  static const String _prodBanner = 'ca-app-pub-2884539585662970/4075674748';
-  static const String _prodNative = 'ca-app-pub-2884539585662970/1222280693';
-  static const String _prodInterstitial =
-      'ca-app-pub-2884539585662970/5525651506';
-  static const String _prodAppOpen = 'ca-app-pub-2884539585662970/8071448435';
-
-  static String _resolve(String prodId, String testId) {
-    return (kDebugMode || prodId.contains('XXXX')) ? testId : prodId;
+  static String resolve(String prodId, String testId) {
+    return kDebugMode ? testId : prodId;
   }
 
-  // ── Format Getters ───────────────────────────────────────────
-  static String get banner => _resolve(_prodBanner, _testBanner);
-  static String get native => _resolve(_prodNative, _testNative);
-  static String get interstitial =>
-      _resolve(_prodInterstitial, _testInterstitial);
-  static String get appOpen => _resolve(_prodAppOpen, _testAppOpen);
-  static String get rewarded => _resolve(_testRewarded, _testRewarded);
+  // ── Banner Ad ────────────────────────────────────────────────
+  static const String prodBanner = 'ca-app-pub-4233661296062677/1739662771';
+  static const String testBanner = 'ca-app-pub-3940256099942544/9214589741';
+  static String get banner => resolve(prodBanner, testBanner);
+
+  // ── Interstitial Ad ─────────────────────────────────────────
+  static const String prodInterstitial =
+      'ca-app-pub-4233661296062677/1240794310';
+  static const String testInterstitial =
+      'ca-app-pub-3940256099942544/1033173712';
+  static String get interstitial => resolve(prodInterstitial, testInterstitial);
+
+  // ── Rewarded Interstitial Ad ────────────────────────────────
+  static const String prodRewardedInterstitial =
+      'ca-app-pub-4233661296062677/4871937628';
+  static const String testRewardedInterstitial =
+      'ca-app-pub-3940256099942544/5354046379';
   static String get rewardedInterstitial =>
-      _resolve(_testRewardedInterstitial, _testRewardedInterstitial);
+      resolve(prodRewardedInterstitial, testRewardedInterstitial);
+
+  // ── Rewarded Ad ──────────────────────────────────────────────
+  static const String prodRewarded = 'ca-app-pub-4233661296062677/3758312292';
+  static const String testRewarded = 'ca-app-pub-3940256099942544/5224354917';
+  static String get rewarded => resolve(prodRewarded, testRewarded);
+
+  // ── Native Advanced Ad ───────────────────────────────────────
+  static const String prodNativeAdvanced =
+      'ca-app-pub-4233661296062677/6377570925';
+  static const String testNativeAdvanced =
+      'ca-app-pub-3940256099942544/2247696110';
+  static String get nativeAdvanced =>
+      resolve(prodNativeAdvanced, testNativeAdvanced);
+
+  // ── App Open Ad ──────────────────────────────────────────────
+  static const String prodAppOpen = 'ca-app-pub-4233661296062677/7721608038';
+  static const String testAppOpen = 'ca-app-pub-3940256099942544/9257390321';
+  static String get appOpen => resolve(prodAppOpen, testAppOpen);
 }

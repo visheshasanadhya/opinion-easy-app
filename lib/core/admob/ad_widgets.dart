@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:opinion_easy/core/admob/ad_units.dart';
@@ -27,7 +26,7 @@ class _AppBannerAdState extends State<AppBannerAd> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_bannerAd == null && !_isLoading && !kIsWeb) {
+    if (_bannerAd == null && !_isLoading) {
       _loadBanner();
     }
   }
@@ -84,7 +83,7 @@ class _AppBannerAdState extends State<AppBannerAd> {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb || !_isLoaded || _bannerAd == null) {
+    if (!_isLoaded || _bannerAd == null) {
       return const SizedBox.shrink();
     }
 
@@ -171,14 +170,12 @@ class _AppNativeAdState extends State<AppNativeAd> {
   @override
   void initState() {
     super.initState();
-    if (!kIsWeb) {
-      _loadNativeAd();
-    }
+    _loadNativeAd();
   }
 
   void _loadNativeAd() {
     final ad = NativeAd(
-      adUnitId: widget.adUnitId ?? AdUnits.native,
+      adUnitId: widget.adUnitId ?? AdUnits.nativeAdvanced,
       request: const AdRequest(),
       nativeTemplateStyle: _adaptiveNativeStyle,
       listener: NativeAdListener(
@@ -216,7 +213,7 @@ class _AppNativeAdState extends State<AppNativeAd> {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb || !_isLoaded || _nativeAd == null) {
+    if (!_isLoaded || _nativeAd == null) {
       return const SizedBox.shrink();
     }
 

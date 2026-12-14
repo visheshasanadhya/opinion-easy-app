@@ -1,4 +1,4 @@
-package com.vishesh.opinioneasy2026
+package com.opinion.easy
 
 import io.flutter.embedding.android.FlutterActivity
 

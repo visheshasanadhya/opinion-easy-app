@@ -15,7 +15,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.vishesh.opinioneasy2026"
+    namespace = "com.opinion.easy"
     // compileSdk = flutter.compileSdkVersion
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
@@ -31,13 +31,25 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.vishesh.opinioneasy2026"
+        applicationId = "com.opinion.easy"
         //minSdk = flutter.minSdkVersion
         //targetSdk = flutter.targetSdkVersion
         minSdk = 24
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    bundle {
+        language {
+            enableSplit = true
+        }
+        density {
+            enableSplit = true
+        }
+        abi {
+            enableSplit = true
+        }
     }
 
     signingConfigs {
@@ -54,8 +66,8 @@ android {
             signingConfig = signingConfigs.getByName("release")
         }
         release {
-            isMinifyEnabled = true      // Removes unused code
-            isShrinkResources = true   // Removes unused images/layouts
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

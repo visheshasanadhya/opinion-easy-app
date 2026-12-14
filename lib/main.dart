@@ -27,9 +27,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (!kIsWeb) {
-    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  }
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle(
@@ -51,15 +49,13 @@ Future<void> main() async {
   // Fetch dynamic streak milestone config from admin settings (non-blocking)
   StreakConfigService.fetch().ignore();
 
-  if (!kIsWeb) {
-    await MobileAds.instance.initialize();
-    await MobileAds.instance.updateRequestConfiguration(
-      RequestConfiguration(
-        tagForChildDirectedTreatment: TagForChildDirectedTreatment.no,
-      ),
-    );
-    Get.put<AdService>(AdService());
-  }
+  await MobileAds.instance.initialize();
+  await MobileAds.instance.updateRequestConfiguration(
+    RequestConfiguration(
+      tagForChildDirectedTreatment: TagForChildDirectedTreatment.no,
+    ),
+  );
+  Get.put<AdService>(AdService());
 
   GestureBinding.instance.resamplingEnabled = true;
 

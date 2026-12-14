@@ -51,13 +51,12 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCKMDE6TVuksw2g0nvf_-reqLXRO3wvT2A',
-    appId: '1:102808375831:android:869048568afe70e5160252',
-    messagingSenderId: '102808375831',
-    projectId: 'opinion-easy-ce901',
-    storageBucket: 'opinion-easy-ce901.firebasestorage.app',
+    apiKey: 'AIzaSyDAHGBK-nVFUChA4iU1VWn-NkXPMUfIDZE',
+    appId: '1:425686908732:android:7c2bdb1ebe6dcf9235a839',
+    messagingSenderId: '425686908732',
+    projectId: 'opinion-easy-49976',
+    storageBucket: 'opinion-easy-49976.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyAsP74LM2y2XKZLBEyg5Z5GVGxdPrmi-kM',
     appId: '1:102808375831:ios:3073d136cf0b7f1f160252',
