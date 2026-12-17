@@ -20,7 +20,7 @@ class BottomNav extends StatefulWidget {
 
 class _BottomNavState extends State<BottomNav> {
   late final BottomNavController bottomNavController;
-  late final List<Widget> pages;
+  final Set<int> _loadedIndices = {0};
 
   final List<_NavItem> _navItems = const [
     _NavItem(
@@ -60,21 +60,32 @@ class _BottomNavState extends State<BottomNav> {
 
     if (widget.selectedIndex != 0) {
       bottomNavController.changeIndex(widget.selectedIndex);
+      _loadedIndices.add(widget.selectedIndex);
     }
+  }
 
-    pages = const [
-      HomeView(),
-      WalletView(),
-      RewardView(),
-      LeaderboardView(),
-      ProfileView(),
-    ];
+  Widget _buildPage(int index) {
+    switch (index) {
+      case 0:
+        return const HomeView();
+      case 1:
+        return const WalletView();
+      case 2:
+        return const RewardView();
+      case 3:
+        return const LeaderboardView();
+      case 4:
+        return const ProfileView();
+      default:
+        return const HomeView();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
       final currentIndex = bottomNavController.selectedIndex.value;
+      _loadedIndices.add(currentIndex);
 
       return BackPressExitHandler(
         isHomeTab: currentIndex == 0,
@@ -84,7 +95,12 @@ class _BottomNavState extends State<BottomNav> {
           extendBody: true,
           body: IndexedStack(
             index: currentIndex,
-            children: pages,
+            children: List.generate(5, (index) {
+              if (!_loadedIndices.contains(index)) {
+                return const SizedBox.shrink();
+              }
+              return _buildPage(index);
+            }),
           ),
           bottomNavigationBar: _buildNavBar(),
         ),
@@ -119,112 +135,67 @@ class _BottomNavState extends State<BottomNav> {
             child: Container(
               decoration: BoxDecoration(
                 color: isDark
-                    ? AppColor.black.withValues(alpha: 0.75)
-                    : AppColor.white.withValues(alpha: 0.8),
+                    ? const Color(0xFF1E2230).withValues(alpha: 0.85)
+                    : Colors.white.withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(32),
                 border: Border.all(
                   color: isDark
-                      ? AppColor.white.withValues(alpha: 0.14)
-                      : AppColor.white.withValues(alpha: 0.8),
-                  width: 1.0,
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.white.withValues(alpha: 0.6),
+                  width: 1.5,
                 ),
               ),
-              child: SafeArea(
-                top: false,
-                child: Container(
-                  height: 68,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: List.generate(_navItems.length, (i) {
-                      final isSelected = selected == i;
-                      final item = _navItems[i];
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: List.generate(_navItems.length, (index) {
+                  final item = _navItems[index];
+                  final isSelected = selected == index;
 
-                      return Expanded(
-                        child: InkWell(
-                          onTap: () => bottomNavController.onTap(i),
-                          borderRadius: BorderRadius.circular(24),
-                          splashColor: AppColor.transparent,
-                          highlightColor: AppColor.transparent,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 280),
-                            curve: Curves.easeInOutCubic,
-                            margin: const EdgeInsets.symmetric(horizontal: 2),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? (isDark
-                                      ? AppColor.primary.withValues(alpha: 0.25)
-                                      : AppColor.primary
-                                          .withValues(alpha: 0.12))
-                                  : AppColor.transparent,
-                              borderRadius: BorderRadius.circular(24),
-                              border: isSelected
-                                  ? Border.all(
-                                      color: isDark
-                                          ? AppColor.primary
-                                              .withValues(alpha: 0.45)
-                                          : AppColor.primary
-                                              .withValues(alpha: 0.25),
-                                      width: 1.0,
-                                    )
-                                  : null,
-                            ),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    isSelected ? item.activeIcon : item.icon,
-                                    size: 20,
-                                    color: isSelected
-                                        ? AppColor.primary
-                                        : AppColor.textGrey,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    item.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      height: 1.1,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color: isSelected
-                                          ? AppColor.primary
-                                          : AppColor.textGrey,
-                                      letterSpacing: 0.1,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  AnimatedContainer(
-                                    duration: const Duration(milliseconds: 250),
-                                    height: 3,
-                                    width: isSelected ? 12 : 0,
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? AppColor.primary
-                                          : AppColor.transparent,
-                                      borderRadius: BorderRadius.circular(1.5),
-                                    ),
-                                  ),
-                                ],
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => bottomNavController.changeIndex(index),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeOutCubic,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isSelected ? 16 : 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColor.primary.withValues(alpha: 0.15)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isSelected ? item.activeIcon : item.icon,
+                            color: isSelected
+                                ? AppColor.primary
+                                : (isDark
+                                    ? Colors.grey[400]
+                                    : Colors.grey[600]),
+                            size: 24,
+                          ),
+                          if (isSelected) ...[
+                            const SizedBox(width: 6),
+                            Text(
+                              item.label,
+                              style: TextStyle(
+                                color: AppColor.primary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
                               ),
                             ),
-                          ),
-                        ),
-                      );
-                    }),
-                  ),
-                ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                }),
               ),
             ),
           ),
