@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/auth_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:opinion_easy/core/utils/widgets/custom_text_field.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 
 class RegisterView extends StatelessWidget {
@@ -48,66 +50,70 @@ class RegisterView extends StatelessWidget {
                       VS(32),
 
                       // Name Field
-                      TextField(
+                      CustomTextField(
                         controller: authController.registerNameController,
-                        style: AppText.body,
-                        decoration: InputDecoration(
-                          labelText: "Full Name",
-                          hintText: "Enter your name",
-                          prefixIcon: const Icon(Icons.person_outline_rounded),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
+                        title: "Full Name",
+                        hintText: "Enter your name",
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Icon(Icons.person_outline_rounded,
+                              color: AppColor.primary, size: 20),
                         ),
                       ),
                       VS(16),
 
                       // Phone Field
-                      TextField(
+                      CustomTextField(
                         controller: authController.registerPhoneController,
+                        title: "Phone Number",
+                        hintText: "Enter 10-digit mobile number",
                         keyboardType: TextInputType.phone,
-                        style: AppText.body,
-                        decoration: InputDecoration(
-                          labelText: "Phone Number",
-                          hintText: "Enter phone number",
-                          prefixIcon: const Icon(Icons.phone_outlined),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(10),
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.only(left: 14, right: 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.phone_outlined,
+                                  color: AppColor.primary, size: 20),
+                              const SizedBox(width: 6),
+                              Text("+91 ",
+                                  style: AppText.body
+                                      .copyWith(fontWeight: FontWeight.w600)),
+                            ],
                           ),
                         ),
                       ),
                       VS(16),
 
                       // MPIN Field
-                      TextField(
+                      CustomTextField(
                         controller: authController.registerMpinController,
+                        title: "4-Digit MPIN (Password)",
+                        hintText: "Enter 4-digit MPIN",
                         keyboardType: TextInputType.number,
                         obscureText: true,
                         maxLength: 4,
-                        style: AppText.body,
-                        decoration: InputDecoration(
-                          labelText: "4-Digit MPIN (Password)",
-                          hintText: "Enter 4-digit MPIN",
-                          prefixIcon: const Icon(Icons.lock_outline_rounded),
-                          counterText: "",
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Icon(Icons.lock_outline_rounded,
+                              color: AppColor.primary, size: 20),
                         ),
                       ),
                       VS(16),
 
                       // Referral Code Field
-                      TextField(
+                      CustomTextField(
                         controller: authController.registerReferralController,
-                        style: AppText.body,
-                        decoration: InputDecoration(
-                          labelText: "Referral Code (Optional)",
-                          hintText: "Enter referral code",
-                          prefixIcon: const Icon(Icons.card_giftcard_rounded),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
+                        title: "Referral Code (Optional)",
+                        hintText: "Enter referral code",
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Icon(Icons.card_giftcard_rounded,
+                              color: AppColor.primary, size: 20),
                         ),
                       ),
                       VS(24),
