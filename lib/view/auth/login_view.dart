@@ -194,6 +194,28 @@ class LoginView extends StatelessWidget {
                         ),
                       ),
 
+                      VS(16),
+
+                      // ── Continue as Guest Button (Skip) ─────
+                      OutlinedButton(
+                        onPressed: () => authController.loginAsGuest(),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColor.textWhite,
+                          side: BorderSide(color: AppColor.borderLight),
+                          minimumSize: const Size(double.infinity, 52),
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(AppDeco.radiusSm),
+                          ),
+                        ),
+                        child: Text(
+                          "Continue as Guest (Skip)",
+                          style: AppText.bodyMd.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+
                       VS(24),
 
                       // ── Register Link ───────────────────────

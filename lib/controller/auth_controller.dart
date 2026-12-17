@@ -57,6 +57,7 @@ class AuthController extends GetxController {
           await prefs.setString('user_email', customer['email'] ?? '');
           await prefs.setString('user_phone', customer['phone'] ?? '');
         }
+        await prefs.setBool('is_guest', false);
         await prefs.setBool('is_google_user', false);
         await prefs.setBool('is_new_user', false);
         await prefs.setBool('is_profile_complete', true);
@@ -113,6 +114,7 @@ class AuthController extends GetxController {
           await prefs.setString('user_email', customer['email'] ?? '');
           await prefs.setString('user_phone', customer['phone'] ?? '');
         }
+        await prefs.setBool('is_guest', false);
         await prefs.setBool('is_google_user', false);
         await prefs.setBool('is_new_user', false);
         await prefs.setBool('is_profile_complete', true);
@@ -127,5 +129,13 @@ class AuthController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  Future<void> loginAsGuest() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('is_guest', true);
+    await prefs.remove('token');
+    await prefs.setString('user_name', 'Guest User');
+    Get.offAllNamed('/bottom-nav');
   }
 }
