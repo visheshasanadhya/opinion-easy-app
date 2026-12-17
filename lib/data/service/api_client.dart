@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:opinion_easy/core/logger/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'auth_error_handler.dart';
 import 'internet_monitor.dart';
@@ -32,14 +33,29 @@ class ApiClient {
       debugPrint("⚠️ [ApiClient] Suppressed GET $url (Device is offline)");
       throw const SocketException("Network is unreachable");
     }
+    final Stopwatch stopwatch = Stopwatch()..start();
     try {
       final finalHeaders = await getHeaders(extraHeaders: headers);
+      AppLogger.logRequest(method: "GET", url: url, headers: finalHeaders);
+
       final response = await http.get(url, headers: finalHeaders);
+      stopwatch.stop();
+
+      AppLogger.logResponse(
+        method: "GET",
+        url: url,
+        statusCode: response.statusCode,
+        body: response.body,
+        durationMs: stopwatch.elapsedMilliseconds,
+      );
+
       if (checkAuth && AuthErrorHandler.checkAuthError(response)) {
         throw AuthException(response.body);
       }
       return response;
     } catch (e) {
+      stopwatch.stop();
+      AppLogger.logError(method: "GET", url: url, error: e);
       if (InternetMonitor.isNetworkError(e)) {
         InternetMonitor.showOfflineDialog();
       }
@@ -58,14 +74,31 @@ class ApiClient {
           "⚠️ [ApiClient] Suppressed GET (public) $url (Device is offline)");
       throw const SocketException("Network is unreachable");
     }
+    final Stopwatch stopwatch = Stopwatch()..start();
     try {
       final publicHeaders = {
         "Content-Type": "application/json",
         "Accept": "application/json",
         if (headers != null) ...headers,
       };
-      return await http.get(url, headers: publicHeaders);
+      AppLogger.logRequest(
+          method: "GET (public)", url: url, headers: publicHeaders);
+
+      final response = await http.get(url, headers: publicHeaders);
+      stopwatch.stop();
+
+      AppLogger.logResponse(
+        method: "GET (public)",
+        url: url,
+        statusCode: response.statusCode,
+        body: response.body,
+        durationMs: stopwatch.elapsedMilliseconds,
+      );
+
+      return response;
     } catch (e) {
+      stopwatch.stop();
+      AppLogger.logError(method: "GET (public)", url: url, error: e);
       if (InternetMonitor.isNetworkError(e)) {
         InternetMonitor.showOfflineDialog();
       }
@@ -82,14 +115,34 @@ class ApiClient {
       debugPrint("⚠️ [ApiClient] Suppressed POST $url (Device is offline)");
       throw const SocketException("Network is unreachable");
     }
+    final Stopwatch stopwatch = Stopwatch()..start();
     try {
       final finalHeaders = await getHeaders(extraHeaders: headers);
+      AppLogger.logRequest(
+        method: "POST",
+        url: url,
+        headers: finalHeaders,
+        body: body,
+      );
+
       final response = await http.post(url, headers: finalHeaders, body: body);
+      stopwatch.stop();
+
+      AppLogger.logResponse(
+        method: "POST",
+        url: url,
+        statusCode: response.statusCode,
+        body: response.body,
+        durationMs: stopwatch.elapsedMilliseconds,
+      );
+
       if (AuthErrorHandler.checkAuthError(response)) {
         throw AuthException(response.body);
       }
       return response;
     } catch (e) {
+      stopwatch.stop();
+      AppLogger.logError(method: "POST", url: url, error: e);
       if (InternetMonitor.isNetworkError(e)) {
         InternetMonitor.showOfflineDialog();
       }
@@ -106,14 +159,34 @@ class ApiClient {
       debugPrint("⚠️ [ApiClient] Suppressed PUT $url (Device is offline)");
       throw const SocketException("Network is unreachable");
     }
+    final Stopwatch stopwatch = Stopwatch()..start();
     try {
       final finalHeaders = await getHeaders(extraHeaders: headers);
+      AppLogger.logRequest(
+        method: "PUT",
+        url: url,
+        headers: finalHeaders,
+        body: body,
+      );
+
       final response = await http.put(url, headers: finalHeaders, body: body);
+      stopwatch.stop();
+
+      AppLogger.logResponse(
+        method: "PUT",
+        url: url,
+        statusCode: response.statusCode,
+        body: response.body,
+        durationMs: stopwatch.elapsedMilliseconds,
+      );
+
       if (AuthErrorHandler.checkAuthError(response)) {
         throw AuthException(response.body);
       }
       return response;
     } catch (e) {
+      stopwatch.stop();
+      AppLogger.logError(method: "PUT", url: url, error: e);
       if (InternetMonitor.isNetworkError(e)) {
         InternetMonitor.showOfflineDialog();
       }
@@ -129,14 +202,29 @@ class ApiClient {
       debugPrint("⚠️ [ApiClient] Suppressed DELETE $url (Device is offline)");
       throw const SocketException("Network is unreachable");
     }
+    final Stopwatch stopwatch = Stopwatch()..start();
     try {
       final finalHeaders = await getHeaders(extraHeaders: headers);
+      AppLogger.logRequest(method: "DELETE", url: url, headers: finalHeaders);
+
       final response = await http.delete(url, headers: finalHeaders);
+      stopwatch.stop();
+
+      AppLogger.logResponse(
+        method: "DELETE",
+        url: url,
+        statusCode: response.statusCode,
+        body: response.body,
+        durationMs: stopwatch.elapsedMilliseconds,
+      );
+
       if (AuthErrorHandler.checkAuthError(response)) {
         throw AuthException(response.body);
       }
       return response;
     } catch (e) {
+      stopwatch.stop();
+      AppLogger.logError(method: "DELETE", url: url, error: e);
       if (InternetMonitor.isNetworkError(e)) {
         InternetMonitor.showOfflineDialog();
       }
