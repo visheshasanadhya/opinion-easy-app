@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/data/model/notification_model.dart';
 import 'package:opinion_easy/data/service/notification_service1.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../data/service/internet_monitor.dart';
 
 class NotificationController extends GetxController {
@@ -22,8 +23,16 @@ class NotificationController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    fetchNotifications();
-    fetchUnreadCount();
+    _checkGuestAndFetch();
+  }
+
+  Future<void> _checkGuestAndFetch() async {
+    final prefs = await SharedPreferences.getInstance();
+    final isGuest = prefs.getBool('is_guest') ?? false;
+    if (!isGuest) {
+      fetchNotifications();
+      fetchUnreadCount();
+    }
   }
 
   /// Fetch notifications (with pagination)

@@ -24,7 +24,12 @@ class AuthErrorHandler {
         response.body.contains("AUTHENTICATION_REQUIRED") ||
         response.body.contains("You are not authenticated") ||
         response.body.contains("token is invalid")) {
-      handleAuthError(response.body);
+      SharedPreferences.getInstance().then((prefs) {
+        if (prefs.getBool('is_guest') == true) {
+          return;
+        }
+        handleAuthError(response.body);
+      });
       return true;
     }
     return false;

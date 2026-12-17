@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:opinion_easy/controller/banner_controller.dart';
 import 'package:opinion_easy/controller/category_controller.dart';
 import 'package:opinion_easy/controller/flash_poll_controller.dart';
@@ -69,13 +70,23 @@ class _HomeViewState extends State<HomeView> {
   }
 
   Future<void> refreshData() async {
-    await Future.wait([
+    final prefs = await SharedPreferences.getInstance();
+    final isGuest = prefs.getBool('is_guest') ?? false;
+
+    List<Future> futures = [
       categoryController.fetchCategories(),
       bannerController.fetchBanners(),
       flashPollController.fetchFlashPolls(),
-      profileController.fetchProfile(),
-      notificationController.fetchUnreadCount(),
-    ]);
+    ];
+
+    if (!isGuest) {
+      futures.addAll([
+        profileController.fetchProfile(),
+        notificationController.fetchUnreadCount(),
+      ]);
+    }
+
+    await Future.wait(futures);
   }
 
   @override
@@ -147,25 +158,22 @@ class _HomeViewState extends State<HomeView> {
   Widget buildAvatar() => const ProfileAvatar(size: 38);
 
   Widget buildGreeting() {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Obx(() {
-            final name = profileController.profile.value?.name;
-            return Text(
-              name != null && name.isNotEmpty ? 'Hi, $name 👋' : 'Welcome 👋',
-              style: AppText.bodySm.copyWith(fontWeight: FontWeight.w700),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            );
-          }),
-          VS(1),
-          Text("Today's topics",
-              style: AppText.captionSm.copyWith(fontSize: 11)),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Obx(() {
+          final name = profileController.profile.value?.name;
+          return Text(
+            name != null && name.isNotEmpty ? 'Hi, $name 👋' : 'Welcome 👋',
+            style: AppText.bodySm.copyWith(fontWeight: FontWeight.w700),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          );
+        }),
+        VS(1),
+        Text("Today's topics", style: AppText.captionSm.copyWith(fontSize: 11)),
+      ],
     );
   }
 

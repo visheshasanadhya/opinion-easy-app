@@ -7,6 +7,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -148,6 +149,9 @@ class FCMService {
 
   static Future<void> _saveToken() async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool('is_guest') == true) return;
+
       final String? token = await FirebaseMessaging.instance.getToken();
       if (token == null || token.isEmpty) {
         debugPrint('⚠️ FCM token null — will retry on next refresh.');
