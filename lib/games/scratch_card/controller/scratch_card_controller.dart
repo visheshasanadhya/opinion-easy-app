@@ -5,6 +5,7 @@ import 'package:opinion_easy/core/admob/ad_service.dart';
 import 'package:opinion_easy/games/scratch_card/service/scratch_card_service.dart';
 import 'package:opinion_easy/games/scratch_card/view/scratch_card_view.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ScratchCardController extends GetxController {
   final ScratchCardService _service = ScratchCardService();
@@ -30,6 +31,11 @@ class ScratchCardController extends GetxController {
 
   Future<void> fetchStatus() async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool('is_guest') == true) {
+        isLoading.value = false;
+        return;
+      }
       isLoading.value = true;
       final result = await _service.getStatus();
       if (result.status && result.data != null) {

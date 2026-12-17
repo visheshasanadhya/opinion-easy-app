@@ -4,6 +4,7 @@ import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/core/admob/ad_service.dart';
 import 'package:opinion_easy/games/free_bonus/service/free_bonus_service.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class FreeBonusController extends GetxController {
   final FreeBonusService _service = FreeBonusService();
@@ -25,6 +26,11 @@ class FreeBonusController extends GetxController {
 
   Future<void> fetchStatus() async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool('is_guest') == true) {
+        isLoading.value = false;
+        return;
+      }
       isLoading.value = true;
       final result = await _service.getStatus();
       if (result.status && result.data != null) {
@@ -157,7 +163,8 @@ class FreeBonusController extends GetxController {
                           const Color(0xFF7C4DFF).withValues(alpha: 0.6),
                       foregroundColor: Colors.white,
                       elevation: 4,
-                      shadowColor: const Color(0xFF7C4DFF).withValues(alpha: 0.4),
+                      shadowColor:
+                          const Color(0xFF7C4DFF).withValues(alpha: 0.4),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
                       ),

@@ -5,6 +5,7 @@ import 'package:opinion_easy/core/admob/ad_service.dart';
 import 'package:opinion_easy/data/model/daily_reward_model.dart';
 import 'package:opinion_easy/data/service/daily_reward_service.dart';
 import 'package:opinion_easy/data/service/internet_monitor.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class DailyRewardController extends GetxController {
   final DailyRewardService _service = DailyRewardService();
@@ -37,6 +38,11 @@ class DailyRewardController extends GetxController {
   }
 
   Future<void> fetchStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('is_guest') == true) {
+      isLoading.value = false;
+      return;
+    }
     if (InternetMonitor.isOffline) {
       isLoading.value = false;
       return;

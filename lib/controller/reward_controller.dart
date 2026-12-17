@@ -2,6 +2,7 @@ import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/data/model/reward_model.dart';
 import 'package:opinion_easy/data/service/reward_service.dart';
 import 'package:opinion_easy/data/service/internet_monitor.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:get/get.dart';
 
 class RewardController extends GetxController {
@@ -19,6 +20,11 @@ class RewardController extends GetxController {
   }
 
   Future<void> fetchRewards() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('is_guest') == true) {
+      isLoading.value = false;
+      return;
+    }
     if (InternetMonitor.isOffline) {
       isLoading.value = false;
       return;

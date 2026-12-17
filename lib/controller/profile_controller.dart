@@ -341,6 +341,11 @@ class ProfileController extends GetxController {
   }
 
   Future<void> fetchProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('is_guest') == true) {
+      isLoading.value = false;
+      return;
+    }
     if (InternetMonitor.isOffline) {
       isLoading.value = false;
       return;
