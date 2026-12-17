@@ -144,7 +144,7 @@ class LoginView extends StatelessWidget {
 
                       VS(20),
 
-                      // ── Sign In with Google Button ──────────
+                      // ── Continue with Google Button ──────────
                       Obx(
                         () => SizedBox(
                           width: double.infinity,
@@ -182,7 +182,7 @@ class LoginView extends StatelessWidget {
                                       ),
                                       HS(12),
                                       Text(
-                                        "Sign In with Google",
+                                        "Continue with Google",
                                         style: AppText.bodyMd.copyWith(
                                           color: AppColor.black,
                                           fontWeight: FontWeight.w600,
