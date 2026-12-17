@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:opinion_easy/core/api_contstant/api_constant.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class GoogleAuthService {
   static final GoogleSignIn googleSignIn = GoogleSignIn(
@@ -80,6 +81,30 @@ class GoogleAuthService {
     debugPrint(
         "🌐 [GoogleAuthService] Response status: ${response.statusCode}");
     debugPrint("🌐 [GoogleAuthService] Response body: ${response.body}");
+    return jsonDecode(response.body);
+  }
+
+  /// Link Google account to an existing authenticated user
+  static Future<Map<String, dynamic>> linkGoogleToBackend(
+      String idToken) async {
+    final url = Uri.parse("${ApiEndpoints.baseUrl}/google-link");
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
+    debugPrint(
+        "🌐 [GoogleAuthService] Linking Google account to backend: $url");
+    final response = await http.post(
+      url,
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        if (token != null) "Authorization": "Bearer $token",
+      },
+      body: jsonEncode({'id_token': idToken}),
+    );
+    debugPrint(
+        "🌐 [GoogleAuthService] Link response status: ${response.statusCode}");
+    debugPrint("🌐 [GoogleAuthService] Link response body: ${response.body}");
     return jsonDecode(response.body);
   }
 

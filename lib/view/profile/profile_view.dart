@@ -1,3 +1,4 @@
+import 'package:opinion_easy/controller/google_auth_controller.dart';
 import 'package:opinion_easy/controller/theme_controller.dart';
 import 'package:opinion_easy/core/admob/ad_widgets.dart';
 import 'package:opinion_easy/controller/history_controller.dart';
@@ -98,6 +99,15 @@ class _ProfileViewState extends State<ProfileView> {
                       VS(22),
                       _section("Account Settings", [
                         _streakItem(context),
+                        _item(
+                          Icons.g_mobiledata_rounded,
+                          "Link Google Account",
+                          () async {
+                            final googleAuth = Get.put(GoogleAuthController());
+                            await googleAuth.linkGoogleAccount();
+                            profileController.fetchProfile();
+                          },
+                        ),
                         _item(Icons.history_rounded, "History", () {
                           historyController.fetchHistory();
                           Get.toNamed('/history');

@@ -104,4 +104,44 @@ class GoogleAuthController extends GetxController {
       isLoading.value = false;
     }
   }
+
+  /// Link Google account to an existing phone/MPIN user profile from Profile page
+  Future<bool> linkGoogleAccount() async {
+    try {
+      isLoading.value = true;
+      final tokens = await GoogleAuthService.getGoogleTokens();
+      if (tokens == null) {
+        debugPrint("ℹ️ [GoogleAuth] Google link cancelled by user");
+        return false;
+      }
+
+      final response =
+          await GoogleAuthService.linkGoogleToBackend(tokens['id_token']!);
+      if (response['status'] == true) {
+        Get.snackbar(
+          'Success',
+          response['message'] ?? 'Google account successfully linked!',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return true;
+      } else {
+        final msg = response['message'] ?? 'Could not link Google account';
+        Get.snackbar(
+          'Linking Failed',
+          msg,
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return false;
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
 }
