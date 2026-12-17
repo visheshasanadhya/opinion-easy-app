@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:opinion_easy/data/service/api_client.dart';
 import 'package:opinion_easy/data/service/fcm_token_service.dart';
 import 'package:opinion_easy/view/home/questions_view.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -152,6 +153,9 @@ class FCMService {
       final prefs = await SharedPreferences.getInstance();
       if (prefs.getBool('is_guest') == true) return;
 
+      final authToken = await ApiClient.getToken();
+      if (authToken == null || authToken.isEmpty) return;
+
       final String? token = await FirebaseMessaging.instance.getToken();
       if (token == null || token.isEmpty) {
         debugPrint('⚠️ FCM token null — will retry on next refresh.');
@@ -161,7 +165,7 @@ class FCMService {
       await FcmTokenService.saveFCMToken(token);
       debugPrint('✅ FCM token saved to server');
     } catch (e) {
-      debugPrint('❌ Failed to save FCM token: $e');
+      debugPrint('ℹ️ Failed to save FCM token (will sync later): $e');
     }
   }
 
