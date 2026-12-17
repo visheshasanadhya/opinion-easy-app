@@ -9,7 +9,7 @@ class CategoriesService {
         ? '${ApiEndpoints.categories}?search=${Uri.encodeComponent(searchQuery.trim())}'
         : ApiEndpoints.categories;
     final url = Uri.parse(urlString);
-    var response = await ApiClient.get(url);
+    var response = await ApiClient.getPublic(url);
     final responseData = jsonDecode(response.body);
     return CategoryModel.fromJson(responseData);
   }

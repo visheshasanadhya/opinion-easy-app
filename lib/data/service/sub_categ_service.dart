@@ -11,7 +11,7 @@ class SubCategService {
         ? '$baseUrl?search=${Uri.encodeComponent(searchQuery.trim())}'
         : baseUrl;
     final url = Uri.parse(urlString);
-    var response = await ApiClient.get(url);
+    var response = await ApiClient.getPublic(url);
     if (response.statusCode == 200) {
       final dynamic decoded = jsonDecode(response.body);
       final List<dynamic> jsonList = decoded['data'] ?? decoded;
