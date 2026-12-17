@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:opinion_easy/controller/auth_controller.dart';
 import 'package:opinion_easy/controller/google_auth_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
@@ -7,6 +8,7 @@ import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 class LoginView extends StatelessWidget {
   final GoogleAuthController googleAuthController =
       Get.put(GoogleAuthController());
+  final AuthController authController = Get.put(AuthController());
 
   LoginView({super.key});
 
@@ -25,20 +27,110 @@ class LoginView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const Spacer(flex: 2),
+                      const Spacer(flex: 1),
 
                       // ── App Logo & Header ───────────────────
                       Center(
                         child: Image.asset(
                           AppAsset.OpinionEasy_logo,
-                          height: 100,
+                          height: 90,
                         ),
                       ),
                       VS(12),
                       Text("Welcome to Opinion Easy", style: AppText.h3),
                       VS(4),
-                      Text("Earning Reward and Gift", style: AppText.caption),
-                      VS(40),
+                      Text("Sign in with Phone & MPIN or Google",
+                          style: AppText.caption),
+                      VS(30),
+
+                      // ── Phone Login Form ────────────────────
+                      TextField(
+                        controller: authController.loginPhoneController,
+                        keyboardType: TextInputType.phone,
+                        style: AppText.body,
+                        decoration: InputDecoration(
+                          labelText: "Phone Number",
+                          hintText: "Enter phone number",
+                          prefixIcon: const Icon(Icons.phone_outlined),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                      VS(16),
+                      TextField(
+                        controller: authController.loginMpinController,
+                        keyboardType: TextInputType.number,
+                        obscureText: true,
+                        maxLength: 4,
+                        style: AppText.body,
+                        decoration: InputDecoration(
+                          labelText: "4-Digit MPIN (Password)",
+                          hintText: "Enter 4-digit MPIN",
+                          prefixIcon: const Icon(Icons.lock_outline_rounded),
+                          counterText: "",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                      VS(20),
+
+                      // Login Button
+                      Obx(
+                        () => SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: ElevatedButton(
+                            onPressed: authController.isLoading.value
+                                ? null
+                                : () => authController.login(),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColor.primary,
+                              foregroundColor: AppColor.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.circular(AppDeco.radiusSm),
+                              ),
+                            ),
+                            child: authController.isLoading.value
+                                ? const SizedBox(
+                                    height: 22,
+                                    width: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.2,
+                                      color: AppColor.white,
+                                    ),
+                                  )
+                                : Text(
+                                    "Sign In",
+                                    style: AppText.bodyMd.copyWith(
+                                      color: AppColor.white,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ),
+
+                      VS(20),
+
+                      // ── OR Divider ──────────────────────────
+                      Row(
+                        children: [
+                          const Expanded(child: Divider()),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text("OR",
+                                style: AppText.captionSm
+                                    .copyWith(fontWeight: FontWeight.w700)),
+                          ),
+                          const Expanded(child: Divider()),
+                        ],
+                      ),
+
+                      VS(20),
 
                       // ── Sign In with Google Button ──────────
                       Obx(
@@ -90,7 +182,30 @@ class LoginView extends StatelessWidget {
                         ),
                       ),
 
-                      const Spacer(flex: 3),
+                      VS(24),
+
+                      // ── Register Link ───────────────────────
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text("Don't have an account? ",
+                              style: AppText.captionSm),
+                          GestureDetector(
+                            onTap: () => Get.toNamed('/register'),
+                            child: Text(
+                              "Register",
+                              style: AppText.captionSm.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: AppColor.isDark
+                                    ? AppColor.white
+                                    : AppColor.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const Spacer(flex: 1),
 
                       // ── Terms and Conditions ────────────────
                       Text(
