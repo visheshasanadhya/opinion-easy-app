@@ -41,6 +41,7 @@ class GoogleAuthController extends GetxController {
       // Step 5 & 6: Laravel returns user info + API token → save it
       if (response['status'] == true) {
         final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('is_guest', false);
 
         // Save API token for future authenticated calls
         if (response['data'] != null && response['data']['token'] != null) {
