@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/auth_controller.dart';
+import 'package:opinion_easy/controller/google_auth_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_text_field.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 
 class RegisterView extends StatelessWidget {
   final AuthController authController = Get.put(AuthController());
+  final GoogleAuthController googleAuthController =
+      Get.put(GoogleAuthController());
 
   RegisterView({super.key});
 
@@ -45,9 +48,9 @@ class RegisterView extends StatelessWidget {
                       VS(12),
                       Text("Create Account", style: AppText.h3),
                       VS(4),
-                      Text("Register with your phone & MPIN",
+                      Text("Register with your phone & MPIN or Google",
                           style: AppText.caption),
-                      VS(32),
+                      VS(28),
 
                       // Name Field
                       CustomTextField(
@@ -151,6 +154,74 @@ class RegisterView extends StatelessWidget {
                                       color: AppColor.white,
                                       fontWeight: FontWeight.w700,
                                     ),
+                                  ),
+                          ),
+                        ),
+                      ),
+
+                      VS(16),
+
+                      // ── OR Divider ──────────────────────────
+                      Row(
+                        children: [
+                          const Expanded(child: Divider()),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text("OR",
+                                style: AppText.captionSm
+                                    .copyWith(fontWeight: FontWeight.w700)),
+                          ),
+                          const Expanded(child: Divider()),
+                        ],
+                      ),
+
+                      VS(16),
+
+                      // ── Continue with Google Button ──────────
+                      Obx(
+                        () => SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: ElevatedButton(
+                            onPressed: googleAuthController.isLoading.value
+                                ? null
+                                : () => googleAuthController.loginWithGoogle(),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColor.white,
+                              foregroundColor: AppColor.black,
+                              elevation: 0,
+                              side: BorderSide(color: AppColor.borderLight),
+                              shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.circular(AppDeco.radiusSm),
+                              ),
+                            ),
+                            child: googleAuthController.isLoading.value
+                                ? const SizedBox(
+                                    height: 22,
+                                    width: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.2,
+                                      color: AppColor.black,
+                                    ),
+                                  )
+                                : Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        AppAsset.googleLogo,
+                                        height: 22,
+                                        width: 22,
+                                      ),
+                                      HS(12),
+                                      Text(
+                                        "Continue with Google",
+                                        style: AppText.bodyMd.copyWith(
+                                          color: AppColor.black,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                           ),
                         ),
