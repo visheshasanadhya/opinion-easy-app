@@ -183,7 +183,6 @@ class FCMService {
           channelDescription: _channel.description,
           importance: Importance.max,
           priority: Priority.high,
-          icon: '@mipmap/ic_launcher',
           playSound: true,
           enableVibration: true,
         ),
