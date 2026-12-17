@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/auth_controller.dart';
 import 'package:opinion_easy/controller/google_auth_controller.dart';
@@ -29,7 +30,7 @@ class LoginView extends StatelessWidget {
                     children: [
                       const Spacer(flex: 1),
 
-                      // ── App Logo & Header ───────────────────
+                      // ── Logo & Header ───────────────────────
                       Center(
                         child: Image.asset(
                           AppAsset.OpinionEasy_logo,
@@ -43,40 +44,108 @@ class LoginView extends StatelessWidget {
                           style: AppText.caption),
                       VS(30),
 
-                      // ── Phone Login Form ────────────────────
-                      TextField(
+                      // ── Phone Number Field ──────────────────
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text("Phone Number",
+                            style: AppText.bodySm.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppColor.textWhite)),
+                      ),
+                      VS(6),
+                      TextFormField(
                         controller: authController.loginPhoneController,
                         keyboardType: TextInputType.phone,
                         style: AppText.body,
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(10),
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                         decoration: InputDecoration(
-                          labelText: "Phone Number",
-                          hintText: "Enter phone number",
-                          prefixIcon: const Icon(Icons.phone_outlined),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
+                          hintText: "Enter 10-digit mobile number",
+                          hintStyle: AppText.captionSm.copyWith(
+                            color: AppColor.textMuted,
                           ),
+                          prefixIcon: Padding(
+                            padding: const EdgeInsets.only(left: 14, right: 8),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.phone_outlined,
+                                    color: AppColor.primary, size: 20),
+                                const SizedBox(width: 6),
+                                Text("+91 ",
+                                    style: AppText.body
+                                        .copyWith(fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                          ),
+                          prefixIconConstraints: const BoxConstraints(
+                            minWidth: 0,
+                            minHeight: 0,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: AppColor.borderLight),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: AppColor.borderLight),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide:
+                                BorderSide(color: AppColor.primary, width: 1.5),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 14),
                         ),
                       ),
                       VS(16),
-                      TextField(
+
+                      // ── MPIN Field ──────────────────────────
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text("4-Digit MPIN (Password)",
+                            style: AppText.bodySm.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppColor.textWhite)),
+                      ),
+                      VS(6),
+                      TextFormField(
                         controller: authController.loginMpinController,
                         keyboardType: TextInputType.number,
                         obscureText: true,
                         maxLength: 4,
                         style: AppText.body,
                         decoration: InputDecoration(
-                          labelText: "4-Digit MPIN (Password)",
                           hintText: "Enter 4-digit MPIN",
-                          prefixIcon: const Icon(Icons.lock_outline_rounded),
+                          hintStyle: AppText.captionSm.copyWith(
+                            color: AppColor.textMuted,
+                          ),
+                          prefixIcon: Icon(Icons.lock_outline_rounded,
+                              color: AppColor.primary, size: 20),
                           counterText: "",
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: AppColor.borderLight),
                           ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: AppColor.borderLight),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide:
+                                BorderSide(color: AppColor.primary, width: 1.5),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 14),
                         ),
                       ),
                       VS(20),
 
-                      // Login Button
+                      // Sign In Button
                       Obx(
                         () => SizedBox(
                           width: double.infinity,
