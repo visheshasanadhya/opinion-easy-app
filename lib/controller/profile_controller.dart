@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:http/http.dart' as http;
 import 'package:opinion_easy/core/api_contstant/api_constant.dart';
+import 'package:opinion_easy/data/service/api_client.dart';
 import 'package:opinion_easy/core/utils/widgets/invalid_pincode_bottom_sheet.dart';
 import 'package:opinion_easy/data/model/profile_model.dart';
 import 'package:opinion_easy/data/service/postal_pincode_api.dart';
@@ -350,12 +350,15 @@ class ProfileController extends GetxController {
       return;
     }
     if (!forceRefresh && profile.value != null) {
+      fetchStatsOnly();
       return;
     }
+    if (_isFetchingProfile) return;
     if (InternetMonitor.isOffline) {
       isLoading.value = false;
       return;
     }
+    _isFetchingProfile = true;
     try {
       var response = await profileService.fetchProfile();
 
@@ -378,26 +381,24 @@ class ProfileController extends GetxController {
       }
       Get.snackbar('Error', e.toString());
     } finally {
+      _isFetchingProfile = false;
       isLoading.value = false;
     }
   }
 
+  bool _isFetchingProfile = false;
+  bool _isFetchingStats = false;
+
   Future<void> fetchStatsOnly() async {
     final current = profile.value;
-    if (current == null || InternetMonitor.isOffline) return;
-
+    if (current == null || InternetMonitor.isOffline || _isFetchingStats) {
+      return;
+    }
+    _isFetchingStats = true;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('token');
-      final headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-        if (token != null) "Authorization": "Bearer $token",
-      };
-
       final results = await Future.wait([
-        http.get(Uri.parse(ApiEndpoints.points), headers: headers),
-        http.get(Uri.parse(ApiEndpoints.streaks), headers: headers),
+        ApiClient.get(Uri.parse(ApiEndpoints.points)),
+        ApiClient.get(Uri.parse(ApiEndpoints.streaks)),
       ]);
 
       final pointsBody = jsonDecode(results[0].body);
@@ -431,6 +432,8 @@ class ProfileController extends GetxController {
       profile.refresh();
     } catch (_) {
       // Non-fatal: keep existing values if stats endpoints fail temporarily
+    } finally {
+      _isFetchingStats = false;
     }
   }
 

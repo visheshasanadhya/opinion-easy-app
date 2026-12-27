@@ -72,6 +72,19 @@ class BottomNavController extends GetxController {
     changeIndex(index);
   }
 
+  void _refreshProfileAndStats() {
+    if (Get.isRegistered<ProfileController>()) {
+      final pc = Get.find<ProfileController>();
+      if (pc.profile.value == null) {
+        pc.fetchProfile();
+      } else {
+        pc.fetchStatsOnly();
+      }
+    } else {
+      Get.put(ProfileController(), permanent: true);
+    }
+  }
+
   void refreshTabApis(int index) {
     switch (index) {
       case 0:
@@ -86,11 +99,7 @@ class BottomNavController extends GetxController {
         } else {
           Get.put(BannerController());
         }
-        if (Get.isRegistered<ProfileController>()) {
-          Get.find<ProfileController>().fetchProfile();
-        } else {
-          Get.put(ProfileController(), permanent: true);
-        }
+        _refreshProfileAndStats();
         if (Get.isRegistered<NotificationController>()) {
           Get.find<NotificationController>().fetchUnreadCount();
         } else {
@@ -100,11 +109,7 @@ class BottomNavController extends GetxController {
 
       case 1:
         // Wallet tab
-        if (Get.isRegistered<ProfileController>()) {
-          Get.find<ProfileController>().fetchProfile();
-        } else {
-          Get.put(ProfileController(), permanent: true);
-        }
+        _refreshProfileAndStats();
         if (Get.isRegistered<HistoryController>()) {
           Get.find<HistoryController>().fetchHistory(isRefresh: true);
         } else {
@@ -119,11 +124,7 @@ class BottomNavController extends GetxController {
         } else {
           Get.put(RewardController());
         }
-        if (Get.isRegistered<ProfileController>()) {
-          Get.find<ProfileController>().fetchProfile();
-        } else {
-          Get.put(ProfileController(), permanent: true);
-        }
+        _refreshProfileAndStats();
         if (Get.isRegistered<DailyRewardController>()) {
           Get.find<DailyRewardController>().fetchStatus();
         } else {
@@ -148,20 +149,12 @@ class BottomNavController extends GetxController {
         } else {
           Get.put(LeaderboardController());
         }
-        if (Get.isRegistered<ProfileController>()) {
-          Get.find<ProfileController>().fetchProfile();
-        } else {
-          Get.put(ProfileController(), permanent: true);
-        }
+        _refreshProfileAndStats();
         break;
 
       case 4:
         // Profile tab
-        if (Get.isRegistered<ProfileController>()) {
-          Get.find<ProfileController>().fetchProfile();
-        } else {
-          Get.put(ProfileController(), permanent: true);
-        }
+        _refreshProfileAndStats();
         if (Get.isRegistered<HistoryController>()) {
           Get.find<HistoryController>().fetchHistory(isRefresh: true);
         } else {
