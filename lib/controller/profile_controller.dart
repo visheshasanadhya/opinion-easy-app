@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:http/http.dart' as http;
+import 'package:opinion_easy/core/api_contstant/api_constant.dart';
 import 'package:opinion_easy/core/utils/widgets/invalid_pincode_bottom_sheet.dart';
 import 'package:opinion_easy/data/model/profile_model.dart';
 import 'package:opinion_easy/data/service/postal_pincode_api.dart';
@@ -364,6 +367,8 @@ class ProfileController extends GetxController {
         if (response.data?.status == 0) {
           Get.offAllNamed('/deactivated');
         }
+        // Hydrate points, referral count & streaks from lightweight dedicated APIs
+        await fetchStatsOnly();
       } else {}
     } catch (e) {
       if (InternetMonitor.isNetworkError(e)) return;
@@ -374,6 +379,58 @@ class ProfileController extends GetxController {
       Get.snackbar('Error', e.toString());
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  Future<void> fetchStatsOnly() async {
+    final current = profile.value;
+    if (current == null || InternetMonitor.isOffline) return;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token');
+      final headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        if (token != null) "Authorization": "Bearer $token",
+      };
+
+      final results = await Future.wait([
+        http.get(Uri.parse(ApiEndpoints.points), headers: headers),
+        http.get(Uri.parse(ApiEndpoints.streaks), headers: headers),
+      ]);
+
+      final pointsBody = jsonDecode(results[0].body);
+      if (pointsBody is Map &&
+          pointsBody['status'] == true &&
+          pointsBody['data'] is Map) {
+        final pd = pointsBody['data'];
+        current.points = pd['points'] is int
+            ? pd['points'] as int
+            : int.tryParse(pd['points']?.toString() ?? '0') ?? 0;
+        current.totalReferrals = pd['total_referrals'] is int
+            ? pd['total_referrals'] as int
+            : int.tryParse(pd['total_referrals']?.toString() ?? '0') ?? 0;
+      }
+
+      final streaksBody = jsonDecode(results[1].body);
+      if (streaksBody is Map &&
+          streaksBody['status'] == true &&
+          streaksBody['data'] is Map) {
+        final sd = streaksBody['data'];
+        current.answerStreak = sd['answer_streak'] is int
+            ? sd['answer_streak'] as int
+            : int.tryParse(sd['answer_streak']?.toString() ?? '0') ?? 0;
+        current.longestStreak = sd['longest_streak'] is int
+            ? sd['longest_streak'] as int
+            : int.tryParse(sd['longest_streak']?.toString() ?? '0') ?? 0;
+        current.lastDailyPoints = sd['last_daily_points']?.toString();
+        current.lastAnswerDate = sd['last_answer_date']?.toString();
+      }
+
+      profile.refresh();
+    } catch (_) {
+      // Non-fatal: keep existing values if stats endpoints fail temporarily
     }
   }
 
