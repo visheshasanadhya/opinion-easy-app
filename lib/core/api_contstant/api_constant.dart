@@ -6,7 +6,6 @@ class ApiEndpoints {
   static String forgotMPIN = "$baseUrl/forgot-mpin";
   static String googleLogin = "$baseUrl/google-login";
   static String profile = "$baseUrl/profile";
-  static String updateProfile = "$baseUrl/profile";
   static String categories = "$baseUrl/categories";
   static String banners = "$baseUrl/banners";
   static String flashPolls = "$baseUrl/flash-polls";
@@ -25,8 +24,6 @@ class ApiEndpoints {
   static String scratchCardClaim = "$baseUrl/games/scratch-card/claim";
   static String history = "$baseUrl/customer-answers";
   static String topper = "$baseUrl/top-customers";
-  static String leaderboard = "$baseUrl/top-customers";
-  static String topCustomers = "$baseUrl/top-customers";
   static String todayLeader = "$baseUrl/today-leaders";
   static String redeem = "$baseUrl/redeem-request";
   static String fcm = "$baseUrl/fcm-token";

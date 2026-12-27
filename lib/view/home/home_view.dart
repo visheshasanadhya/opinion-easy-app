@@ -19,9 +19,7 @@ import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:opinion_easy/data/service/fcm_service.dart';
 import 'package:opinion_easy/view/home/widgets/flash_poll_card_widget.dart';
 import 'package:opinion_easy/view/profile/widgets/profile_avatar.dart';
-import 'package:opinion_easy/view/profile/widgets/share_and_earn_widget.dart';
 import 'package:opinion_easy/view/home/widgets/home_banner_widget.dart';
-import 'package:opinion_easy/view/home/widgets/streak_bottom_sheet.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -121,8 +119,8 @@ class _HomeViewState extends State<HomeView> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                buildStreakBadge(context),
-                HS(6),
+                // buildStreakBadge(context),
+                //HS(6),
                 buildPointsBadge(),
                 HS(6),
                 buildThemeSwitcher(),
@@ -194,55 +192,55 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget buildStreakBadge(BuildContext context) {
-    return Obx(() {
-      final profile = profileController.profile.value;
-      final streak = profile?.answerStreak ?? 0;
-      final todayStr = DateTime.now().toIso8601String().substring(0, 10);
-      final hasAnsweredToday = profile?.lastAnswerDate == todayStr;
-
-      return GestureDetector(
-        onTap: () {
-          StreakBottomSheet.show(
-            context,
-            currentStreak: streak,
-            longestStreak: profile?.longestStreak ?? streak,
-            hasAnsweredToday: hasAnsweredToday,
-          );
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-          decoration: BoxDecoration(
-            color: hasAnsweredToday
-                ? AppColor.orange.withValues(alpha: 0.15)
-                : AppColor.cardAlt,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: hasAnsweredToday
-                  ? AppColor.orange.withValues(alpha: 0.4)
-                  : AppColor.borderLight,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text("🔥", style: TextStyle(fontSize: 11)),
-              const SizedBox(width: 3),
-              Text(
-                "$streak",
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color:
-                      hasAnsweredToday ? AppColor.orange : AppColor.textWhite,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    });
-  }
+  // Widget buildStreakBadge(BuildContext context) {
+  //   return Obx(() {
+  //     final profile = profileController.profile.value;
+  //     final streak = profile?.answerStreak ?? 0;
+  //     final todayStr = DateTime.now().toIso8601String().substring(0, 10);
+  //     final hasAnsweredToday = profile?.lastAnswerDate == todayStr;
+  //
+  //     return GestureDetector(
+  //       onTap: () {
+  //         StreakBottomSheet.show(
+  //           context,
+  //           currentStreak: streak,
+  //           longestStreak: profile?.longestStreak ?? streak,
+  //           hasAnsweredToday: hasAnsweredToday,
+  //         );
+  //       },
+  //       child: Container(
+  //         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+  //         decoration: BoxDecoration(
+  //           color: hasAnsweredToday
+  //               ? AppColor.orange.withValues(alpha: 0.15)
+  //               : AppColor.cardAlt,
+  //           borderRadius: BorderRadius.circular(16),
+  //           border: Border.all(
+  //             color: hasAnsweredToday
+  //                 ? AppColor.orange.withValues(alpha: 0.4)
+  //                 : AppColor.borderLight,
+  //           ),
+  //         ),
+  //         child: Row(
+  //           mainAxisSize: MainAxisSize.min,
+  //           children: [
+  //             const Text("🔥", style: TextStyle(fontSize: 11)),
+  //             const SizedBox(width: 3),
+  //             Text(
+  //               "$streak",
+  //               style: TextStyle(
+  //                 fontSize: 11,
+  //                 fontWeight: FontWeight.w800,
+  //                 color:
+  //                     hasAnsweredToday ? AppColor.orange : AppColor.textWhite,
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       ),
+  //     );
+  //   });
+  // }
 
   Widget buildPointsBadge() {
     return GestureDetector(

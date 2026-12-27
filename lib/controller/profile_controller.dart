@@ -1,11 +1,11 @@
-import 'dart:convert';
 import 'dart:io';
-import 'package:opinion_easy/core/api_contstant/api_constant.dart';
-import 'package:opinion_easy/data/service/api_client.dart';
 import 'package:opinion_easy/core/utils/widgets/invalid_pincode_bottom_sheet.dart';
+import 'package:opinion_easy/data/model/points_model.dart';
 import 'package:opinion_easy/data/model/profile_model.dart';
+import 'package:opinion_easy/data/model/streaks_model.dart';
 import 'package:opinion_easy/data/service/postal_pincode_api.dart';
 import 'package:opinion_easy/data/service/profile_service.dart';
+import 'package:opinion_easy/data/service/stats_service.dart';
 import 'package:opinion_easy/data/service/internet_monitor.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -25,6 +25,7 @@ class ProfileController extends GetxController {
   var profile = Rxn<Data>();
 
   final ProfileService profileService = ProfileService();
+  final StatsService statsService = StatsService();
 
   TextEditingController nameController = TextEditingController();
   TextEditingController emailController = TextEditingController();
@@ -397,42 +398,22 @@ class ProfileController extends GetxController {
     _isFetchingStats = true;
     try {
       final results = await Future.wait([
-        ApiClient.get(
-          Uri.parse(ApiEndpoints.points),
-          apiName: 'Fetch Points API',
-        ),
-        ApiClient.get(
-          Uri.parse(ApiEndpoints.streaks),
-          apiName: 'Fetch Streaks API',
-        ),
+        statsService.fetchPoints(),
+        statsService.fetchStreaks(),
       ]);
 
-      final pointsBody = jsonDecode(results[0].body);
-      if (pointsBody is Map &&
-          pointsBody['status'] == true &&
-          pointsBody['data'] is Map) {
-        final pd = pointsBody['data'];
-        current.points = pd['points'] is int
-            ? pd['points'] as int
-            : int.tryParse(pd['points']?.toString() ?? '0') ?? 0;
-        current.totalReferrals = pd['total_referrals'] is int
-            ? pd['total_referrals'] as int
-            : int.tryParse(pd['total_referrals']?.toString() ?? '0') ?? 0;
+      final pointsData = results[0] as PointsModel?;
+      if (pointsData != null) {
+        current.points = pointsData.points;
+        current.totalReferrals = pointsData.totalReferrals;
       }
 
-      final streaksBody = jsonDecode(results[1].body);
-      if (streaksBody is Map &&
-          streaksBody['status'] == true &&
-          streaksBody['data'] is Map) {
-        final sd = streaksBody['data'];
-        current.answerStreak = sd['answer_streak'] is int
-            ? sd['answer_streak'] as int
-            : int.tryParse(sd['answer_streak']?.toString() ?? '0') ?? 0;
-        current.longestStreak = sd['longest_streak'] is int
-            ? sd['longest_streak'] as int
-            : int.tryParse(sd['longest_streak']?.toString() ?? '0') ?? 0;
-        current.lastDailyPoints = sd['last_daily_points']?.toString();
-        current.lastAnswerDate = sd['last_answer_date']?.toString();
+      final streaksData = results[1] as StreaksModel?;
+      if (streaksData != null) {
+        current.answerStreak = streaksData.answerStreak;
+        current.longestStreak = streaksData.longestStreak;
+        current.lastDailyPoints = streaksData.lastDailyPoints;
+        current.lastAnswerDate = streaksData.lastAnswerDate;
       }
 
       profile.refresh();

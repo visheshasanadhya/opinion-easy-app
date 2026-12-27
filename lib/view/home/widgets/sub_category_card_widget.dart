@@ -2,7 +2,6 @@ import 'package:opinion_easy/controller/sub_categ_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:opinion_easy/data/model/sub_categ_model.dart';
-import 'package:opinion_easy/controller/sub_categ_controller.dart';
 import 'package:opinion_easy/view/home/widgets/live_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
