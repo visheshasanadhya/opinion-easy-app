@@ -142,7 +142,7 @@ class _HomeViewState extends State<HomeView> {
                         ],
                       );
                     }),
-                    const ShareAndEarnWidget(),
+                    // const ShareAndEarnWidget(),
                     VS(24),
                   ]),
                 ),
@@ -500,10 +500,13 @@ class _HomeViewState extends State<HomeView> {
                 itemBuilder: (context, index) {
                   final category = categories[index];
                   return GestureDetector(
-                    onTap: () => Get.toNamed('/sub-categ', arguments: {
-                      'category_id': category.id,
-                      'category_name': category.name,
-                    }),
+                    onTap: () {
+                      categoryController.setCategoryInfo(
+                        category.name.toString(),
+                        category.id ?? 0,
+                      );
+                      Get.toNamed('/sub-categ');
+                    },
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
