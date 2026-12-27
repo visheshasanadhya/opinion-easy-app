@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,7 +16,6 @@ import 'package:opinion_easy/core/utils/widgets/app_shimmer.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:opinion_easy/data/service/fcm_service.dart';
-import 'package:opinion_easy/view/home/widgets/category_card_widget.dart';
 import 'package:opinion_easy/view/home/widgets/flash_poll_card_widget.dart';
 import 'package:opinion_easy/view/profile/widgets/profile_avatar.dart';
 import 'package:opinion_easy/view/profile/widgets/share_and_earn_widget.dart';
@@ -487,35 +487,69 @@ class _HomeViewState extends State<HomeView> {
                 ),
               )
             else
-              Obx(() {
-                final bool grid = bottomNavController.isGridView.value;
-                if (grid) {
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: categories.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      mainAxisExtent: 104,
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: categories.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 14,
+                  mainAxisExtent: 82,
+                ),
+                itemBuilder: (context, index) {
+                  final category = categories[index];
+                  return GestureDetector(
+                    onTap: () => Get.toNamed('/sub-categ', arguments: {
+                      'category_id': category.id,
+                      'category_name': category.name,
+                    }),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: AppColor.primary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: AppColor.primary.withValues(alpha: 0.2),
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: CachedNetworkImage(
+                              imageUrl: category.image ?? '',
+                              memCacheWidth: 150,
+                              memCacheHeight: 150,
+                              width: 52,
+                              height: 52,
+                              fit: BoxFit.contain,
+                              placeholder: (_, __) => const SizedBox(),
+                              errorWidget: (_, __, ___) => Icon(
+                                Icons.category_rounded,
+                                color: AppColor.primary,
+                                size: 26,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          category.name ?? '',
+                          style: AppText.captionSm.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
-                    itemBuilder: (context, index) {
-                      return CategoryCardWidget(category: categories[index]);
-                    },
                   );
-                }
-
-                return Column(
-                  children: List.generate(categories.length, (index) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: CategoryCardWidget(category: categories[index]),
-                    );
-                  }),
-                );
-              }),
+                },
+              ),
           ],
         ),
       );
