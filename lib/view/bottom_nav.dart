@@ -1,5 +1,4 @@
 import 'dart:ui';
-import 'package:opinion_easy/view/app_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/nav_controller.dart';
@@ -92,7 +91,6 @@ class _BottomNavState extends State<BottomNav> {
         isHomeTab: currentIndex == 0,
         onGoHome: () => bottomNavController.changeIndex(0),
         child: Scaffold(
-          drawer: const AppDrawer(),
           backgroundColor: AppColor.scaffold,
           extendBody: true,
           body: IndexedStack(
