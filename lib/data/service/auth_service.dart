@@ -1,14 +1,17 @@
 import 'dart:convert';
-import 'package:opinion_easy/core/api_contstant/api_constant.dart';
 import 'package:http/http.dart' as http;
+import 'package:opinion_easy/core/api_contstant/api_constant.dart';
+import 'package:opinion_easy/core/logger/app_logger.dart';
 
 class AuthService {
   Future<Map<String, dynamic>> register(
     Map<String, dynamic> requestData,
   ) async {
     final url = Uri.parse(ApiEndpoints.signUp);
+    final sw = Stopwatch()..start();
+    AppLogger.logRequest(method: 'POST', url: url, body: requestData);
 
-    var response = await http.post(
+    final response = await http.post(
       url,
       headers: {
         "Content-Type": "application/json",
@@ -16,17 +19,23 @@ class AuthService {
       },
       body: jsonEncode(requestData),
     );
-
-    final responeBody = jsonDecode(response.body);
-
-    print("res of reg $responeBody");
-
-    return responeBody;
+    sw.stop();
+    AppLogger.logResponse(
+      method: 'POST',
+      url: url,
+      statusCode: response.statusCode,
+      body: response.body,
+      durationMs: sw.elapsedMilliseconds,
+    );
+    return jsonDecode(response.body);
   }
 
   Future<Map<String, dynamic>> login(Map<String, dynamic> requestData) async {
     final url = Uri.parse(ApiEndpoints.login);
-    var response = await http.post(
+    final sw = Stopwatch()..start();
+    AppLogger.logRequest(method: 'POST', url: url);
+
+    final response = await http.post(
       url,
       headers: {
         "Content-Type": "application/json",
@@ -34,7 +43,14 @@ class AuthService {
       },
       body: jsonEncode(requestData),
     );
-    print("response ${response.body}");
+    sw.stop();
+    AppLogger.logResponse(
+      method: 'POST',
+      url: url,
+      statusCode: response.statusCode,
+      body: response.body,
+      durationMs: sw.elapsedMilliseconds,
+    );
     return jsonDecode(response.body);
   }
 
@@ -42,7 +58,10 @@ class AuthService {
     Map<String, dynamic> requestData,
   ) async {
     final url = Uri.parse(ApiEndpoints.forgotMPIN);
-    var response = await http.post(
+    final sw = Stopwatch()..start();
+    AppLogger.logRequest(method: 'POST', url: url);
+
+    final response = await http.post(
       url,
       headers: {
         "Content-Type": "application/json",
@@ -50,8 +69,14 @@ class AuthService {
       },
       body: jsonEncode(requestData),
     );
-    print("res of forgot ${response.body}");
-
+    sw.stop();
+    AppLogger.logResponse(
+      method: 'POST',
+      url: url,
+      statusCode: response.statusCode,
+      body: response.body,
+      durationMs: sw.elapsedMilliseconds,
+    );
     return jsonDecode(response.body);
   }
 }

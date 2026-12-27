@@ -3,8 +3,9 @@ import 'package:flutter/foundation.dart';
 
 class AppLogger {
   static const bool _enabled = kDebugMode;
+  static const int _maxPreviewLength = 400;
 
-  /// Log outgoing API Request
+  /// Log outgoing API Request (compact, no token leak)
   static void logRequest({
     required String method,
     required Uri url,
@@ -13,26 +14,16 @@ class AppLogger {
   }) {
     if (!_enabled) return;
 
-    final StringBuffer buffer = StringBuffer();
-    buffer
-        .writeln("🚀 ─── API REQUEST ───────────────────────────────────────");
-    buffer.writeln("➡️ Method : $method");
-    buffer.writeln("➡️ URL    : $url");
-
-    if (headers != null && headers.isNotEmpty) {
-      buffer.writeln("➡️ Headers: ${jsonEncode(headers)}");
+    final path = _shortPath(url);
+    final hasBody = body != null && body.toString().isNotEmpty;
+    if (hasBody) {
+      debugPrint('→ $method $path | body: ${_preview(body)}');
+    } else {
+      debugPrint('→ $method $path');
     }
-
-    if (body != null) {
-      buffer.writeln("➡️ Body   : ${_prettyJson(body)}");
-    }
-    buffer
-        .writeln("──────────────────────────────────────────────────────────");
-
-    debugPrint(buffer.toString());
   }
 
-  /// Log incoming API Response
+  /// Log incoming API Response (compact single summary line + trimmed body)
   static void logResponse({
     required String method,
     required Uri url,
@@ -42,24 +33,16 @@ class AppLogger {
   }) {
     if (!_enabled) return;
 
-    final bool isSuccess = statusCode >= 200 && statusCode < 300;
-    final String icon = isSuccess ? "✅" : "❌";
+    final isSuccess = statusCode >= 200 && statusCode < 300;
+    final icon = isSuccess ? '✅' : '❌';
+    final path = _shortPath(url);
+    final time = durationMs != null ? ' (${durationMs}ms)' : '';
 
-    final StringBuffer buffer = StringBuffer();
-    buffer.writeln(
-        "$icon ─── API RESPONSE [$statusCode] ────────────────────────────────");
-    buffer.writeln("⬅️ Method   : $method");
-    buffer.writeln("⬅️ URL      : $url");
-
-    if (durationMs != null) {
-      buffer.writeln("⏱️ Duration : ${durationMs}ms");
+    if (isSuccess) {
+      debugPrint('$icon $statusCode $method $path$time | ${_preview(body)}');
+    } else {
+      debugPrint('$icon $statusCode $method $path$time | $body');
     }
-
-    buffer.writeln("⬅️ Response : ${_prettyJson(body)}");
-    buffer
-        .writeln("──────────────────────────────────────────────────────────");
-
-    debugPrint(buffer.toString());
   }
 
   /// Log API Error
@@ -69,29 +52,42 @@ class AppLogger {
     required Object error,
   }) {
     if (!_enabled) return;
-
-    final StringBuffer buffer = StringBuffer();
-    buffer
-        .writeln("💥 ─── API ERROR ──────────────────────────────────────────");
-    buffer.writeln("❌ Method : $method");
-    buffer.writeln("❌ URL    : $url");
-    buffer.writeln("❌ Error  : $error");
-    buffer
-        .writeln("──────────────────────────────────────────────────────────");
-
-    debugPrint(buffer.toString());
+    debugPrint('💥 $method ${_shortPath(url)} → $error');
   }
 
-  static String _prettyJson(Object? input) {
-    if (input == null) return "null";
+  /// General info log
+  static void info(String tag, String message) {
+    if (!_enabled) return;
+    debugPrint('ℹ️ [$tag] $message');
+  }
+
+  /// General warning log
+  static void warn(String tag, String message) {
+    if (!_enabled) return;
+    debugPrint('⚠️ [$tag] $message');
+  }
+
+  static String _shortPath(Uri url) {
+    final query = url.hasQuery ? '?${url.query}' : '';
+    return '${url.path}$query';
+  }
+
+  static String _preview(Object? input) {
+    if (input == null) return 'null';
+    String text;
     try {
       if (input is String) {
-        final decoded = jsonDecode(input);
-        return const JsonEncoder.withIndent('  ').convert(decoded);
+        text = jsonEncode(jsonDecode(input));
+      } else {
+        text = jsonEncode(input);
       }
-      return const JsonEncoder.withIndent('  ').convert(input);
     } catch (_) {
-      return input.toString();
+      text = input.toString();
     }
+    text = text.replaceAll('\n', ' ').trim();
+    if (text.length > _maxPreviewLength) {
+      return '${text.substring(0, _maxPreviewLength)}… (${text.length} chars)';
+    }
+    return text;
   }
 }

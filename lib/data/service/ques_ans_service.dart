@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:developer' as dev;
-import 'package:flutter/foundation.dart';
 import 'package:opinion_easy/core/api_contstant/api_constant.dart';
 import 'package:opinion_easy/data/model/question_model.dart';
 import 'api_client.dart';
@@ -14,12 +12,7 @@ class QuestionService {
     final url = Uri.parse(
       "${ApiEndpoints.questions}/$subCategId?start=$start&limit=$limit",
     );
-    debugPrint("🌐 [QuestionService] GET: $url (subCategId: $subCategId)");
-    var response = await ApiClient.get(url);
-
-    debugPrint("📥 [QuestionService] StatusCode: ${response.statusCode}");
-    dev.log(response.body, name: 'QuestionService.fetchQuestion.response');
-    debugPrint("📥 [QuestionService] Response: ${response.body}");
+    final response = await ApiClient.get(url);
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
@@ -36,16 +29,10 @@ class QuestionService {
   ) async {
     final url = Uri.parse(ApiEndpoints.answer);
     final payload = {"question_id": questionId, "answer": answerStatus};
-    debugPrint("🌐 [QuestionService] POST: $url Payload: $payload");
-    var response = await ApiClient.post(
+    final response = await ApiClient.post(
       url,
       body: jsonEncode(payload),
     );
-
-    debugPrint("📥 [QuestionService] POST StatusCode: ${response.statusCode}");
-    dev.log(response.body, name: 'QuestionService.submitAnswer.response');
-    debugPrint("📥 [QuestionService] POST Response: ${response.body}");
-
     return jsonDecode(response.body);
   }
 }
