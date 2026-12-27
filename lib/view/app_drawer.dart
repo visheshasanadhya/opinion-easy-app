@@ -1,0 +1,276 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:opinion_easy/controller/nav_controller.dart';
+import 'package:opinion_easy/controller/profile_controller.dart';
+import 'package:opinion_easy/controller/theme_controller.dart';
+import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
+
+class AppDrawer extends StatelessWidget {
+  const AppDrawer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final profileController = Get.isRegistered<ProfileController>()
+        ? Get.find<ProfileController>()
+        : Get.put(ProfileController());
+    final navController = Get.isRegistered<BottomNavController>()
+        ? Get.find<BottomNavController>()
+        : Get.put(BottomNavController());
+
+    return Drawer(
+      backgroundColor: AppColor.scaffold,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.horizontal(right: Radius.circular(24)),
+      ),
+      child: SafeArea(
+        child: Column(
+          children: [
+            // ── Header: Avatar, Name, Phone/Email, Points ──
+            Obx(() {
+              final user = profileController.profile.value;
+              final name = (user?.name ?? '').isNotEmpty ? user!.name! : 'Guest';
+              final sub = (user?.email ?? '').isNotEmpty
+                  ? user!.email!
+                  : (user?.phone ?? 'Welcome to Opinion Easy');
+              final points = user?.points ?? 0;
+
+              return Container(
+                margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColor.primary,
+                      AppColor.primary.withValues(alpha: 0.78),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 26,
+                      backgroundColor: Colors.white.withValues(alpha: 0.2),
+                      child: ClipOval(
+                        child: CachedNetworkImage(
+                          imageUrl: user?.profilePic ?? '',
+                          width: 52,
+                          height: 52,
+                          fit: BoxFit.cover,
+                          placeholder: (_, __) => const Icon(
+                            Icons.person_rounded,
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                          errorWidget: (_, __, ___) => const Icon(
+                            Icons.person_rounded,
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            style: AppText.body.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            sub,
+                            style: AppText.captionSm.copyWith(
+                              color: Colors.white.withValues(alpha: 0.85),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.monetization_on_rounded,
+                                    color: Colors.amber, size: 14),
+                                const SizedBox(width: 4),
+                                Text(
+                                  "$points Pts",
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+
+            // ── Menu Items ──
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                children: [
+                  _drawerItem(
+                    icon: Icons.home_rounded,
+                    title: "Home",
+                    onTap: () {
+                      Get.back();
+                      navController.changeIndex(0);
+                    },
+                  ),
+                  _drawerItem(
+                    icon: Icons.grid_view_rounded,
+                    title: "All Categories",
+                    onTap: () {
+                      Get.back();
+                      Get.toNamed('/all-categories');
+                    },
+                  ),
+                  _drawerItem(
+                    icon: Icons.card_giftcard_rounded,
+                    title: "Rewards",
+                    onTap: () {
+                      Get.back();
+                      navController.changeIndex(1);
+                    },
+                  ),
+                  _drawerItem(
+                    icon: Icons.history_rounded,
+                    title: "My Activity",
+                    onTap: () {
+                      Get.back();
+                      Get.toNamed('/history');
+                    },
+                  ),
+                  _drawerItem(
+                    icon: Icons.person_outline_rounded,
+                    title: "My Profile",
+                    onTap: () {
+                      Get.back();
+                      navController.changeIndex(2);
+                    },
+                  ),
+                  Divider(
+                    color: Theme.of(context).dividerColor.withValues(alpha: 0.15),
+                    height: 20,
+                  ),
+                  _drawerItem(
+                    icon: Icons.support_agent_rounded,
+                    title: "Help & Support",
+                    onTap: () {
+                      Get.back();
+                      Get.toNamed('/help');
+                    },
+                  ),
+                  _drawerItem(
+                    icon: Icons.info_outline_rounded,
+                    title: "About App",
+                    onTap: () {
+                      Get.back();
+                      Get.toNamed('/about-us');
+                    },
+                  ),
+                  _drawerItem(
+                    icon: Icons.logout_rounded,
+                    title: "Logout",
+                    color: Colors.red.shade500,
+                    onTap: () {
+                      Get.back();
+                      profileController.logout();
+                    },
+                  ),
+                ],
+              ),
+            ),
+
+            // ── Dark Mode Toggle & Version ──
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: Column(
+                children: [
+                  Divider(
+                    color: Theme.of(context).dividerColor.withValues(alpha: 0.15),
+                  ),
+                  Obx(() {
+                    final isDark = ThemeController.to.isDark;
+                    return SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      secondary: Icon(
+                        isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                        color: AppColor.primary,
+                      ),
+                      title: Text(
+                        "Dark Mode",
+                        style: AppText.bodySm.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      value: isDark,
+                      onChanged: (val) => ThemeController.to.setThemeMode(
+                        val ? ThemeMode.dark : ThemeMode.light,
+                      ),
+                    );
+                  }),
+                  VS(4),
+                  Text(
+                    "Opinion Easy",
+                    style: AppText.captionSm.copyWith(color: AppColor.textGrey),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _drawerItem({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+    Color? color,
+  }) {
+    final itemColor = color ?? AppColor.primary;
+    return ListTile(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      leading: Icon(icon, color: itemColor, size: 22),
+      title: Text(
+        title,
+        style: AppText.bodySm.copyWith(
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
+      trailing: Icon(
+        Icons.chevron_right_rounded,
+        size: 18,
+        color: AppColor.textGrey,
+      ),
+      onTap: onTap,
+    );
+  }
+}
