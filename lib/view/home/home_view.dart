@@ -97,7 +97,14 @@ class _HomeViewState extends State<HomeView> {
       appBar: CustomAppBar(
         showBackButton: false,
         leadingWidth: 56,
-        leading: Center(child: buildAvatar()),
+        leading: Center(
+          child: Builder(
+            builder: (ctx) => GestureDetector(
+              onTap: () => Scaffold.of(ctx).openDrawer(),
+              child: buildAvatar(),
+            ),
+          ),
+        ),
         titleWidget: buildGreeting(),
         centerTitle: false,
         actions: [
