@@ -210,7 +210,7 @@ class AppDrawer extends StatelessWidget {
 
             // ── Dark Mode Toggle & Version ──
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
               child: Column(
                 children: [
                   Divider(

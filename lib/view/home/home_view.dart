@@ -96,14 +96,18 @@ class _HomeViewState extends State<HomeView> {
       backgroundColor: AppColor.scaffold,
       appBar: CustomAppBar(
         showBackButton: false,
-        leadingWidth: 56,
-        leading: Center(
-          child: Builder(
-            builder: (ctx) => GestureDetector(
-              onTap: () => Scaffold.of(ctx).openDrawer(),
-              child: buildAvatar(),
+        leadingWidth: 96,
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Builder(
+              builder: (ctx) => IconButton(
+                icon: const Icon(Icons.menu_rounded),
+                onPressed: () => Scaffold.of(ctx).openDrawer(),
+              ),
             ),
-          ),
+            buildAvatar(),
+          ],
         ),
         titleWidget: buildGreeting(),
         centerTitle: false,
