@@ -57,12 +57,18 @@ class AuthController extends GetxController {
           await prefs.setString('user_email', customer['email'] ?? '');
           await prefs.setString('user_phone', customer['phone'] ?? '');
         }
+        final bool profileComplete =
+            response['data']?['is_profile_complete'] ?? true;
         await prefs.setBool('is_guest', false);
         await prefs.setBool('is_google_user', false);
         await prefs.setBool('is_new_user', false);
-        await prefs.setBool('is_profile_complete', true);
+        await prefs.setBool('is_profile_complete', profileComplete);
 
-        Get.offAllNamed('/bottom-nav');
+        if (!profileComplete) {
+          Get.offAllNamed('/complete-profile');
+        } else {
+          Get.offAllNamed('/bottom-nav');
+        }
       } else {
         Get.snackbar(
             'Login Failed', response['message'] ?? 'Invalid credentials');
@@ -114,12 +120,18 @@ class AuthController extends GetxController {
           await prefs.setString('user_email', customer['email'] ?? '');
           await prefs.setString('user_phone', customer['phone'] ?? '');
         }
+        final bool profileComplete =
+            response['data']?['is_profile_complete'] ?? true;
         await prefs.setBool('is_guest', false);
         await prefs.setBool('is_google_user', false);
         await prefs.setBool('is_new_user', false);
-        await prefs.setBool('is_profile_complete', true);
+        await prefs.setBool('is_profile_complete', profileComplete);
 
-        Get.offAllNamed('/bottom-nav');
+        if (!profileComplete) {
+          Get.offAllNamed('/complete-profile');
+        } else {
+          Get.offAllNamed('/bottom-nav');
+        }
       } else {
         Get.snackbar(
             'Registration Failed', response['message'] ?? 'Could not register');
