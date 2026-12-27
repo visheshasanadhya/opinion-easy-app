@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:opinion_easy/controller/nav_controller.dart';
 import 'package:opinion_easy/controller/category_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:opinion_easy/core/utils/widgets/app_search_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
+import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:opinion_easy/view/home/widgets/category_card_widget.dart';
 
 class CategView extends StatefulWidget {
@@ -18,9 +21,12 @@ class _CategViewState extends State<CategView> {
           ? Get.find<CategoryController>()
           : Get.put(CategoryController());
 
+  final BottomNavController bottomNavController =
+      Get.isRegistered<BottomNavController>()
+          ? Get.find<BottomNavController>()
+          : Get.put(BottomNavController());
+
   final TextEditingController _searchCtrl = TextEditingController();
-  bool _showSearch = false;
-  String _query = '';
 
   @override
   void dispose() {
@@ -30,62 +36,40 @@ class _CategViewState extends State<CategView> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Scaffold(
       backgroundColor: AppColor.scaffold,
-      appBar: CustomAppBar(
-        title: "All Categories",
-        actions: [
-          IconButton(
-            icon: Icon(
-              _showSearch ? Icons.close_rounded : Icons.search_rounded,
-              color: isDark ? Colors.white : Colors.black87,
-            ),
-            onPressed: () {
-              setState(() {
-                _showSearch = !_showSearch;
-                if (!_showSearch) {
-                  _searchCtrl.clear();
-                  _query = '';
-                }
-              });
-            },
-          ),
-        ],
-      ),
+      appBar: CustomAppBar(title: "All Categories"),
       body: Column(
         children: [
-          if (_showSearch)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: TextField(
-                controller: _searchCtrl,
-                autofocus: true,
-                onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-                decoration: InputDecoration(
-                  hintText: "Search categories...",
-                  prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                  filled: true,
-                  fillColor: AppColor.card,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(
-                        color: Theme.of(context)
-                            .dividerColor
-                            .withValues(alpha: 0.2)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Obx(() {
+              final isSearching = categoryController.searchQuery.isNotEmpty;
+              return Row(
+                children: [
+                  Expanded(
+                    child: AppSearchBar(
+                      controller: _searchCtrl,
+                      isSearching: isSearching,
+                      hintText:
+                          "Search topics like Cricket, Politics, Business...",
+                      onChanged: (val) =>
+                          categoryController.setSearchQuery(val),
+                      onClear: () {
+                        _searchCtrl.clear();
+                        categoryController.clearSearch();
+                      },
+                    ),
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(
-                        color: Theme.of(context)
-                            .dividerColor
-                            .withValues(alpha: 0.2)),
+                  HS(10),
+                  ViewModeToggle(
+                    isGridView: bottomNavController.isGridView.value,
+                    onSelect: (val) => bottomNavController.toggleViewMode(val),
                   ),
-                ),
-              ),
-            ),
+                ],
+              );
+            }),
+          ),
           Expanded(
             child: Obx(() {
               if (categoryController.isLoading.value &&
@@ -93,14 +77,9 @@ class _CategViewState extends State<CategView> {
                 return const Center(child: CircularProgressIndicator());
               }
 
-              final filtered = categoryController.sortedCategories
-                  .where((c) =>
-                      _query.isEmpty ||
-                      (c.name ?? '').toLowerCase().contains(_query) ||
-                      (c.description ?? '').toLowerCase().contains(_query))
-                  .toList();
+              final categories = categoryController.sortedCategories;
 
-              if (filtered.isEmpty) {
+              if (categories.isEmpty) {
                 return Center(
                   child: Text(
                     "No categories found",
@@ -109,15 +88,31 @@ class _CategViewState extends State<CategView> {
                 );
               }
 
+              final bool grid = bottomNavController.isGridView.value;
+
               return RefreshIndicator(
                 onRefresh: () => categoryController.fetchCategories(),
-                child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                  itemCount: filtered.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) =>
-                      CategoryCardWidget(category: filtered[index]),
-                ),
+                child: grid
+                    ? GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        itemCount: categories.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          mainAxisExtent: 104,
+                        ),
+                        itemBuilder: (context, index) =>
+                            CategoryCardWidget(category: categories[index]),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        itemCount: categories.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) =>
+                            CategoryCardWidget(category: categories[index]),
+                      ),
               );
             }),
           ),

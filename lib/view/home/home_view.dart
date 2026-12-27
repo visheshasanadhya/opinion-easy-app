@@ -11,7 +11,6 @@ import 'package:opinion_easy/controller/sub_categ_controller.dart';
 import 'package:opinion_easy/controller/theme_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
-import 'package:opinion_easy/core/utils/widgets/app_search_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/app_shimmer.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
@@ -373,7 +372,6 @@ class _HomeViewState extends State<HomeView> {
 
       final totalCount = categoryController.categories.length;
       final categories = categoryController.sortedCategories;
-      final isSearching = categoryController.searchQuery.isNotEmpty;
 
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -459,31 +457,6 @@ class _HomeViewState extends State<HomeView> {
               ],
             ),
             VS(14),
-            Row(
-              children: [
-                Expanded(
-                  child: AppSearchBar(
-                    controller: searchController,
-                    isSearching: isSearching,
-                    hintText:
-                        "Search topics like Cricket, Politics, Business, Stocks...",
-                    onChanged: (val) => categoryController.setSearchQuery(val),
-                    onClear: () {
-                      searchController.clear();
-                      categoryController.clearSearch();
-                    },
-                  ),
-                ),
-                HS(10),
-                Obx(
-                  () => ViewModeToggle(
-                    isGridView: bottomNavController.isGridView.value,
-                    onSelect: (val) => bottomNavController.toggleViewMode(val),
-                  ),
-                ),
-              ],
-            ),
-            VS(16),
             if (categories.isEmpty)
               Container(
                 width: double.infinity,
