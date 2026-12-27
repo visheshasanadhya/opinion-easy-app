@@ -121,7 +121,9 @@ class _BottomNavState extends State<BottomNav> {
               return _buildPage(index);
             }),
           ),
-          bottomNavigationBar: _buildNavBar(),
+          bottomNavigationBar: bottomNavController.isDrawerOpen.value
+              ? null
+              : _buildNavBar(),
         ),
       );
     });

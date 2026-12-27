@@ -93,6 +93,11 @@ class _HomeViewState extends State<HomeView> {
   Widget build(BuildContext context) {
     return Scaffold(
       drawer: const AppDrawer(),
+      onDrawerChanged: (isOpen) {
+        if (Get.isRegistered<BottomNavController>()) {
+          Get.find<BottomNavController>().isDrawerOpen.value = isOpen;
+        }
+      },
       backgroundColor: AppColor.scaffold,
       appBar: CustomAppBar(
         showBackButton: false,

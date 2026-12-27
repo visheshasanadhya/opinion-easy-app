@@ -16,6 +16,7 @@ class BottomNavController extends GetxController {
   static BottomNavController get to => Get.find<BottomNavController>();
 
   var selectedIndex = 0.obs;
+  var isDrawerOpen = false.obs;
   var isGridView = false.obs;
   static const String _isGridViewKey = 'global_user_is_grid_view';
 
