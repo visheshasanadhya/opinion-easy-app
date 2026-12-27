@@ -28,6 +28,7 @@ class Data {
   String? themePreference;
   int? answerStreak;
   int? longestStreak;
+  int? totalReferrals;
   String? lastAnswerDate;
   String? createdAt;
   String? updatedAt;
@@ -49,6 +50,7 @@ class Data {
     this.themePreference,
     this.answerStreak,
     this.longestStreak,
+    this.totalReferrals,
     this.lastAnswerDate,
     this.createdAt,
     this.updatedAt,
@@ -80,6 +82,9 @@ class Data {
     longestStreak = json['longest_streak'] is int
         ? json['longest_streak'] as int
         : int.tryParse(json['longest_streak']?.toString() ?? '0') ?? 0;
+    totalReferrals = json['total_referrals'] is int
+        ? json['total_referrals'] as int
+        : int.tryParse(json['total_referrals']?.toString() ?? '0') ?? 0;
     lastAnswerDate = json['last_answer_date']?.toString();
     createdAt = json['created_at']?.toString();
     updatedAt = json['updated_at']?.toString();
@@ -96,6 +101,7 @@ class Address {
   String? city;
   String? pincode;
   String? address;
+  bool isDefault = false;
   String? createdAt;
   String? updatedAt;
 
@@ -107,6 +113,7 @@ class Address {
     this.city,
     this.pincode,
     this.address,
+    this.isDefault = false,
     this.createdAt,
     this.updatedAt,
   });
@@ -119,6 +126,9 @@ class Address {
     city = json['city']?.toString();
     pincode = json['pincode']?.toString();
     address = json['address']?.toString();
+    isDefault = json['is_default'] == true ||
+        json['is_default'] == 1 ||
+        json['is_default']?.toString() == '1';
     createdAt = json['created_at']?.toString();
     updatedAt = json['updated_at']?.toString();
   }

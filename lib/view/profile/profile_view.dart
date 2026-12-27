@@ -133,6 +133,11 @@ class _ProfileViewState extends State<ProfileView> {
                           profileController.openRoute('/history');
                         }),
                         _item(
+                          Icons.location_on_outlined,
+                          "My Addresses",
+                          () => profileController.openRoute('/addresses'),
+                        ),
+                        _item(
                           Icons.account_balance_outlined,
                           "Bank Details",
                           () => profileController.openRoute('/bank'),
@@ -187,59 +192,245 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   Widget _buildProfileCard() {
-    return InkWell(
-      onTap: () {
-        if (profileController.profile.value != null) {
-          profileController.setProfileData(profileController.profile.value!);
-        }
-        profileController.openRoute('/edit-profile');
-      },
-      borderRadius: BorderRadius.circular(AppDeco.radius),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: AppDeco.card,
-        child: Row(
-          children: [
-            const ProfileAvatar(size: 58),
-            HS(14),
-            Expanded(
-              child: Obx(() {
-                final profile = profileController.profile.value;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      profile?.name ?? "User",
-                      style: AppText.h4,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+    final isDark = AppColor.isDark;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColor.card,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: isDark
+              ? AppColor.primary.withValues(alpha: 0.28)
+              : AppColor.primary.withValues(alpha: 0.14),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.35)
+                : AppColor.primary.withValues(alpha: 0.08),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            if (profileController.profile.value != null) {
+              profileController
+                  .setProfileData(profileController.profile.value!);
+            }
+            profileController.openRoute('/edit-profile');
+          },
+          borderRadius: BorderRadius.circular(22),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Obx(() {
+              final profile = profileController.profile.value;
+              final name = (profile?.name ?? '').isNotEmpty
+                  ? profile!.name!
+                  : "User";
+              final email = profile?.email ?? "";
+              final phone = profile?.phone ?? "";
+              final isVerified = (profile?.googleId ?? '').isNotEmpty;
+              final points = profile?.points ?? 0;
+              final streak = profile?.answerStreak ?? 0;
+              final referrals = profile?.totalReferrals ?? 0;
+
+              return Column(
+                children: [
+                  Row(
+                    children: [
+                      // Avatar with gradient ring + verified badge
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(2.5),
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [AppColor.primary, Color(0xFFA855F7)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                            ),
+                            child: const ProfileAvatar(size: 60),
+                          ),
+                          if (isVerified)
+                            Positioned(
+                              right: -1,
+                              bottom: -1,
+                              child: Container(
+                                padding: const EdgeInsets.all(2),
+                                decoration: BoxDecoration(
+                                  color: AppColor.card,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.verified_rounded,
+                                  size: 16,
+                                  color: Colors.green.shade500,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      HS(14),
+                      // User Info
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              name,
+                              style: AppText.h3.copyWith(
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.3,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            if (email.isNotEmpty) ...[
+                              const SizedBox(height: 3),
+                              Text(
+                                email,
+                                style: AppText.captionSm,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                            if (phone.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                phone,
+                                style: AppText.captionSm.copyWith(
+                                  color: AppColor.textGrey,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      HS(8),
+                      // Edit Icon Button
+                      Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                          color: AppColor.primary.withValues(
+                              alpha: isDark ? 0.18 : 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColor.primary.withValues(alpha: 0.28),
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.edit_rounded,
+                          size: 16,
+                          color: AppColor.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  VS(16),
+                  // 3-Column Stats Bar: Points | Streak | Referrals
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 11),
+                    decoration: BoxDecoration(
+                      color: AppColor.cardAlt,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: Theme.of(context)
+                            .dividerColor
+                            .withValues(alpha: 0.12),
+                      ),
                     ),
-                    VS(3),
-                    Text(
-                      profile?.email ?? "",
-                      style: AppText.captionSm,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: Row(
+                      children: [
+                        _profileStat(
+                          icon: Icons.monetization_on_rounded,
+                          iconColor: Colors.amber,
+                          value: "$points",
+                          label: "Points",
+                        ),
+                        _statDivider(),
+                        _profileStat(
+                          icon: Icons.local_fire_department_rounded,
+                          iconColor: const Color(0xFFFF6B35),
+                          value: "$streak",
+                          label: streak == 1 ? "Day Streak" : "Days Streak",
+                        ),
+                        _statDivider(),
+                        _profileStat(
+                          icon: Icons.group_add_rounded,
+                          iconColor: const Color(0xFF38BDF8),
+                          value: "$referrals",
+                          label: referrals == 1 ? "Referral" : "Referrals",
+                        ),
+                      ],
                     ),
-                  ],
-                );
-              }),
-            ),
-            Container(
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColor.borderStrong),
-              ),
-              child: Icon(
-                Icons.edit_outlined,
-                size: 18,
-                color: AppColor.textWhite,
-              ),
-            ),
-          ],
+                  ),
+                ],
+              );
+            }),
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _profileStat({
+    required IconData icon,
+    required Color iconColor,
+    required String value,
+    required String label,
+  }) {
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: iconColor),
+              const SizedBox(width: 4),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppColor.textWhite,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w500,
+              color: AppColor.textGrey,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statDivider() {
+    return Container(
+      height: 24,
+      width: 1,
+      color: AppColor.textGrey.withValues(alpha: 0.18),
     );
   }
 
@@ -645,15 +836,15 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
-  Widget _googleLinkedItem(
-      BuildContext context, String email, bool canUnlink) {
+  Widget _googleLinkedItem(BuildContext context, String email, bool canUnlink) {
     return InkWell(
       onTap: canUnlink ? () => _showUnlinkGoogleDialog(context) : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: Row(
           children: [
-            Icon(Icons.verified_rounded, size: 20, color: Colors.green.shade600),
+            Icon(Icons.verified_rounded,
+                size: 20, color: Colors.green.shade600),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

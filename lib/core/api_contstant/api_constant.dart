@@ -1,6 +1,5 @@
 class ApiEndpoints {
   // static String baseUrl = "https://opinioneasy.com/api/customer";
-  //static String baseUrl = "https://3.26.41.94/api/customer";
   static String baseUrl = "http://3.26.41.94/api/customer";
   static String signUp = "$baseUrl/signup";
   static String login = "$baseUrl/login";
@@ -35,6 +34,9 @@ class ApiEndpoints {
   static String markReadNotification = "$baseUrl/notifications/mark-read";
   static String unreadNotification = "$baseUrl/notifications/unread-count";
   static String bankDetails = "$baseUrl/customer-bank-details";
+  static String points = "$baseUrl/points";
+  static String streaks = "$baseUrl/streaks";
+  static String addresses = "$baseUrl/addresses";
   static String terms = "$baseUrl/terms";
   static String privacy = "$baseUrl/privacy";
   static String aboutUs = "$baseUrl/about-us";

@@ -9,6 +9,7 @@ import 'package:opinion_easy/view/home/categ_view.dart';
 import 'package:opinion_easy/view/home/sub_categ_view.dart';
 import 'package:opinion_easy/view/home/thank_you_view.dart';
 import 'package:opinion_easy/view/profile/profile_content/about_us_view.dart';
+import 'package:opinion_easy/view/profile/profile_content/addresses_view.dart';
 import 'package:opinion_easy/view/profile/profile_content/bank_details_view.dart';
 import 'package:opinion_easy/view/profile/profile_content/edit_profile.dart';
 import 'package:opinion_easy/view/profile/profile_content/faq_view.dart';
@@ -42,6 +43,7 @@ var pagePath = [
   GetPage(name: '/notification', page: () => NotificationView()),
   GetPage(name: '/history', page: () => HistoryView()),
   GetPage(name: '/bank', page: () => BankDetailsView()),
+  GetPage(name: '/addresses', page: () => AddressesView()),
   GetPage(name: '/deactivated', page: () => DeactivatedView()),
   GetPage(name: '/thank-you', page: () => ThankYouView()),
   GetPage(name: '/all-categories', page: () => const CategView()),
