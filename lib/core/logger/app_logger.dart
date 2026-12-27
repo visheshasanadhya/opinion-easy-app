@@ -8,53 +8,59 @@ class AppLogger {
   AppLogger._();
 
   static const bool _enabled = kDebugMode;
+  static const int _maxPrettyLines = 20;
+  static const int _compactThreshold = 120;
 
   static void showLog(String text) => log(text);
+
+  static void info(String message, {String tag = 'INFO'}) =>
+      log(message, type: LogType.info, name: tag);
+
+  static void success(String message, {String tag = 'OK'}) =>
+      log(message, type: LogType.success, name: tag);
+
+  static void warning(String message, {String tag = 'WARN'}) =>
+      log(message, type: LogType.warning, name: tag);
+
+  static void error(
+    String message, {
+    String tag = 'ERR',
+    Object? error,
+    StackTrace? stackTrace,
+  }) =>
+      log(
+        message,
+        type: LogType.error,
+        name: tag,
+        error: error,
+        stackTrace: stackTrace,
+      );
 
   static void log(
     String message, {
     LogType type = LogType.info,
-    String name = 'AppLogger',
+    String name = 'APP',
     Object? error,
     StackTrace? stackTrace,
   }) {
     if (!_enabled) return;
 
-    final String prefix = switch (type) {
-      LogType.success => '✅ SUCCESS',
-      LogType.warning => '⚠️ WARNING',
-      LogType.error => '❌ ERROR',
-      LogType.info => 'ℹ️ INFO',
+    final icon = switch (type) {
+      LogType.success => '✅',
+      LogType.warning => '⚠️',
+      LogType.error => '❌',
+      LogType.info => 'ℹ️',
     };
 
     dev.log(
-      '$prefix => $message',
+      '$icon ${_time()}  $message',
       name: name,
       error: error,
       stackTrace: stackTrace,
     );
   }
 
-  static void info(String message) => log(message, type: LogType.info);
-
-  static void success(String message) => log(message, type: LogType.success);
-
-  static void warning(String message) => log(message, type: LogType.warning);
-
-  static void error(
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-  }) {
-    log(
-      message,
-      type: LogType.error,
-      error: error,
-      stackTrace: stackTrace,
-    );
-  }
-
-  /// Log outgoing API Request cleanly via dart:developer (no I/flutter prefix)
+  /// Outgoing HTTP request
   static void logRequest({
     required String method,
     required Uri url,
@@ -63,12 +69,19 @@ class AppLogger {
   }) {
     if (!_enabled) return;
 
-    final path = _shortPath(url);
-    final payload = body != null ? ' | Body: ${_compactJson(body)}' : '';
-    dev.log('→ $method $path$payload', name: 'API');
+    final header = _topBar('→ $method  ${_shortPath(url)}  ${_time()}');
+    final buf = StringBuffer()..writeln(header);
+    if (body != null && body.toString().isNotEmpty) {
+      for (final line in _formatBody(body, isError: false)) {
+        buf.writeln('│ $line');
+      }
+    }
+    buf.write('└${'─' * 52}');
+
+    dev.log(buf.toString(), name: 'API');
   }
 
-  /// Log incoming API Response cleanly via dart:developer
+  /// Incoming HTTP response
   static void logResponse({
     required String method,
     required Uri url,
@@ -78,29 +91,44 @@ class AppLogger {
   }) {
     if (!_enabled) return;
 
-    final isSuccess = statusCode >= 200 && statusCode < 300;
-    final icon = isSuccess ? '✅' : '❌';
-    final path = _shortPath(url);
-    final time = durationMs != null ? ' (${durationMs}ms)' : '';
+    final isOk = statusCode >= 200 && statusCode < 300;
+    final icon = isOk ? '✅' : '❌';
+    final time = durationMs != null ? '  ${durationMs}ms' : '';
 
-    dev.log(
-      '$icon $statusCode $method $path$time => ${_compactJson(body)}',
-      name: 'API',
-    );
+    final buf = StringBuffer()
+      ..writeln(_topBar('$icon $statusCode  $method ${_shortPath(url)}$time'));
+
+    for (final line in _formatBody(body, isError: !isOk)) {
+      buf.writeln('│ $line');
+    }
+    buf.write('└${'─' * 52}');
+
+    dev.log(buf.toString(), name: 'API');
   }
 
-  /// Log API Error cleanly via dart:developer
+  /// Network / unexpected HTTP error
   static void logError({
     required String method,
     required Uri url,
     required Object error,
   }) {
     if (!_enabled) return;
-    dev.log(
-      '💥 $method ${_shortPath(url)} => $error',
-      name: 'API',
-      error: error,
-    );
+
+    final buf = StringBuffer()
+      ..writeln(_topBar('💥 $method  ${_shortPath(url)}  ${_time()}'))
+      ..writeln('│ $error')
+      ..write('└${'─' * 52}');
+
+    dev.log(buf.toString(), name: 'API', error: error);
+  }
+
+  // ── Formatting Helpers ─────────────────────────────────────
+
+  static String _topBar(String title) {
+    final total = 53;
+    final prefix = '┌─ $title ';
+    final fill = total > prefix.length ? total - prefix.length : 3;
+    return '$prefix${'─' * fill}';
   }
 
   static String _shortPath(Uri url) {
@@ -108,15 +136,40 @@ class AppLogger {
     return '${url.path}$query';
   }
 
-  static String _compactJson(Object? input) {
-    if (input == null) return 'null';
+  static String _time() {
+    final now = DateTime.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    String three(int n) => n.toString().padLeft(3, '0');
+    return '${two(now.hour)}:${two(now.minute)}:${two(now.second)}.${three(now.millisecond)}';
+  }
+
+  static List<String> _formatBody(Object? input, {required bool isError}) {
+    if (input == null) return const ['null'];
+
+    dynamic decoded;
+    String raw;
     try {
-      if (input is String) {
-        return jsonEncode(jsonDecode(input));
-      }
-      return jsonEncode(input);
+      decoded = input is String ? jsonDecode(input) : input;
+      raw = jsonEncode(decoded);
     } catch (_) {
-      return input.toString();
+      raw = input.toString();
+      return raw.split('\n');
     }
+
+    if (!isError && raw.length <= _compactThreshold) {
+      return [raw];
+    }
+
+    final pretty = const JsonEncoder.withIndent('  ').convert(decoded);
+    final lines = pretty.split('\n');
+    if (isError || lines.length <= _maxPrettyLines) {
+      return lines;
+    }
+
+    final hidden = lines.length - _maxPrettyLines;
+    return [
+      ...lines.take(_maxPrettyLines),
+      '… (+$hidden more lines)',
+    ];
   }
 }
