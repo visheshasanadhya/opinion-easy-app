@@ -8,8 +8,8 @@ class AppLogger {
   AppLogger._();
 
   static const bool _enabled = kDebugMode;
-  static const int _maxPrettyLines = 20;
-  static const int _compactThreshold = 120;
+  static const int _maxSummaryChars = 96;
+  static const String _apiPrefix = '/api/customer';
 
   static void showLog(String text) => log(text);
 
@@ -53,14 +53,14 @@ class AppLogger {
     };
 
     dev.log(
-      '$icon ${_time()}  $message',
+      '${_time()}  $icon  $message',
       name: name,
       error: error,
       stackTrace: stackTrace,
     );
   }
 
-  /// Outgoing HTTP request
+  /// Outgoing HTTP request — single clean line
   static void logRequest({
     required String method,
     required Uri url,
@@ -69,19 +69,16 @@ class AppLogger {
   }) {
     if (!_enabled) return;
 
-    final header = _topBar('→ $method  ${_shortPath(url)}  ${_time()}');
-    final buf = StringBuffer()..writeln(header);
-    if (body != null && body.toString().isNotEmpty) {
-      for (final line in _formatBody(body, isError: false)) {
-        buf.writeln('│ $line');
-      }
-    }
-    buf.write('└${'─' * 52}');
+    final m = method.padRight(6);
+    final path = _shortPath(url);
+    final payload = body != null && body.toString().isNotEmpty
+        ? '  ${_summary(body)}'
+        : '';
 
-    dev.log(buf.toString(), name: 'API');
+    dev.log('${_time()}  → $m $path$payload', name: 'API');
   }
 
-  /// Incoming HTTP response
+  /// Incoming HTTP response — 1 clean line for 2xx, full pretty block for errors
   static void logResponse({
     required String method,
     required Uri url,
@@ -92,18 +89,22 @@ class AppLogger {
     if (!_enabled) return;
 
     final isOk = statusCode >= 200 && statusCode < 300;
-    final icon = isOk ? '✅' : '❌';
-    final time = durationMs != null ? '  ${durationMs}ms' : '';
+    final m = method.padRight(6);
+    final path = _shortPath(url).padRight(28);
+    final ms = durationMs != null ? '${durationMs}ms'.padLeft(5) : '    -';
+
+    if (isOk) {
+      dev.log(
+        '${_time()}  ✅ $statusCode  $m $path  $ms  ${_summary(body)}',
+        name: 'API',
+      );
+      return;
+    }
 
     final buf = StringBuffer()
-      ..writeln(_topBar('$icon $statusCode  $method ${_shortPath(url)}$time'));
-
-    for (final line in _formatBody(body, isError: !isOk)) {
-      buf.writeln('│ $line');
-    }
-    buf.write('└${'─' * 52}');
-
-    dev.log(buf.toString(), name: 'API');
+      ..writeln('${_time()}  ❌ $statusCode  $m ${_shortPath(url)}  $ms')
+      ..writeln(_prettyJson(body));
+    dev.log(buf.toString().trimRight(), name: 'API');
   }
 
   /// Network / unexpected HTTP error
@@ -113,63 +114,50 @@ class AppLogger {
     required Object error,
   }) {
     if (!_enabled) return;
-
-    final buf = StringBuffer()
-      ..writeln(_topBar('💥 $method  ${_shortPath(url)}  ${_time()}'))
-      ..writeln('│ $error')
-      ..write('└${'─' * 52}');
-
-    dev.log(buf.toString(), name: 'API', error: error);
+    dev.log(
+      '${_time()}  💥 ERR  ${method.padRight(6)} ${_shortPath(url)}  =>  $error',
+      name: 'API',
+      error: error,
+    );
   }
 
-  // ── Formatting Helpers ─────────────────────────────────────
-
-  static String _topBar(String title) {
-    final total = 53;
-    final prefix = '┌─ $title ';
-    final fill = total > prefix.length ? total - prefix.length : 3;
-    return '$prefix${'─' * fill}';
-  }
+  // ── Helpers ────────────────────────────────────────────────
 
   static String _shortPath(Uri url) {
-    final query = url.hasQuery ? '?${url.query}' : '';
-    return '${url.path}$query';
+    final p = url.path.startsWith(_apiPrefix)
+        ? url.path.substring(_apiPrefix.length)
+        : url.path;
+    final path = p.isEmpty ? '/' : p;
+    return url.hasQuery ? '$path?${url.query}' : path;
   }
 
   static String _time() {
-    final now = DateTime.now();
-    String two(int n) => n.toString().padLeft(2, '0');
-    String three(int n) => n.toString().padLeft(3, '0');
-    return '${two(now.hour)}:${two(now.minute)}:${two(now.second)}.${three(now.millisecond)}';
+    final n = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(n.hour)}:${two(n.minute)}:${two(n.second)}';
   }
 
-  static List<String> _formatBody(Object? input, {required bool isError}) {
-    if (input == null) return const ['null'];
-
-    dynamic decoded;
-    String raw;
+  static String _summary(Object? input) {
+    if (input == null) return '';
+    String text;
     try {
-      decoded = input is String ? jsonDecode(input) : input;
-      raw = jsonEncode(decoded);
+      final decoded = input is String ? jsonDecode(input) : input;
+      text = jsonEncode(decoded);
     } catch (_) {
-      raw = input.toString();
-      return raw.split('\n');
+      text = input.toString();
     }
-
-    if (!isError && raw.length <= _compactThreshold) {
-      return [raw];
+    text = text.replaceAll('\n', ' ').trim();
+    if (text.length > _maxSummaryChars) {
+      return '${text.substring(0, _maxSummaryChars)}…';
     }
+    return text;
+  }
 
-    final pretty = const JsonEncoder.withIndent('  ').convert(decoded);
-    final lines = pretty.split('\n');
-    if (isError || lines.length <= _maxPrettyLines) {
-      return lines;
+  static String _prettyJson(String input) {
+    try {
+      return const JsonEncoder.withIndent('  ').convert(jsonDecode(input));
+    } catch (_) {
+      return input;
     }
-
-    final hidden = lines.length - _maxPrettyLines;
-    return [
-      ...lines.take(_maxPrettyLines),
-      '… (+$hidden more lines)',
-    ];
   }
 }
