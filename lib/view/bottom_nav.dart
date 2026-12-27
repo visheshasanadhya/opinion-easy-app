@@ -131,90 +131,81 @@ class _BottomNavState extends State<BottomNav> {
     return Obx(() {
       final selected = bottomNavController.selectedIndex.value;
       final isDark = AppColor.isDark;
+      final selectedFill = isDark
+          ? AppColor.primary.withValues(alpha: 0.22)
+          : AppColor.primary.withValues(alpha: 0.12);
+      final inactiveColor = isDark ? Colors.grey[400] : Colors.grey[600];
 
-      return Container(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(32),
-          boxShadow: [
-            BoxShadow(
-              color: isDark
-                  ? AppColor.black.withValues(alpha: 0.5)
+      return SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+        child: Center(
+          heightFactor: 1,
+          child: SizedBox(
+            width: 360,
+            child: Material(
+              color: AppColor.card,
+              elevation: isDark ? 6 : 4,
+              shadowColor: isDark
+                  ? Colors.black.withValues(alpha: 0.45)
                   : AppColor.primary.withValues(alpha: 0.12),
-              blurRadius: 24,
-              spreadRadius: -2,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(32),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF1E2230).withValues(alpha: 0.85)
-                    : Colors.white.withValues(alpha: 0.85),
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(32),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.white.withValues(alpha: 0.6),
-                  width: 1.5,
+                side: BorderSide(
+                  color: Theme.of(context).dividerColor.withValues(alpha: 0.18),
                 ),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: List.generate(_navItems.length, (index) {
-                  final item = _navItems[index];
-                  final isSelected = selected == index;
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+                child: Row(
+                  children: List.generate(_navItems.length, (index) {
+                    final item = _navItems[index];
+                    final isSelected = selected == index;
 
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => bottomNavController.changeIndex(index),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeOutCubic,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: isSelected ? 16 : 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppColor.primary.withValues(alpha: 0.15)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            isSelected ? item.activeIcon : item.icon,
-                            color: isSelected
-                                ? AppColor.primary
-                                : (isDark
-                                    ? Colors.grey[400]
-                                    : Colors.grey[600]),
-                            size: 24,
+                    return Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(28),
+                        onTap: () => bottomNavController.changeIndex(index),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          decoration: BoxDecoration(
+                            color: isSelected ? selectedFill : Colors.transparent,
+                            borderRadius: BorderRadius.circular(28),
                           ),
-                          if (isSelected) ...[
-                            const SizedBox(width: 6),
-                            Text(
-                              item.label,
-                              style: TextStyle(
-                                color: AppColor.primary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                isSelected ? item.activeIcon : item.icon,
+                                color: isSelected
+                                    ? AppColor.primary
+                                    : inactiveColor,
+                                size: 22,
                               ),
-                            ),
-                          ],
-                        ],
+                              const SizedBox(height: 2),
+                              Text(
+                                item.label,
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? AppColor.primary
+                                      : inactiveColor,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  fontSize: 10.5,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  );
-                }),
+                    );
+                  }),
+                ),
               ),
             ),
           ),
