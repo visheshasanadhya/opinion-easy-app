@@ -37,6 +37,7 @@ class ApiEndpoints {
   static String points = "$baseUrl/points";
   static String streaks = "$baseUrl/streaks";
   static String addresses = "$baseUrl/addresses";
+  static String referrals = "$baseUrl/referrals";
   static String terms = "$baseUrl/terms";
   static String privacy = "$baseUrl/privacy";
   static String aboutUs = "$baseUrl/about-us";
