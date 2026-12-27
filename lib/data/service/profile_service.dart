@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:opinion_easy/core/api_contstant/api_constant.dart';
-import 'package:opinion_easy/core/logger/app_logger.dart';
 import 'package:opinion_easy/data/model/profile_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
@@ -71,7 +70,6 @@ class ProfileService {
       final response = await ApiClient.sendMultipart(
         request,
         apiName: 'Update Profile API',
-        tag: LogTag.profile,
         checkAuth: false,
       );
 
@@ -95,7 +93,6 @@ class ProfileService {
     var response = await ApiClient.get(
       url,
       apiName: 'Fetch Profile API',
-      tag: LogTag.profile,
     );
     final responseData = jsonDecode(response.body);
     return ProfileModel.fromJson(responseData);

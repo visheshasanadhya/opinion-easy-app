@@ -4,20 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 
-class LogTag {
-  LogTag._();
-
-  static const app = 'APP';
-  static const auth = 'AUTH';
-  static const home = 'HOME';
-  static const fcm = 'FCM';
-  static const firebase = 'FIREBASE';
-  static const network = 'NETWORK';
-  static const notification = 'NOTIFICATION';
-  static const poll = 'POLL';
-  static const profile = 'PROFILE';
-}
-
 class AppLogger {
   AppLogger._();
 
@@ -31,29 +17,25 @@ class AppLogger {
 
   // ── Shortcuts ──────────────────────────────────────────────
   static void showLog(String msg) => info(msg);
-  static void info(String msg, {String tag = LogTag.app}) => _logger.i('[$tag] $msg');
-  static void success(String msg, {String tag = LogTag.app}) => _logger.i('[$tag] ✅ $msg');
-  static void warning(String msg, {String tag = LogTag.app}) => _logger.w('[$tag] ⚠️ $msg');
-  static void error(String msg, {String tag = LogTag.app, Object? error, StackTrace? stackTrace}) =>
-      _logger.e('[$tag] ❌ $msg', error: error, stackTrace: stackTrace);
+  static void info(String msg) => _logger.i('ℹ️ $msg');
+  static void success(String msg) => _logger.i('✅ $msg');
+  static void warning(String msg) => _logger.w('⚠️ $msg');
+  static void error(String msg, {Object? error, StackTrace? stackTrace}) =>
+      _logger.e('❌ $msg', error: error, stackTrace: stackTrace);
 
   // ── API Logging ────────────────────────────────────────────
   static void logRequest({
     required String method,
     required Uri url,
     String? apiName,
-    String? tag,
     Map<String, String>? headers,
     Object? body,
-    int? durationMs,
   }) {
     if (!kDebugMode) return;
     final m = method.toUpperCase();
-    final t = (tag ?? LogTag.network).toUpperCase();
-    final title = apiName ?? 'API REQUEST';
     final buf = StringBuffer()
       ..writeln('┌$_border')
-      ..writeln('│ [$t] [$m] $title')
+      ..writeln('│ [$m] ${apiName ?? "API REQUEST"}')
       ..writeln('├$_border')
       ..writeln('│ Endpoint: ${_endpoint(url)}');
 
@@ -74,18 +56,15 @@ class AppLogger {
     required String method,
     required Uri url,
     String? apiName,
-    String? tag,
     Map<String, String>? headers,
     Map<String, String>? fields,
     List<http.MultipartFile>? files,
   }) {
     if (!kDebugMode) return;
     final m = method.toUpperCase();
-    final t = (tag ?? LogTag.network).toUpperCase();
-    final title = apiName ?? 'MULTIPART REQUEST';
     final buf = StringBuffer()
       ..writeln('┌$_border')
-      ..writeln('│ [$t] [$m] $title')
+      ..writeln('│ [$m] ${apiName ?? "MULTIPART REQUEST"}')
       ..writeln('├$_border')
       ..writeln('│ Endpoint: ${_endpoint(url)}');
 
@@ -114,18 +93,15 @@ class AppLogger {
     required int statusCode,
     required String body,
     String? apiName,
-    String? tag,
-    int? durationMs,
   }) {
     if (!kDebugMode) return;
     final ok = statusCode >= 200 && statusCode < 300;
-    final t = (tag ?? LogTag.network).toUpperCase();
     final title = apiName != null
         ? '$apiName ${ok ? "RESPONSE" : "ERROR"}'
         : (ok ? 'API RESPONSE' : 'API ERROR RESPONSE');
     final buf = StringBuffer()
       ..writeln('┌$_border')
-      ..writeln('│ [$t] [${method.toUpperCase()}] $title')
+      ..writeln('│ [${method.toUpperCase()}] $title')
       ..writeln('├$_border')
       ..writeln('│ Status Code: $statusCode')
       ..writeln('│ Endpoint: ${_endpoint(url)}')
@@ -141,16 +117,13 @@ class AppLogger {
     required Uri url,
     required Object error,
     String? apiName,
-    String? tag,
     int? statusCode,
     String? responseBody,
   }) {
     if (!kDebugMode) return;
-    final t = (tag ?? LogTag.network).toUpperCase();
-    final title = apiName != null ? '$apiName ERROR' : 'API ERROR';
     final buf = StringBuffer()
       ..writeln('┌$_border')
-      ..writeln('│ [$t] [${method.toUpperCase()}] $title')
+      ..writeln('│ [${method.toUpperCase()}] ${apiName != null ? "$apiName ERROR" : "API ERROR"}')
       ..writeln('├$_border');
     if (statusCode != null) buf.writeln('│ Status Code: $statusCode');
     buf..writeln('│ Endpoint: ${_endpoint(url)}')..writeln('│ Error: $error');

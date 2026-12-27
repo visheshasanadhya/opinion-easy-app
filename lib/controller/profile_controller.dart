@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:opinion_easy/core/api_contstant/api_constant.dart';
-import 'package:opinion_easy/core/logger/app_logger.dart';
 import 'package:opinion_easy/data/service/api_client.dart';
 import 'package:opinion_easy/core/utils/widgets/invalid_pincode_bottom_sheet.dart';
 import 'package:opinion_easy/data/model/profile_model.dart';
@@ -401,12 +400,10 @@ class ProfileController extends GetxController {
         ApiClient.get(
           Uri.parse(ApiEndpoints.points),
           apiName: 'Fetch Points API',
-          tag: LogTag.profile,
         ),
         ApiClient.get(
           Uri.parse(ApiEndpoints.streaks),
           apiName: 'Fetch Streaks API',
-          tag: LogTag.profile,
         ),
       ]);
 
