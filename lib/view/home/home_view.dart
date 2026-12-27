@@ -129,6 +129,8 @@ class _HomeViewState extends State<HomeView> {
                     buildStreakSaverBanner(),
                     const HomeBannerWidget(),
                     VS(20),
+                    buildCategories(),
+                    VS(20),
                     Obx(() {
                       final polls = flashPollController.flashPolls.toList();
                       if (polls.isEmpty) return const SizedBox.shrink();
@@ -140,8 +142,6 @@ class _HomeViewState extends State<HomeView> {
                         ],
                       );
                     }),
-                    buildCategories(),
-                    VS(16),
                     const ShareAndEarnWidget(),
                     VS(24),
                   ]),
