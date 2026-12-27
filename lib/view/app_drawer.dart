@@ -247,24 +247,7 @@ class AppDrawer extends StatelessWidget {
                   Divider(
                     color: Theme.of(context).dividerColor.withValues(alpha: 0.15),
                   ),
-                  Obx(() {
-                    final isDark = ThemeController.to.isDark;
-                    return SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      secondary: Icon(
-                        isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                        color: AppColor.primary,
-                      ),
-                      title: Text(
-                        "Dark Mode",
-                        style: AppText.bodySm.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      value: isDark,
-                      onChanged: (val) => ThemeController.to.setThemeMode(
-                        val ? ThemeMode.dark : ThemeMode.light,
-                      ),
-                    );
-                  }),
+                  buildThemeOption(),
                   VS(4),
                   Text(
                     "Opinion Easy",
@@ -277,6 +260,62 @@ class AppDrawer extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget buildThemeOption() {
+    return Obx(() {
+      final mode = ThemeController.to.themeMode.value;
+      final options = [
+        (ThemeMode.light, Icons.light_mode_rounded, "Light"),
+        (ThemeMode.dark, Icons.dark_mode_rounded, "Dark"),
+        (ThemeMode.system, Icons.brightness_auto_rounded, "Auto"),
+      ];
+
+      return Row(
+        children: options.map((opt) {
+          final isSelected = mode == opt.$1;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => ThemeController.to.setThemeMode(opt.$1),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppColor.primary.withValues(alpha: 0.14)
+                      : AppColor.cardAlt,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: isSelected ? AppColor.primary : Colors.transparent,
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      opt.$2,
+                      size: 16,
+                      color: isSelected ? AppColor.primary : AppColor.textGrey,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      opt.$3,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color:
+                            isSelected ? AppColor.primary : AppColor.textGrey,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      );
+    });
   }
 
   Widget _drawerItem({
