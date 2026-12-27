@@ -130,12 +130,12 @@ class _ProfileViewState extends State<ProfileView> {
                         ),
                         _item(Icons.history_rounded, "History", () {
                           historyController.fetchHistory();
-                          Get.toNamed('/history');
+                          profileController.openRoute('/history');
                         }),
                         _item(
                           Icons.account_balance_outlined,
                           "Bank Details",
-                          () => Get.toNamed('/bank'),
+                          () => profileController.openRoute('/bank'),
                         ),
                       ]),
                       VS(22),
@@ -143,27 +143,28 @@ class _ProfileViewState extends State<ProfileView> {
                         _item(
                           Icons.info_outline_rounded,
                           "About Us",
-                          () => Get.toNamed('/about-us'),
+                          () => profileController.openRoute('/about-us'),
                         ),
                         _item(
                           Icons.help_outline_rounded,
                           "FAQ",
-                          () => Get.toNamed('/faq-view'),
+                          () => profileController.openRoute('/faq-view'),
                         ),
                         _item(
                           Icons.support_agent_rounded,
                           "Help & Support",
-                          () => Get.toNamed('/help'),
+                          () => profileController.openRoute('/help'),
                         ),
                         _item(
                           Icons.privacy_tip_outlined,
                           "Privacy Policy",
-                          () => Get.toNamed('/privacy-policy'),
+                          () => profileController.openRoute('/privacy-policy'),
                         ),
                         _item(
                           Icons.description_outlined,
                           "Terms & Conditions",
-                          () => Get.toNamed('/terms-and-conditions'),
+                          () => profileController
+                              .openRoute('/terms-and-conditions'),
                         ),
                       ]),
                       VS(28),
@@ -191,7 +192,7 @@ class _ProfileViewState extends State<ProfileView> {
         if (profileController.profile.value != null) {
           profileController.setProfileData(profileController.profile.value!);
         }
-        Get.toNamed('/edit-profile');
+        profileController.openRoute('/edit-profile');
       },
       borderRadius: BorderRadius.circular(AppDeco.radius),
       child: Container(

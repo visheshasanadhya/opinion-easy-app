@@ -390,6 +390,10 @@ class ProfileController extends GetxController {
     }
   }
 
+  void openRoute(String route) {
+    Get.toNamed(route);
+  }
+
   @override
   void onClose() {
     pincodeController.removeListener(_onPincodeChanged);
