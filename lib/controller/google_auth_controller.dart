@@ -145,4 +145,66 @@ class GoogleAuthController extends GetxController {
       isLoading.value = false;
     }
   }
+
+  Future<bool> unlinkGoogleAccount(String mpin) async {
+    try {
+      isLoading.value = true;
+      final response = await GoogleAuthService.unlinkGoogleFromBackend(mpin);
+      if (response['status'] == true) {
+        Get.snackbar(
+          'Success',
+          response['message'] ?? 'Google account unlinked successfully.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return true;
+      } else {
+        Get.snackbar(
+          'Unlink Failed',
+          response['message'] ?? 'Could not unlink Google account',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return false;
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<bool> changeMpin(String currentMpin, String newMpin) async {
+    try {
+      isLoading.value = true;
+      final response = await GoogleAuthService.changeMpin(currentMpin, newMpin);
+      if (response['status'] == true) {
+        Get.snackbar(
+          'Success',
+          response['message'] ?? 'MPIN updated successfully.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return true;
+      } else {
+        Get.snackbar(
+          'Failed',
+          response['message'] ?? 'Could not update MPIN',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return false;
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
 }

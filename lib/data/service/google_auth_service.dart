@@ -108,6 +108,45 @@ class GoogleAuthService {
     return jsonDecode(response.body);
   }
 
+  static Future<Map<String, dynamic>> unlinkGoogleFromBackend(
+      String mpin) async {
+    final url = Uri.parse("${ApiEndpoints.baseUrl}/google-unlink");
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
+    final response = await http.post(
+      url,
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        if (token != null) "Authorization": "Bearer $token",
+      },
+      body: jsonEncode({'mpin': mpin}),
+    );
+    return jsonDecode(response.body);
+  }
+
+  static Future<Map<String, dynamic>> changeMpin(
+      String currentMpin, String newMpin) async {
+    final url = Uri.parse("${ApiEndpoints.baseUrl}/change-mpin");
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
+    final response = await http.post(
+      url,
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        if (token != null) "Authorization": "Bearer $token",
+      },
+      body: jsonEncode({
+        'current_mpin': currentMpin,
+        'new_mpin': newMpin,
+      }),
+    );
+    return jsonDecode(response.body);
+  }
+
   static Future<void> signOut() async {
     await googleSignIn.signOut();
   }

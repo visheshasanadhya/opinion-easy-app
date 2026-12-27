@@ -99,14 +99,34 @@ class _ProfileViewState extends State<ProfileView> {
                       VS(22),
                       _section("Account Settings", [
                         _streakItem(context),
+                        Obx(() {
+                          final user = profileController.profile.value;
+                          final isLinked = user?.googleId != null &&
+                              user!.googleId!.isNotEmpty;
+                          if (isLinked) {
+                            final canUnlink =
+                                user.phone != null && user.phone!.isNotEmpty;
+                            return _googleLinkedItem(
+                              context,
+                              user.email ?? 'Google Account Linked',
+                              canUnlink,
+                            );
+                          }
+                          return _item(
+                            Icons.g_mobiledata_rounded,
+                            "Link Google Account",
+                            () async {
+                              final googleAuth =
+                                  Get.put(GoogleAuthController());
+                              await googleAuth.linkGoogleAccount();
+                              profileController.fetchProfile();
+                            },
+                          );
+                        }),
                         _item(
-                          Icons.g_mobiledata_rounded,
-                          "Link Google Account",
-                          () async {
-                            final googleAuth = Get.put(GoogleAuthController());
-                            await googleAuth.linkGoogleAccount();
-                            profileController.fetchProfile();
-                          },
+                          Icons.lock_outline_rounded,
+                          "Change MPIN",
+                          () => _showChangeMpinDialog(context),
                         ),
                         _item(Icons.history_rounded, "History", () {
                           historyController.fetchHistory();
@@ -620,6 +640,208 @@ class _ProfileViewState extends State<ProfileView> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _googleLinkedItem(
+      BuildContext context, String email, bool canUnlink) {
+    return InkWell(
+      onTap: canUnlink ? () => _showUnlinkGoogleDialog(context) : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        child: Row(
+          children: [
+            Icon(Icons.verified_rounded, size: 20, color: Colors.green.shade600),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        "Google Linked",
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.green.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          "Verified",
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.green.shade700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    email,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColor.textGrey,
+                        ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            if (canUnlink)
+              Text(
+                "Unlink",
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.red.shade500,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showUnlinkGoogleDialog(BuildContext context) {
+    final mpinController = TextEditingController();
+    Get.dialog(
+      AlertDialog(
+        title: const Text("Unlink Google Account"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Enter your current MPIN to unlink your Google account.",
+              style: TextStyle(fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: mpinController,
+              keyboardType: TextInputType.number,
+              obscureText: true,
+              maxLength: 6,
+              decoration: const InputDecoration(
+                labelText: "Current MPIN",
+                border: OutlineInputBorder(),
+                counterText: "",
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () async {
+              final mpin = mpinController.text.trim();
+              if (mpin.isEmpty) return;
+              Get.back();
+              final googleAuth = Get.put(GoogleAuthController());
+              final ok = await googleAuth.unlinkGoogleAccount(mpin);
+              if (ok) {
+                profileController.fetchProfile();
+              }
+            },
+            child: const Text("Unlink", style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showChangeMpinDialog(BuildContext context) {
+    final currentCtrl = TextEditingController();
+    final newCtrl = TextEditingController();
+    final confirmCtrl = TextEditingController();
+    Get.dialog(
+      AlertDialog(
+        title: const Text("Change MPIN"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: currentCtrl,
+              keyboardType: TextInputType.number,
+              obscureText: true,
+              maxLength: 6,
+              decoration: const InputDecoration(
+                labelText: "Current MPIN",
+                border: OutlineInputBorder(),
+                counterText: "",
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: newCtrl,
+              keyboardType: TextInputType.number,
+              obscureText: true,
+              maxLength: 6,
+              decoration: const InputDecoration(
+                labelText: "New MPIN (4-6 digits)",
+                border: OutlineInputBorder(),
+                counterText: "",
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: confirmCtrl,
+              keyboardType: TextInputType.number,
+              obscureText: true,
+              maxLength: 6,
+              decoration: const InputDecoration(
+                labelText: "Confirm New MPIN",
+                border: OutlineInputBorder(),
+                counterText: "",
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final curr = currentCtrl.text.trim();
+              final next = newCtrl.text.trim();
+              final conf = confirmCtrl.text.trim();
+              if (curr.isEmpty || next.length < 4) {
+                Get.snackbar(
+                  'Invalid MPIN',
+                  'MPIN must be at least 4 digits.',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+                return;
+              }
+              if (next != conf) {
+                Get.snackbar(
+                  'Mismatch',
+                  'New MPIN and Confirm MPIN do not match.',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+                return;
+              }
+              Get.back();
+              final googleAuth = Get.put(GoogleAuthController());
+              await googleAuth.changeMpin(curr, next);
+            },
+            child: const Text("Update"),
+          ),
+        ],
       ),
     );
   }
