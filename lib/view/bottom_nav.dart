@@ -1,10 +1,10 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/nav_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/view/home/home_view.dart';
-import 'package:opinion_easy/view/home/widgets/back_press_exit_handler.dart';
 import 'package:opinion_easy/view/leaderboard/leaderboard_view.dart';
 import 'package:opinion_easy/view/profile/profile_view.dart';
 import 'package:opinion_easy/view/reward/reward_view.dart';
@@ -21,6 +21,7 @@ class BottomNav extends StatefulWidget {
 class _BottomNavState extends State<BottomNav> {
   late final BottomNavController bottomNavController;
   final Set<int> _loadedIndices = {0};
+  DateTime? _lastBackPress;
 
   final List<_NavItem> _navItems = const [
     _NavItem(
@@ -87,9 +88,27 @@ class _BottomNavState extends State<BottomNav> {
       final currentIndex = bottomNavController.selectedIndex.value;
       _loadedIndices.add(currentIndex);
 
-      return BackPressExitHandler(
-        isHomeTab: currentIndex == 0,
-        onGoHome: () => bottomNavController.changeIndex(0),
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          if (currentIndex != 0) {
+            bottomNavController.changeIndex(0);
+            return;
+          }
+          final now = DateTime.now();
+          if (_lastBackPress == null ||
+              now.difference(_lastBackPress!) > const Duration(seconds: 2)) {
+            _lastBackPress = now;
+            Get.rawSnackbar(
+              message: 'Press back again to exit',
+              duration: const Duration(seconds: 2),
+              snackPosition: SnackPosition.BOTTOM,
+            );
+            return;
+          }
+          SystemNavigator.pop();
+        },
         child: Scaffold(
           backgroundColor: AppColor.scaffold,
           extendBody: true,
