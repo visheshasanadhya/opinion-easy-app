@@ -24,6 +24,11 @@ class CategoryController extends GetxController {
     categId = id;
   }
 
+  void openCategory(String name, int id) {
+    setCategoryInfo(name, id);
+    Get.toNamed('/sub-categ');
+  }
+
   void setSearchQuery(String query) {
     searchQuery.value = query;
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();

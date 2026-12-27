@@ -500,13 +500,10 @@ class _HomeViewState extends State<HomeView> {
                 itemBuilder: (context, index) {
                   final category = categories[index];
                   return GestureDetector(
-                    onTap: () {
-                      categoryController.setCategoryInfo(
-                        category.name.toString(),
-                        category.id ?? 0,
-                      );
-                      Get.toNamed('/sub-categ');
-                    },
+                    onTap: () => categoryController.openCategory(
+                      category.name.toString(),
+                      category.id ?? 0,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [

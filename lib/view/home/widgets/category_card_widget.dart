@@ -56,13 +56,10 @@ class CategoryCardWidget extends StatelessWidget {
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(20),
               child: InkWell(
-                onTap: () {
-                  categoryController.setCategoryInfo(
-                    category.name.toString(),
-                    category.id ?? 0,
-                  );
-                  Get.toNamed('/sub-categ');
-                },
+                onTap: () => categoryController.openCategory(
+                  category.name.toString(),
+                  category.id ?? 0,
+                ),
                 borderRadius: BorderRadius.circular(20),
                 child: Padding(
                   padding: EdgeInsets.all(isGrid ? 10 : 16),
