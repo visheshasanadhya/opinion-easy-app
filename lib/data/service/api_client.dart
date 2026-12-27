@@ -24,15 +24,34 @@ class ApiClient {
     };
   }
 
+  static final Map<String, Future<http.Response>> _inFlightGets = {};
+
   static Future<http.Response> get(
     Uri url, {
     Map<String, String>? headers,
     bool checkAuth = true,
-  }) async {
+  }) {
     if (InternetMonitor.isOffline) {
-      debugPrint("⚠️ [ApiClient] Suppressed GET $url (Device is offline)");
-      throw const SocketException("Network is unreachable");
+      AppLogger.warning('Suppressed GET $url (offline)', tag: 'NET');
+      return Future.error(const SocketException("Network is unreachable"));
     }
+
+    final key = url.toString();
+    final existing = _inFlightGets[key];
+    if (existing != null) {
+      return existing;
+    }
+
+    final future = _executeGet(url, headers: headers, checkAuth: checkAuth);
+    _inFlightGets[key] = future;
+    return future.whenComplete(() => _inFlightGets.remove(key));
+  }
+
+  static Future<http.Response> _executeGet(
+    Uri url, {
+    Map<String, String>? headers,
+    bool checkAuth = true,
+  }) async {
     final Stopwatch stopwatch = Stopwatch()..start();
     try {
       final finalHeaders = await getHeaders(extraHeaders: headers);
