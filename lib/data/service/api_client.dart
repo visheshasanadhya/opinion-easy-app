@@ -28,10 +28,11 @@ class ApiClient {
   static Future<http.Response> get(
     Uri url, {
     Map<String, String>? headers,
+    String? tag,
     bool checkAuth = true,
   }) {
     if (InternetMonitor.isOffline) {
-      AppLogger.warning('Suppressed GET $url (offline)', tag: LogTag.network);
+      AppLogger.warning('Suppressed GET $url (offline)', tag: tag ?? LogTag.network);
       return Future.error(const SocketException("Network is unreachable"));
     }
 
@@ -41,7 +42,7 @@ class ApiClient {
       return existing;
     }
 
-    final future = _executeGet(url, headers: headers, checkAuth: checkAuth);
+    final future = _executeGet(url, headers: headers, tag: tag, checkAuth: checkAuth);
     _inFlightGets[key] = future;
     return future.whenComplete(() => _inFlightGets.remove(key));
   }
@@ -49,17 +50,19 @@ class ApiClient {
   static Future<http.Response> _executeGet(
     Uri url, {
     Map<String, String>? headers,
+    String? tag,
     bool checkAuth = true,
   }) async {
     try {
       final finalHeaders = await getHeaders(extraHeaders: headers);
-      AppLogger.logRequest(method: "GET", url: url, headers: finalHeaders);
+      AppLogger.logRequest(method: "GET", url: url, tag: tag, headers: finalHeaders);
 
       final response = await http.get(url, headers: finalHeaders);
 
       AppLogger.logResponse(
         method: "GET",
         url: url,
+        tag: tag,
         statusCode: response.statusCode,
         body: response.body,
       );
@@ -70,7 +73,7 @@ class ApiClient {
       return response;
     } catch (e) {
       if (e is! AuthException) {
-        AppLogger.logError(method: "GET", url: url, error: e);
+        AppLogger.logError(method: "GET", url: url, tag: tag, error: e);
       }
       if (InternetMonitor.isNetworkError(e)) {
         InternetMonitor.showOfflineDialog();
@@ -84,9 +87,10 @@ class ApiClient {
   static Future<http.Response> getPublic(
     Uri url, {
     Map<String, String>? headers,
+    String? tag,
   }) async {
     if (InternetMonitor.isOffline) {
-      AppLogger.warning('Suppressed GET $url (offline)', tag: LogTag.network);
+      AppLogger.warning('Suppressed GET $url (offline)', tag: tag ?? LogTag.network);
       throw const SocketException("Network is unreachable");
     }
     try {
@@ -95,20 +99,21 @@ class ApiClient {
         "Accept": "application/json",
         if (headers != null) ...headers,
       };
-      AppLogger.logRequest(method: "GET", url: url, headers: publicHeaders);
+      AppLogger.logRequest(method: "GET", url: url, tag: tag, headers: publicHeaders);
 
       final response = await http.get(url, headers: publicHeaders);
 
       AppLogger.logResponse(
         method: "GET",
         url: url,
+        tag: tag,
         statusCode: response.statusCode,
         body: response.body,
       );
 
       return response;
     } catch (e) {
-      AppLogger.logError(method: "GET", url: url, error: e);
+      AppLogger.logError(method: "GET", url: url, tag: tag, error: e);
       if (InternetMonitor.isNetworkError(e)) {
         InternetMonitor.showOfflineDialog();
       }
@@ -120,9 +125,10 @@ class ApiClient {
     Uri url, {
     Map<String, String>? headers,
     Object? body,
+    String? tag,
   }) async {
     if (InternetMonitor.isOffline) {
-      AppLogger.warning('Suppressed POST $url (offline)', tag: LogTag.network);
+      AppLogger.warning('Suppressed POST $url (offline)', tag: tag ?? LogTag.network);
       throw const SocketException("Network is unreachable");
     }
     try {
@@ -130,6 +136,7 @@ class ApiClient {
       AppLogger.logRequest(
         method: "POST",
         url: url,
+        tag: tag,
         headers: finalHeaders,
         body: body,
       );
@@ -139,6 +146,7 @@ class ApiClient {
       AppLogger.logResponse(
         method: "POST",
         url: url,
+        tag: tag,
         statusCode: response.statusCode,
         body: response.body,
       );
@@ -149,7 +157,7 @@ class ApiClient {
       return response;
     } catch (e) {
       if (e is! AuthException) {
-        AppLogger.logError(method: "POST", url: url, error: e);
+        AppLogger.logError(method: "POST", url: url, tag: tag, error: e);
       }
       if (InternetMonitor.isNetworkError(e)) {
         InternetMonitor.showOfflineDialog();
@@ -162,9 +170,10 @@ class ApiClient {
     Uri url, {
     Map<String, String>? headers,
     Object? body,
+    String? tag,
   }) async {
     if (InternetMonitor.isOffline) {
-      AppLogger.warning('Suppressed PUT $url (offline)', tag: LogTag.network);
+      AppLogger.warning('Suppressed PUT $url (offline)', tag: tag ?? LogTag.network);
       throw const SocketException("Network is unreachable");
     }
     try {
@@ -172,6 +181,7 @@ class ApiClient {
       AppLogger.logRequest(
         method: "PUT",
         url: url,
+        tag: tag,
         headers: finalHeaders,
         body: body,
       );
@@ -181,6 +191,7 @@ class ApiClient {
       AppLogger.logResponse(
         method: "PUT",
         url: url,
+        tag: tag,
         statusCode: response.statusCode,
         body: response.body,
       );
@@ -191,7 +202,7 @@ class ApiClient {
       return response;
     } catch (e) {
       if (e is! AuthException) {
-        AppLogger.logError(method: "PUT", url: url, error: e);
+        AppLogger.logError(method: "PUT", url: url, tag: tag, error: e);
       }
       if (InternetMonitor.isNetworkError(e)) {
         InternetMonitor.showOfflineDialog();
@@ -204,9 +215,10 @@ class ApiClient {
     Uri url, {
     Map<String, String>? headers,
     Object? body,
+    String? tag,
   }) async {
     if (InternetMonitor.isOffline) {
-      AppLogger.warning('Suppressed PATCH $url (offline)', tag: LogTag.network);
+      AppLogger.warning('Suppressed PATCH $url (offline)', tag: tag ?? LogTag.network);
       throw const SocketException("Network is unreachable");
     }
     try {
@@ -214,6 +226,7 @@ class ApiClient {
       AppLogger.logRequest(
         method: "PATCH",
         url: url,
+        tag: tag,
         headers: finalHeaders,
         body: body,
       );
@@ -223,6 +236,7 @@ class ApiClient {
       AppLogger.logResponse(
         method: "PATCH",
         url: url,
+        tag: tag,
         statusCode: response.statusCode,
         body: response.body,
       );
@@ -233,7 +247,7 @@ class ApiClient {
       return response;
     } catch (e) {
       if (e is! AuthException) {
-        AppLogger.logError(method: "PATCH", url: url, error: e);
+        AppLogger.logError(method: "PATCH", url: url, tag: tag, error: e);
       }
       if (InternetMonitor.isNetworkError(e)) {
         InternetMonitor.showOfflineDialog();
@@ -246,11 +260,12 @@ class ApiClient {
     Uri url, {
     Map<String, String>? headers,
     Object? body,
+    String? tag,
   }) async {
     if (InternetMonitor.isOffline) {
       AppLogger.warning(
         'Suppressed DELETE $url (offline)',
-        tag: LogTag.network,
+        tag: tag ?? LogTag.network,
       );
       throw const SocketException("Network is unreachable");
     }
@@ -259,6 +274,7 @@ class ApiClient {
       AppLogger.logRequest(
         method: "DELETE",
         url: url,
+        tag: tag,
         headers: finalHeaders,
         body: body,
       );
@@ -269,6 +285,7 @@ class ApiClient {
       AppLogger.logResponse(
         method: "DELETE",
         url: url,
+        tag: tag,
         statusCode: response.statusCode,
         body: response.body,
       );
@@ -279,7 +296,7 @@ class ApiClient {
       return response;
     } catch (e) {
       if (e is! AuthException) {
-        AppLogger.logError(method: "DELETE", url: url, error: e);
+        AppLogger.logError(method: "DELETE", url: url, tag: tag, error: e);
       }
       if (InternetMonitor.isNetworkError(e)) {
         InternetMonitor.showOfflineDialog();

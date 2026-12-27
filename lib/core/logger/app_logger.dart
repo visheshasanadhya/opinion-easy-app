@@ -16,17 +16,6 @@ class LogTag {
   static const notification = 'NOTIFICATION';
   static const poll = 'POLL';
   static const profile = 'PROFILE';
-
-  static String fromUrl(Uri url) {
-    final p = url.path.toLowerCase();
-    if (p.contains('login') || p.contains('signup') || p.contains('mpin') || p.contains('google')) return auth;
-    if (p.contains('fcm')) return fcm;
-    if (p.contains('notification')) return notification;
-    if (p.contains('poll') || p.contains('question') || p.contains('answer')) return poll;
-    if (p.contains('profile') || p.contains('address') || p.contains('points') || p.contains('streak') || p.contains('referral')) return profile;
-    if (p.contains('categor') || p.contains('banner') || p.contains('reward') || p.contains('game') || p.contains('leader')) return home;
-    return network;
-  }
 }
 
 class AppLogger {
@@ -59,7 +48,7 @@ class AppLogger {
   }) {
     if (!kDebugMode) return;
     final m = method.toUpperCase();
-    final t = (tag ?? LogTag.fromUrl(url)).toUpperCase();
+    final t = (tag ?? LogTag.network).toUpperCase();
     final buf = StringBuffer()
       ..writeln('┌$_border')
       ..writeln('│ [$t] [$m] API REQUEST')
@@ -89,7 +78,7 @@ class AppLogger {
   }) {
     if (!kDebugMode) return;
     final m = method.toUpperCase();
-    final t = (tag ?? LogTag.fromUrl(url)).toUpperCase();
+    final t = (tag ?? LogTag.network).toUpperCase();
     final buf = StringBuffer()
       ..writeln('┌$_border')
       ..writeln('│ [$t] [$m] MULTIPART REQUEST')
@@ -125,7 +114,7 @@ class AppLogger {
   }) {
     if (!kDebugMode) return;
     final ok = statusCode >= 200 && statusCode < 300;
-    final t = (tag ?? LogTag.fromUrl(url)).toUpperCase();
+    final t = (tag ?? LogTag.network).toUpperCase();
     final buf = StringBuffer()
       ..writeln('┌$_border')
       ..writeln('│ [$t] [${method.toUpperCase()}] ${ok ? "API RESPONSE" : "API ERROR RESPONSE"}')
@@ -148,7 +137,7 @@ class AppLogger {
     String? responseBody,
   }) {
     if (!kDebugMode) return;
-    final t = (tag ?? LogTag.fromUrl(url)).toUpperCase();
+    final t = (tag ?? LogTag.network).toUpperCase();
     final buf = StringBuffer()
       ..writeln('┌$_border')
       ..writeln('│ [$t] [${method.toUpperCase()}] API ERROR')
