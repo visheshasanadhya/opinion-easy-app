@@ -28,6 +28,13 @@ class CompleteProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = profileController;
     controller.ensureControllersActive();
+    final isNameLocked = controller.nameController.text.trim().isNotEmpty;
+    final isPhoneLocked = controller.phoneController.text.trim().isNotEmpty;
+    final isEmailLocked = controller.emailController.text.trim().isNotEmpty;
+    final isAddressLocked = controller.addressController.text.trim().isNotEmpty;
+    final isPincodeLocked = controller.pincodeController.text.trim().isNotEmpty;
+    final isReferralLocked =
+        controller.referralController.text.trim().isNotEmpty;
 
     return Scaffold(
       backgroundColor: AppColor.scaffold,
@@ -130,6 +137,7 @@ class CompleteProfileView extends StatelessWidget {
                 CustomTextField(
                   title: "Full Name",
                   controller: controller.nameController,
+                  readOnly: isNameLocked,
                   hintText: "e.g. Vishesh Sanadhya",
                   keyboardType: TextInputType.name,
                   validator: (v) => (v == null || v.trim().isEmpty)
@@ -143,6 +151,7 @@ class CompleteProfileView extends StatelessWidget {
                   () => CustomTextField(
                     title: "Phone Number",
                     controller: controller.phoneController,
+                    readOnly: isPhoneLocked,
                     errorText: controller.phoneError.value,
                     keyboardType: TextInputType.phone,
                     inputFormatters: [
@@ -182,7 +191,7 @@ class CompleteProfileView extends StatelessWidget {
                 CustomTextField(
                   title: "Email Address",
                   controller: controller.emailController,
-                  readOnly: true,
+                  readOnly: isEmailLocked,
                   keyboardType: TextInputType.emailAddress,
                   hintText: "example@gmail.com",
                   prefixIcon: Padding(
@@ -273,6 +282,7 @@ class CompleteProfileView extends StatelessWidget {
                 CustomTextField(
                   title: "Address",
                   controller: controller.addressController,
+                  readOnly: isAddressLocked,
                   maxLines: 2,
                   hintText: "Street, locality, area details",
                   keyboardType: TextInputType.streetAddress,
@@ -284,6 +294,7 @@ class CompleteProfileView extends StatelessWidget {
                   () => CustomTextField(
                     title: "Pincode",
                     controller: controller.pincodeController,
+                    readOnly: isPincodeLocked,
                     keyboardType: TextInputType.number,
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
@@ -373,6 +384,7 @@ class CompleteProfileView extends StatelessWidget {
                 CustomTextField(
                   title: "Referral Code",
                   controller: controller.referralController,
+                  readOnly: isReferralLocked,
                   textCapitalization: TextCapitalization.characters,
                   hintText: "Enter Referral Code (optional)",
                   prefixIcon: Padding(
