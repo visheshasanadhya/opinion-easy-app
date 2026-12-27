@@ -2,7 +2,7 @@ import 'package:opinion_easy/controller/sub_categ_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:opinion_easy/data/model/sub_categ_model.dart';
-import 'package:opinion_easy/view/home/questions_view.dart';
+import 'package:opinion_easy/controller/sub_categ_controller.dart';
 import 'package:opinion_easy/view/home/widgets/live_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -34,14 +34,10 @@ class SubCategoryCard extends StatelessWidget {
         final bool isGrid = constraints.maxWidth < 280;
 
         return GestureDetector(
-          onTap: () {
-            Get.to(
-              () => QuestionView(
-                subCategName: subCategory.name.toString(),
-                categInt: subCategory.id ?? 0,
-              ),
-            );
-          },
+          onTap: () => Get.find<SubCategController>().openSubCategory(
+            subCategory.name.toString(),
+            subCategory.id ?? 0,
+          ),
           child: Container(
             padding: EdgeInsets.all(isGrid ? 10 : 16),
             decoration: BoxDecoration(

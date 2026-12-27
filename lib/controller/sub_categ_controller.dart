@@ -3,6 +3,7 @@ import 'package:opinion_easy/data/model/sub_categ_model.dart';
 import 'package:opinion_easy/data/service/sub_categ_service.dart';
 import 'package:opinion_easy/data/service/internet_monitor.dart';
 import 'package:get/get.dart';
+import 'package:opinion_easy/view/home/questions_view.dart';
 
 class SubCategController extends GetxController {
   var isLoading = false.obs;
@@ -26,6 +27,10 @@ class SubCategController extends GetxController {
   }
 
   int categId = 0;
+
+  void openSubCategory(String name, int id) {
+    Get.to(() => QuestionView(subCategName: name, categInt: id));
+  }
 
   List<SubCategModel> get sortedSubCategList {
     return subCategList;
