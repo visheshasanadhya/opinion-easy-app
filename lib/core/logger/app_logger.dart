@@ -8,7 +8,6 @@ class AppLogger {
   AppLogger._();
 
   static const bool _enabled = kDebugMode;
-  static const int _maxSummaryChars = 96;
   static const String _apiPrefix = '/api/customer';
 
   static void showLog(String text) => log(text);
@@ -139,18 +138,12 @@ class AppLogger {
 
   static String _summary(Object? input) {
     if (input == null) return '';
-    String text;
     try {
       final decoded = input is String ? jsonDecode(input) : input;
-      text = jsonEncode(decoded);
+      return jsonEncode(decoded);
     } catch (_) {
-      text = input.toString();
+      return input.toString().replaceAll('\n', ' ').trim();
     }
-    text = text.replaceAll('\n', ' ').trim();
-    if (text.length > _maxSummaryChars) {
-      return '${text.substring(0, _maxSummaryChars)}…';
-    }
-    return text;
   }
 
   static String _prettyJson(String input) {
