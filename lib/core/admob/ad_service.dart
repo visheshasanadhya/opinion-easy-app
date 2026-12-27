@@ -20,6 +20,7 @@ class AdService extends GetxService with WidgetsBindingObserver {
   }
 
   void preloadAppOpenAd() {
+    if (AdUnits.isNoAds) return;
     if (_appOpenAd != null || _isAppOpenLoading) return;
     _isAppOpenLoading = true;
 
@@ -82,6 +83,7 @@ class AdService extends GetxService with WidgetsBindingObserver {
   bool _isInterstitialLoading = false;
 
   void preloadInterstitial() {
+    if (AdUnits.isNoAds) return;
     if (_interstitialAd != null || _isInterstitialLoading) return;
     _isInterstitialLoading = true;
 
@@ -131,6 +133,7 @@ class AdService extends GetxService with WidgetsBindingObserver {
   bool _isRewardedLoading = false;
 
   void preloadRewardedAd() {
+    if (AdUnits.isNoAds) return;
     if (_rewardedAd != null || _isRewardedLoading) return;
     _isRewardedLoading = true;
 
@@ -203,6 +206,7 @@ class AdService extends GetxService with WidgetsBindingObserver {
   bool _isRewardedInterstitialLoading = false;
 
   void preloadRewardedInterstitial() {
+    if (AdUnits.isNoAds) return;
     if (_rewardedInterstitialAd != null || _isRewardedInterstitialLoading) {
       return;
     }

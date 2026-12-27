@@ -32,6 +32,7 @@ class _AppBannerAdState extends State<AppBannerAd> {
   }
 
   Future<void> _loadBanner() async {
+    if (AdUnits.isNoAds) return;
     _isLoading = true;
     final width = MediaQuery.sizeOf(context).width.truncate();
     final size =
@@ -174,6 +175,7 @@ class _AppNativeAdState extends State<AppNativeAd> {
   }
 
   void _loadNativeAd() {
+    if (AdUnits.isNoAds) return;
     final ad = NativeAd(
       adUnitId: widget.adUnitId ?? AdUnits.nativeAdvanced,
       request: const AdRequest(),
