@@ -22,7 +22,7 @@ class FlashPollService {
       }
       return [];
     } catch (e) {
-      AppLogger.warn('FlashPollService', 'Error fetching flash polls: $e');
+      AppLogger.warning('FlashPollService: Error fetching flash polls: $e');
       return [];
     }
   }

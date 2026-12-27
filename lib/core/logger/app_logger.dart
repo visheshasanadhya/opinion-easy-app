@@ -1,11 +1,60 @@
 import 'dart:convert';
+import 'dart:developer' as dev;
 import 'package:flutter/foundation.dart';
 
-class AppLogger {
-  static const bool _enabled = kDebugMode;
-  static const int _maxPreviewLength = 400;
+enum LogType { info, success, warning, error }
 
-  /// Log outgoing API Request (compact, no token leak)
+class AppLogger {
+  AppLogger._();
+
+  static const bool _enabled = kDebugMode;
+
+  static void showLog(String text) => log(text);
+
+  static void log(
+    String message, {
+    LogType type = LogType.info,
+    String name = 'AppLogger',
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
+    if (!_enabled) return;
+
+    final String prefix = switch (type) {
+      LogType.success => '✅ SUCCESS',
+      LogType.warning => '⚠️ WARNING',
+      LogType.error => '❌ ERROR',
+      LogType.info => 'ℹ️ INFO',
+    };
+
+    dev.log(
+      '$prefix => $message',
+      name: name,
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
+
+  static void info(String message) => log(message, type: LogType.info);
+
+  static void success(String message) => log(message, type: LogType.success);
+
+  static void warning(String message) => log(message, type: LogType.warning);
+
+  static void error(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
+    log(
+      message,
+      type: LogType.error,
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
+
+  /// Log outgoing API Request cleanly via dart:developer (no I/flutter prefix)
   static void logRequest({
     required String method,
     required Uri url,
@@ -15,15 +64,11 @@ class AppLogger {
     if (!_enabled) return;
 
     final path = _shortPath(url);
-    final hasBody = body != null && body.toString().isNotEmpty;
-    if (hasBody) {
-      debugPrint('→ $method $path | body: ${_preview(body)}');
-    } else {
-      debugPrint('→ $method $path');
-    }
+    final payload = body != null ? ' | Body: ${_compactJson(body)}' : '';
+    dev.log('→ $method $path$payload', name: 'API');
   }
 
-  /// Log incoming API Response (compact single summary line + trimmed body)
+  /// Log incoming API Response cleanly via dart:developer
   static void logResponse({
     required String method,
     required Uri url,
@@ -38,33 +83,24 @@ class AppLogger {
     final path = _shortPath(url);
     final time = durationMs != null ? ' (${durationMs}ms)' : '';
 
-    if (isSuccess) {
-      debugPrint('$icon $statusCode $method $path$time | ${_preview(body)}');
-    } else {
-      debugPrint('$icon $statusCode $method $path$time | $body');
-    }
+    dev.log(
+      '$icon $statusCode $method $path$time => ${_compactJson(body)}',
+      name: 'API',
+    );
   }
 
-  /// Log API Error
+  /// Log API Error cleanly via dart:developer
   static void logError({
     required String method,
     required Uri url,
     required Object error,
   }) {
     if (!_enabled) return;
-    debugPrint('💥 $method ${_shortPath(url)} → $error');
-  }
-
-  /// General info log
-  static void info(String tag, String message) {
-    if (!_enabled) return;
-    debugPrint('ℹ️ [$tag] $message');
-  }
-
-  /// General warning log
-  static void warn(String tag, String message) {
-    if (!_enabled) return;
-    debugPrint('⚠️ [$tag] $message');
+    dev.log(
+      '💥 $method ${_shortPath(url)} => $error',
+      name: 'API',
+      error: error,
+    );
   }
 
   static String _shortPath(Uri url) {
@@ -72,22 +108,15 @@ class AppLogger {
     return '${url.path}$query';
   }
 
-  static String _preview(Object? input) {
+  static String _compactJson(Object? input) {
     if (input == null) return 'null';
-    String text;
     try {
       if (input is String) {
-        text = jsonEncode(jsonDecode(input));
-      } else {
-        text = jsonEncode(input);
+        return jsonEncode(jsonDecode(input));
       }
+      return jsonEncode(input);
     } catch (_) {
-      text = input.toString();
+      return input.toString();
     }
-    text = text.replaceAll('\n', ' ').trim();
-    if (text.length > _maxPreviewLength) {
-      return '${text.substring(0, _maxPreviewLength)}… (${text.length} chars)';
-    }
-    return text;
   }
 }
