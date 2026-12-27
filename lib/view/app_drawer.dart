@@ -201,7 +201,7 @@ class AppDrawer extends StatelessWidget {
                     color: Colors.red.shade500,
                     onTap: () {
                       Get.back();
-                      profileController.logout();
+                      _showLogoutDialog(context, profileController);
                     },
                   ),
                 ],
@@ -271,6 +271,30 @@ class AppDrawer extends StatelessWidget {
         color: AppColor.textGrey,
       ),
       onTap: onTap,
+    );
+  }
+
+  void _showLogoutDialog(
+      BuildContext context, ProfileController profileController) {
+    Get.dialog(
+      AlertDialog(
+        title: const Text("Logout"),
+        content: const Text("Are you sure you want to logout?"),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () {
+              Get.back();
+              profileController.logout();
+            },
+            child: const Text("Logout", style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
     );
   }
 }
