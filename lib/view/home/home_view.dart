@@ -429,6 +429,33 @@ class _HomeViewState extends State<HomeView> {
                     ),
                   ),
                 ],
+                HS(8),
+                InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => Get.toNamed('/all-categories'),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          "See All",
+                          style: AppText.bodySm.copyWith(
+                            color: AppColor.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 14,
+                          color: AppColor.primary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
             VS(14),
