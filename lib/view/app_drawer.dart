@@ -27,6 +27,37 @@ class AppDrawer extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => Get.back(),
+                    borderRadius: BorderRadius.circular(17),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColor.cardAlt,
+                        border: Border.all(
+                          color: Theme.of(context)
+                              .dividerColor
+                              .withValues(alpha: 0.2),
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.close_rounded,
+                        color: AppColor.textGrey,
+                        size: 18,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
             // ── Header: Avatar, Name, Phone/Email, Points ──
             Obx(() {
               final user = profileController.profile.value;
