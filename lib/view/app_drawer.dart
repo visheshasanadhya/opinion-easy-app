@@ -5,6 +5,7 @@ import 'package:opinion_easy/controller/nav_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/controller/theme_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:opinion_easy/core/utils/widgets/btn_widget.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -226,24 +227,23 @@ class AppDrawer extends StatelessWidget {
                       Get.toNamed('/about-us');
                     },
                   ),
-                  _drawerItem(
-                    icon: Icons.logout_rounded,
-                    title: "Logout",
-                    color: Colors.red.shade500,
+                ],
+              ),
+            ),
+
+            // ── Footer: Logout Button, Dark Mode Toggle & Version ──
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: Column(
+                children: [
+                  PrimaryBtnWidget(
+                    name: "Logout",
                     onTap: () {
                       Get.back();
                       _showLogoutDialog(context, profileController);
                     },
                   ),
-                ],
-              ),
-            ),
-
-            // ── Dark Mode Toggle & Version ──
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: Column(
-                children: [
+                  VS(8),
                   Divider(
                     color: Theme.of(context).dividerColor.withValues(alpha: 0.15),
                   ),
