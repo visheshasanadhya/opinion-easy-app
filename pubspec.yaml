@@ -3,7 +3,7 @@ description: "A new Flutter project."
 
 publish_to: "none"
 
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -38,7 +38,8 @@ dependencies:
   spinning_wheel: ^1.0.0
   scratcher: ^2.5.0
   path_provider: ^2.1.2
-  device_preview: ^1.2.0
+  logger: ^2.8.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
