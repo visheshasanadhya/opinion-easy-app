@@ -398,8 +398,16 @@ class ProfileController extends GetxController {
     _isFetchingStats = true;
     try {
       final results = await Future.wait([
-        ApiClient.get(Uri.parse(ApiEndpoints.points), tag: LogTag.profile),
-        ApiClient.get(Uri.parse(ApiEndpoints.streaks), tag: LogTag.profile),
+        ApiClient.get(
+          Uri.parse(ApiEndpoints.points),
+          apiName: 'Fetch Points API',
+          tag: LogTag.profile,
+        ),
+        ApiClient.get(
+          Uri.parse(ApiEndpoints.streaks),
+          apiName: 'Fetch Streaks API',
+          tag: LogTag.profile,
+        ),
       ]);
 
       final pointsBody = jsonDecode(results[0].body);

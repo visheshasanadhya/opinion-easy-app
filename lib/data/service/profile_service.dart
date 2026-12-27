@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:opinion_easy/core/api_contstant/api_constant.dart';
+import 'package:opinion_easy/core/logger/app_logger.dart';
 import 'package:opinion_easy/data/model/profile_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
@@ -67,8 +68,12 @@ class ProfileService {
     }
 
     try {
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
+      final response = await ApiClient.sendMultipart(
+        request,
+        apiName: 'Update Profile API',
+        tag: LogTag.profile,
+        checkAuth: false,
+      );
 
       if (AuthErrorHandler.checkAuthError(response)) {
         return {"status": false, "message": "Authentication required"};
@@ -87,7 +92,11 @@ class ProfileService {
 
   Future<ProfileModel> fetchProfile() async {
     final url = Uri.parse(ApiEndpoints.profile);
-    var response = await ApiClient.get(url);
+    var response = await ApiClient.get(
+      url,
+      apiName: 'Fetch Profile API',
+      tag: LogTag.profile,
+    );
     final responseData = jsonDecode(response.body);
     return ProfileModel.fromJson(responseData);
   }

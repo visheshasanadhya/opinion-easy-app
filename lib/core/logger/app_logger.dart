@@ -41,6 +41,7 @@ class AppLogger {
   static void logRequest({
     required String method,
     required Uri url,
+    String? apiName,
     String? tag,
     Map<String, String>? headers,
     Object? body,
@@ -49,9 +50,10 @@ class AppLogger {
     if (!kDebugMode) return;
     final m = method.toUpperCase();
     final t = (tag ?? LogTag.network).toUpperCase();
+    final title = apiName ?? 'API REQUEST';
     final buf = StringBuffer()
       ..writeln('┌$_border')
-      ..writeln('│ [$t] [$m] API REQUEST')
+      ..writeln('│ [$t] [$m] $title')
       ..writeln('├$_border')
       ..writeln('│ Endpoint: ${_endpoint(url)}');
 
@@ -71,6 +73,7 @@ class AppLogger {
   static void logMultipartRequest({
     required String method,
     required Uri url,
+    String? apiName,
     String? tag,
     Map<String, String>? headers,
     Map<String, String>? fields,
@@ -79,9 +82,10 @@ class AppLogger {
     if (!kDebugMode) return;
     final m = method.toUpperCase();
     final t = (tag ?? LogTag.network).toUpperCase();
+    final title = apiName ?? 'MULTIPART REQUEST';
     final buf = StringBuffer()
       ..writeln('┌$_border')
-      ..writeln('│ [$t] [$m] MULTIPART REQUEST')
+      ..writeln('│ [$t] [$m] $title')
       ..writeln('├$_border')
       ..writeln('│ Endpoint: ${_endpoint(url)}');
 
@@ -109,15 +113,19 @@ class AppLogger {
     required Uri url,
     required int statusCode,
     required String body,
+    String? apiName,
     String? tag,
     int? durationMs,
   }) {
     if (!kDebugMode) return;
     final ok = statusCode >= 200 && statusCode < 300;
     final t = (tag ?? LogTag.network).toUpperCase();
+    final title = apiName != null
+        ? '$apiName ${ok ? "RESPONSE" : "ERROR"}'
+        : (ok ? 'API RESPONSE' : 'API ERROR RESPONSE');
     final buf = StringBuffer()
       ..writeln('┌$_border')
-      ..writeln('│ [$t] [${method.toUpperCase()}] ${ok ? "API RESPONSE" : "API ERROR RESPONSE"}')
+      ..writeln('│ [$t] [${method.toUpperCase()}] $title')
       ..writeln('├$_border')
       ..writeln('│ Status Code: $statusCode')
       ..writeln('│ Endpoint: ${_endpoint(url)}')
@@ -132,15 +140,17 @@ class AppLogger {
     required String method,
     required Uri url,
     required Object error,
+    String? apiName,
     String? tag,
     int? statusCode,
     String? responseBody,
   }) {
     if (!kDebugMode) return;
     final t = (tag ?? LogTag.network).toUpperCase();
+    final title = apiName != null ? '$apiName ERROR' : 'API ERROR';
     final buf = StringBuffer()
       ..writeln('┌$_border')
-      ..writeln('│ [$t] [${method.toUpperCase()}] API ERROR')
+      ..writeln('│ [$t] [${method.toUpperCase()}] $title')
       ..writeln('├$_border');
     if (statusCode != null) buf.writeln('│ Status Code: $statusCode');
     buf..writeln('│ Endpoint: ${_endpoint(url)}')..writeln('│ Error: $error');
