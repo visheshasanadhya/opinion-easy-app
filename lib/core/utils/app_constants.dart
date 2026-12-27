@@ -26,13 +26,13 @@ class AppColor {
 
   // Backgrounds
   static Color get scaffold =>
-      _isDark ? const Color(0xFF000000) : const Color(0xFFF4F6F8);
+      _isDark ? const Color(0xFF0B1120) : const Color(0xFFF4F6F8);
   static Color get card =>
-      _isDark ? const Color(0xFF141414) : const Color(0xFFFFFFFF);
+      _isDark ? const Color(0xFF111827) : const Color(0xFFFFFFFF);
   static Color get cardAlt =>
-      _isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF1F5F9);
+      _isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9);
   static Color get cardLight =>
-      _isDark ? const Color(0xFF242424) : const Color(0xFFE2E8F0);
+      _isDark ? const Color(0xFF283548) : const Color(0xFFE2E8F0);
 
   // Text
   static Color get textWhite =>
