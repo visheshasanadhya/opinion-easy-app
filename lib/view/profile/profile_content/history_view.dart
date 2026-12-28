@@ -157,6 +157,31 @@ class _HistoryViewState extends State<HistoryView> {
     );
   }
 
+  String _formatDate(String? dateStr) {
+    if (dateStr == null || dateStr.trim().isEmpty) return '';
+    final dt = DateTime.tryParse(dateStr);
+    if (dt == null) return dateStr;
+    final local = dt.toLocal();
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
+    final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final minute = local.minute.toString().padLeft(2, '0');
+    final period = local.hour >= 12 ? 'PM' : 'AM';
+    return '${local.day} ${months[local.month - 1]} ${local.year}, $hour12:$minute $period';
+  }
+
   Widget _buildAnswerHistoryCard(dynamic history) {
     bool isWin = history.points.toString() != "0";
     bool isDismissed = history.status == "Dismissed";
@@ -194,24 +219,35 @@ class _HistoryViewState extends State<HistoryView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Category Badge
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColor.purple.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  history.category ?? "General",
-                  style: const TextStyle(
-                    color: AppColor.purple,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
+              // Category Badge & Date
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColor.purple.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      history.category ?? "General",
+                      style: const TextStyle(
+                        color: AppColor.purple,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                    ),
                   ),
-                ),
+                  if (history.createdAt != null) ...[
+                    HS(8),
+                    Text(
+                      _formatDate(history.createdAt),
+                      style: AppText.captionSm.copyWith(fontSize: 11),
+                    ),
+                  ],
+                ],
               ),
 
               // Status Badge
@@ -359,7 +395,14 @@ class _HistoryViewState extends State<HistoryView> {
                     color: AppColor.textWhite,
                   ),
                 ),
-                const SizedBox(height: 4),
+                if (redeem.createdAt != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    _formatDate(redeem.createdAt),
+                    style: AppText.captionSm.copyWith(fontSize: 11),
+                  ),
+                ],
+                const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,

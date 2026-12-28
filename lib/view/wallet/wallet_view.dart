@@ -66,6 +66,31 @@ class _WalletViewState extends State<WalletView> {
     }
   }
 
+  String _formatDate(String? dateStr) {
+    if (dateStr == null || dateStr.trim().isEmpty) return '';
+    final dt = DateTime.tryParse(dateStr);
+    if (dt == null) return dateStr;
+    final local = dt.toLocal();
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
+    final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final minute = local.minute.toString().padLeft(2, '0');
+    final period = local.hour >= 12 ? 'PM' : 'AM';
+    return '${local.day} ${months[local.month - 1]} ${local.year}, $hour12:$minute $period';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -103,35 +128,44 @@ class _WalletViewState extends State<WalletView> {
   Widget _buildEmptyState() {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(20),
       children: [
-        Padding(
-          padding: const EdgeInsets.all(20),
+        _buildWalletCard(),
+        VS(16),
+        _buildBoostBanner(),
+        VS(60),
+        Center(
           child: Column(
             children: [
-              _buildWalletCard(),
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: AppDeco.circleBorder,
+                child: Icon(
+                  Icons.receipt_long_outlined,
+                  size: 48,
+                  color: AppColor.textWhite,
+                ),
+              ),
               VS(16),
-              _buildBoostBanner(),
+              Text("No transactions yet", style: AppText.h3),
+              VS(6),
+              Text(
+                "Start answering polls & earn rewards today!",
+                style: AppText.caption,
+                textAlign: TextAlign.center,
+              ),
+              VS(24),
+              SizedBox(
+                width: 200,
+                child: PrimaryBtnWidget(
+                  name: "Explore Polls",
+                  onTap: () => bottomNavController.changeIndex(0),
+                ),
+              ),
             ],
           ),
         ),
-        VS(80),
-        Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: AppDeco.circleBorder,
-              child: Icon(
-                Icons.receipt_long_outlined,
-                size: 40,
-                color: AppColor.textWhite,
-              ),
-            ),
-            VS(16),
-            Text("No transactions yet", style: AppText.h4),
-            VS(6),
-            Text("Start earning points today!", style: AppText.caption),
-          ],
-        ),
+        VS(40),
       ],
     );
   }
@@ -385,7 +419,6 @@ class _WalletViewState extends State<WalletView> {
                 child: SecondaryBtnWidget(
                   name: "Redeem Gifts",
                   onTap: () => bottomNavController.changeIndex(2),
-                  // onTap: () => Get.toNamed('/redeem'),
                   horizontalPadding: 0,
                 ),
               ),
@@ -397,100 +430,161 @@ class _WalletViewState extends State<WalletView> {
   }
 
   Widget _buildHistoryItem(HistoryModel history) {
-    final bool isDismissed = history.status == "Dismissed";
-    final bool isCredit = (history.points ?? 0) > 0;
+    bool isWin = (history.points ?? 0).toString() != "0";
+    bool isDismissed = history.status == "Dismissed";
+    bool isPending = history.isPending ?? false;
+
+    // Determine status color and text
+    Color statusColor;
+    String statusText;
+
+    if (isPending) {
+      statusColor = AppColor.textGrey;
+      statusText = "PENDING";
+    } else if (isDismissed) {
+      statusColor = AppColor.orange;
+      statusText = "REFUNDED";
+    } else if (isWin) {
+      statusColor = AppColor.green;
+      statusText = "WON";
+    } else {
+      statusColor = AppColor.red;
+      statusText = "LOST";
+    }
+
     final String amount = isDismissed
         ? "+${history.attemptPoint}"
-        : (isCredit ? "+${history.points}" : "-${history.attemptPoint}");
+        : ((history.points ?? 0) > 0
+            ? "+${history.points}"
+            : "-${history.attemptPoint}");
 
     return Container(
-      decoration: AppDeco.card,
+      decoration: BoxDecoration(
+        color: AppColor.cardAlt,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColor.borderLight),
+      ),
       padding: const EdgeInsets.all(16),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: AppDeco.circleBorder,
-            child: Icon(
-              (isCredit || isDismissed)
-                  ? Icons.trending_up_rounded
-                  : Icons.trending_down_rounded,
-              color: AppColor.textWhite,
-              size: 18,
-            ),
-          ),
-          HS(12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        history.category ?? "Unknown",
-                        style: AppText.bodyMd,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Category Badge & Date
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColor.purple.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      history.category ?? "General",
+                      style: const TextStyle(
+                        color: AppColor.purple,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
                       ),
                     ),
+                  ),
+                  if (history.createdAt != null) ...[
                     HS(8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(amount, style: AppText.points),
-                        Text(
-                          "pts",
-                          style: AppText.captionSm.copyWith(fontSize: 11),
-                        ),
-                      ],
+                    Text(
+                      _formatDate(history.createdAt),
+                      style: AppText.captionSm.copyWith(fontSize: 11),
+                    ),
+                  ],
+                ],
+              ),
+
+              // Status Badge
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  statusText,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            history.question ?? "No question",
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColor.textWhite,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColor.cardLight,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColor.borderFaint),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Your Answer",
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColor.textMuted,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      history.answer ?? "N/A",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColor.textWhite,
+                      ),
                     ),
                   ],
                 ),
-                VS(6),
-                Text(
-                  history.question ?? "",
-                  style: AppText.captionSm,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                VS(10),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColor.borderLight),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColor.cardAlt,
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(color: AppColor.borderLight),
-                        ),
-                        child: Text("YOUR ANSWER", style: AppText.micro),
+                // Points
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      amount,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: (history.points ?? 0) > 0 || isDismissed
+                            ? AppColor.green
+                            : AppColor.textWhite,
                       ),
-                      HS(8),
-                      Flexible(
-                        child: Text(
-                          history.answer ?? "NA",
-                          style: AppText.labelSm,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                    Text(
+                      "pts",
+                      style: AppText.captionSm.copyWith(fontSize: 11),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -530,13 +624,13 @@ class _WalletViewState extends State<WalletView> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                VS(6),
+                VS(4),
                 Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
-                        vertical: 4,
+                        vertical: 3,
                       ),
                       decoration: BoxDecoration(
                         color: AppColor.cardAlt,
@@ -550,6 +644,13 @@ class _WalletViewState extends State<WalletView> {
                     ),
                     HS(8),
                     Text("${redeem.points} pts", style: AppText.captionSm),
+                    if (redeem.createdAt != null) ...[
+                      HS(8),
+                      Text(
+                        _formatDate(redeem.createdAt),
+                        style: AppText.captionSm.copyWith(fontSize: 10),
+                      ),
+                    ],
                   ],
                 ),
               ],
