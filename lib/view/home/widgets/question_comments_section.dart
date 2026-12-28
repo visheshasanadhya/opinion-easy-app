@@ -106,47 +106,6 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
               )),
           VS(12),
 
-          // ── Sort Chips: Top | Newest | Oldest | Most Liked ──
-          Obx(() {
-            final current = controller.sortBy.value;
-            final sorts = [
-              ('top', 'Top'),
-              ('newest', 'Newest'),
-              ('oldest', 'Oldest'),
-              ('most_liked', 'Most Liked'),
-            ];
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: sorts.map((s) {
-                  final active = current == s.$1;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(
-                        s.$2,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: active ? Colors.white : AppColor.textGrey,
-                        ),
-                      ),
-                      selected: active,
-                      selectedColor: AppColor.primary,
-                      backgroundColor: AppColor.cardAlt,
-                      showCheckmark: false,
-                      side: BorderSide(
-                        color: active ? AppColor.primary : AppColor.borderFaint,
-                      ),
-                      onSelected: (_) => controller.changeSort(s.$1),
-                    ),
-                  );
-                }).toList(),
-              ),
-            );
-          }),
-          VS(12),
-
           // ── Quick Emoji Bar ──
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
