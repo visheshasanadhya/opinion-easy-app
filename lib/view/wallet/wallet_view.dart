@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:opinion_easy/games/daily_reward/controller/daily_reward_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
+import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
+import 'package:opinion_easy/games/daily_reward/controller/daily_reward_controller.dart';
+import 'package:opinion_easy/games/daily_reward/view/daily_reward_widget.dart';
 import 'package:opinion_easy/games/free_bonus/controller/free_bonus_controller.dart';
 import 'package:opinion_easy/games/scratch_card/controller/scratch_card_controller.dart';
 import 'package:opinion_easy/games/spinning_wheel/view/spinning_wheel_view.dart';
-import 'package:opinion_easy/games/daily_reward/view/daily_reward_widget.dart';
 
 class WalletView extends StatefulWidget {
   const WalletView({super.key});
@@ -33,9 +34,7 @@ class _WalletViewState extends State<WalletView> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _refreshData();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshData());
   }
 
   Future<void> _refreshData() async {
@@ -56,27 +55,19 @@ class _WalletViewState extends State<WalletView> {
       ),
       body: SafeArea(
         child: AppRefresh(
-          onRefresh: () async => await _refreshData(),
+          onRefresh: _refreshData,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              const SliverToBoxAdapter(
-                child: SizedBox(height: 16),
-              ),
+              const SliverToBoxAdapter(child: VS(16)),
 
               // ── Daily Reward ─────────────────────────────
-              const SliverToBoxAdapter(
-                child: DailyRewardWidget(),
-              ),
+              const SliverToBoxAdapter(child: DailyRewardWidget()),
 
-              // ── Games Zone (Lucky Spin, Free Bonus, Scratch & Win) ───
-              SliverToBoxAdapter(
-                child: _buildGamesSection(),
-              ),
+              // ── Games Zone ───────────────────────────────
+              SliverToBoxAdapter(child: _buildGamesSection()),
 
-              const SliverToBoxAdapter(
-                child: SizedBox(height: 30),
-              ),
+              const SliverToBoxAdapter(child: VS(30)),
             ],
           ),
         ),
@@ -86,165 +77,81 @@ class _WalletViewState extends State<WalletView> {
 
   Widget _buildGamesSection() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header
           Row(
             children: [
               const Icon(
                 Icons.sports_esports_rounded,
-                color: Color(0xFF9D6EFF),
-                size: 20,
+                color: Color(0xFFA78BFA),
+                size: 22,
               ),
-              const SizedBox(width: 8),
+              HS(8),
               Text(
                 "Games Zone",
-                style: AppText.h4,
+                style: AppText.h3.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const Spacer(),
+              Text(
+                "Play · Win · Earn More",
+                style: AppText.captionSm.copyWith(fontSize: 11),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          VS(14),
+
+          // Lucky Spin & Free Bonus row
           Row(
             children: [
-              // Lucky Spin Card
               Expanded(
-                child: InkWell(
-                  onTap: () {
-                    Get.to(() => const SpinningWheelView());
-                  },
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    height: 175,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF6B21A8), Color(0xFF7E22CE)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color:
-                              const Color(0xFF7E22CE).withValues(alpha: 0.35),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          AppAsset.spinningWheel,
-                          width: 80,
-                          height: 80,
-                          fit: BoxFit.contain,
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          "Lucky Spin",
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFFFFD700),
-                            letterSpacing: 0.5,
-                            shadows: [
-                              Shadow(
-                                color: Colors.black45,
-                                offset: Offset(0, 1.5),
-                                blurRadius: 3,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                child: _GameCard(
+                  image: AppAsset.spinningWheel,
+                  title: "LUCKY SPIN",
+                  subtitle: "Spin & Win Coins",
+                  buttonLabel: "Play Now",
+                  gradient: const [Color(0xFF28125C), Color(0xFF170B36)],
+                  onTap: () => Get.to(() => const SpinningWheelView()),
                 ),
               ),
-              const SizedBox(width: 14),
-
-              // Free Bonus Card
+              HS(12),
               Expanded(
-                child: InkWell(
-                  onTap: () {
-                    freeBonusController.onFreeBonusTap();
-                  },
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    height: 175,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF581C87), Color(0xFF6B21A8)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color:
-                              const Color(0xFF6B21A8).withValues(alpha: 0.35),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          AppAsset.freeBonus,
-                          width: 80,
-                          height: 80,
-                          fit: BoxFit.contain,
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          "Free Bonus",
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFFFFD700),
-                            letterSpacing: 0.5,
-                            shadows: [
-                              Shadow(
-                                color: Colors.black45,
-                                offset: Offset(0, 1.5),
-                                blurRadius: 3,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                child: _GameCard(
+                  image: AppAsset.freeBonus,
+                  title: "Free Bonus",
+                  subtitle: "Get Free Coins",
+                  buttonLabel: "Claim Now",
+                  gradient: const [Color(0xFF2B105A), Color(0xFF1A0B3B)],
+                  onTap: freeBonusController.onFreeBonusTap,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          VS(14),
 
-          // Scratch & Win Card
+          // Scratch & Win banner
           InkWell(
-            onTap: () {
-              scratchCardController.onScratchCardTap();
-            },
+            onTap: scratchCardController.onScratchCardTap,
             borderRadius: BorderRadius.circular(20),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF4C1D95), Color(0xFF6D28D9)],
+                  colors: [Color(0xFF3B1A78), Color(0xFF5B21B6)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.45),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: const Color(0xFF6D28D9).withValues(alpha: 0.35),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
+                    blurRadius: 14,
+                    offset: const Offset(0, 5),
                   ),
                 ],
               ),
@@ -252,50 +159,48 @@ class _WalletViewState extends State<WalletView> {
                 children: [
                   Image.asset(
                     AppAsset.scratchWin,
-                    width: 56,
-                    height: 56,
+                    width: 62,
+                    height: 62,
                     fit: BoxFit.contain,
                   ),
-                  const SizedBox(width: 14),
+                  HS(12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Text(
                           "Scratch & Win",
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 17,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFFFFD700),
-                            letterSpacing: 0.5,
+                            color: Color(0xFFFFD54F),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        VS(4),
                         Text(
-                          "Watch ad & scratch to win guaranteed points!",
+                          "Scratch the card and win guaranteed coins!",
                           style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.white.withValues(alpha: 0.8),
-                            fontWeight: FontWeight.w500,
+                            fontSize: 11.5,
+                            color: Colors.white.withValues(alpha: 0.85),
                           ),
                         ),
                       ],
                     ),
                   ),
+                  HS(10),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFD700),
-                      borderRadius: BorderRadius.circular(20),
+                      color: const Color(0xFFFFD54F),
+                      borderRadius: BorderRadius.circular(24),
                     ),
                     child: const Text(
-                      "Scratch",
+                      "Scratch Now",
                       style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF4C1D95),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF2E1065),
                       ),
                     ),
                   ),
@@ -304,6 +209,114 @@ class _WalletViewState extends State<WalletView> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _GameCard extends StatelessWidget {
+  final String image;
+  final String title;
+  final String subtitle;
+  final String buttonLabel;
+  final List<Color> gradient;
+  final VoidCallback onTap;
+
+  const _GameCard({
+    required this.image,
+    required this.title,
+    required this.subtitle,
+    required this.buttonLabel,
+    required this.gradient,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: gradient,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: const Color(0xFF8B5CF6).withValues(alpha: 0.35),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF7C3AED).withValues(alpha: 0.2),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Image.asset(
+              image,
+              width: 72,
+              height: 72,
+              fit: BoxFit.contain,
+            ),
+            VS(10),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFFFFD54F),
+                letterSpacing: 0.3,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            VS(2),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: 11,
+                color: Colors.white.withValues(alpha: 0.72),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            VS(12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF6D28D9), Color(0xFF8B5CF6)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    buttonLabel,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 3),
+                  const Icon(
+                    Icons.play_arrow_rounded,
+                    size: 14,
+                    color: Colors.white,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
