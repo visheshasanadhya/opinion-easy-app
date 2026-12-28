@@ -109,6 +109,8 @@ class Question {
   final int noCount;
   final bool isFlash;
   final String? flashTag;
+  final int viewsCount;
+  final int commentsCount;
 
   Question({
     required this.id,
@@ -131,6 +133,8 @@ class Question {
     this.noCount = 0,
     this.isFlash = false,
     this.flashTag,
+    this.viewsCount = 0,
+    this.commentsCount = 0,
   });
 
   bool get isAnswered => userAnswer != null && userAnswer!.trim().isNotEmpty;
@@ -154,6 +158,8 @@ class Question {
     int? noCount,
     bool? isFlash,
     String? flashTag,
+    int? viewsCount,
+    int? commentsCount,
   }) {
     return Question(
       id: id,
@@ -176,6 +182,8 @@ class Question {
       noCount: noCount ?? this.noCount,
       isFlash: isFlash ?? this.isFlash,
       flashTag: flashTag ?? this.flashTag,
+      viewsCount: viewsCount ?? this.viewsCount,
+      commentsCount: commentsCount ?? this.commentsCount,
     );
   }
 
@@ -231,6 +239,12 @@ class Question {
       noCount: no,
       isFlash: isFlash,
       flashTag: cleanString(json['flash_tag']),
+      viewsCount: (json['views_count'] is num)
+          ? (json['views_count'] as num).toInt()
+          : int.tryParse(json['views_count']?.toString() ?? '0') ?? 0,
+      commentsCount: (json['comments_count'] is num)
+          ? (json['comments_count'] as num).toInt()
+          : int.tryParse(json['comments_count']?.toString() ?? '0') ?? 0,
     );
   }
 }

@@ -7,6 +7,7 @@ import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/app_shimmer.dart';
 import 'package:opinion_easy/core/admob/admob.dart';
 import 'package:opinion_easy/view/home/widgets/poll_result_widget.dart';
+import 'package:opinion_easy/view/home/widgets/question_comments_section.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class QuestionView extends StatefulWidget {
@@ -298,6 +299,29 @@ class _QuestionViewState extends State<QuestionView> {
                               ),
                             ),
                           ],
+
+                          VS(14),
+
+                          // ── Question Stats: Views | Votes | Comments ──
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _miniStat(
+                                Icons.visibility_outlined,
+                                '${_formatCount(question.viewsCount)} views',
+                              ),
+                              HS(14),
+                              _miniStat(
+                                Icons.people_outline_rounded,
+                                '${_formatCount(question.totalVotes)} votes',
+                              ),
+                              HS(14),
+                              _miniStat(
+                                Icons.chat_bubble_outline_rounded,
+                                '${_formatCount(question.commentsCount)} comments',
+                              ),
+                            ],
+                          ),
 
                           VS(14),
 
@@ -737,6 +761,11 @@ class _QuestionViewState extends State<QuestionView> {
                         ],
                       );
                     }),
+                    VS(20),
+                    QuestionCommentsSection(
+                      questionId: question.id,
+                      questionText: question.question,
+                    ),
                     VS(40),
                   ],
                 ),
@@ -775,13 +804,41 @@ class _QuestionViewState extends State<QuestionView> {
     );
   }
 
+  Widget _miniStat(IconData icon, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: AppColor.textGrey),
+        HS(4),
+        Text(
+          label,
+          style: AppText.captionSm.copyWith(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _formatCount(int n) {
+    if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
+    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
+    return '$n';
+  }
+
   Widget _buildExpiryTime(DateTime expiryDate) {
-    final local = expiryDate.toLocal();
-    final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
-    final minute = local.minute.toString().padLeft(2, '0');
-    final ampm = local.hour >= 12 ? 'PM' : 'AM';
-    final text =
-        'Expires at: $hour:$minute $ampm on ${local.day}/${local.month}/${local.year}';
+    final diff = expiryDate.toLocal().difference(DateTime.now());
+    final String text;
+    if (diff.isNegative) {
+      text = 'Expired';
+    } else if (diff.inDays > 0) {
+      text = 'Ends in ${diff.inDays}d ${diff.inHours % 24}h';
+    } else if (diff.inHours > 0) {
+      text = 'Ends in ${diff.inHours}h ${diff.inMinutes % 60}m';
+    } else {
+      text = 'Ends in ${diff.inMinutes}m ${diff.inSeconds % 60}s';
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 14),
       child: Row(

@@ -12,6 +12,7 @@ class ApiEndpoints {
   static String faqs = "$baseUrl/faqs";
   static String subCategory = "$baseUrl/subcategories";
   static String questions = "$baseUrl/questions";
+  static String comments = "$baseUrl/comments";
   static String answer = "$baseUrl/answers";
   static String rewards = "$baseUrl/rewards";
   static String dailyReward = "$baseUrl/daily-reward";

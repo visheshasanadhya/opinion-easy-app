@@ -1,5 +1,6 @@
 import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/data/model/question_model.dart';
+import 'package:opinion_easy/data/service/comment_service.dart';
 import 'package:opinion_easy/data/service/ques_ans_service.dart';
 import 'package:opinion_easy/data/service/internet_monitor.dart';
 import 'package:opinion_easy/view/home/widgets/confirm_answer_dialog.dart';
@@ -9,7 +10,9 @@ import 'package:opinion_easy/core/admob/admob.dart';
 
 class QuestionController extends GetxController {
   final QuestionService questionService = QuestionService();
+  final CommentService commentService = CommentService();
   final PageController pageController = PageController();
+  final Set<int> _viewedQuestionIds = {};
 
   var isLoading = true.obs;
   var questions = <Question>[].obs;
@@ -57,6 +60,10 @@ class QuestionController extends GetxController {
           }
         });
       }
+
+      if (questions.isNotEmpty) {
+        trackQuestionView(questions[currentIndex.value].id);
+      }
     } catch (e) {
       if (InternetMonitor.isNetworkError(e)) return;
       if (e.toString().contains("AUTHENTICATION_REQUIRED") ||
@@ -97,6 +104,7 @@ class QuestionController extends GetxController {
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
+      trackQuestionView(questions[currentIndex.value].id);
     } else {
       Get.offNamed('/thank-you');
     }
@@ -127,6 +135,24 @@ class QuestionController extends GetxController {
   }
 
   // ── Submit ─────────────────────────────────────────────────
+
+  Future<void> trackQuestionView(int questionId) async {
+    if (_viewedQuestionIds.contains(questionId) || InternetMonitor.isOffline) {
+      return;
+    }
+    _viewedQuestionIds.add(questionId);
+    try {
+      final updatedCount = await commentService.incrementView(questionId);
+      if (updatedCount != null) {
+        final idx = questions.indexWhere((q) => q.id == questionId);
+        if (idx != -1) {
+          questions[idx] = questions[idx].copyWith(viewsCount: updatedCount);
+        }
+      }
+    } catch (_) {
+      // Non-fatal: view tracking must never block question UX
+    }
+  }
 
   Future<void> submitAnswer(String answer) async {
     if (isSubmitting.value) return;
