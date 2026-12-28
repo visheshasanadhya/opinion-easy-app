@@ -30,6 +30,8 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
       ? Get.find<CommentController>()
       : Get.put(CommentController());
   final TextEditingController _commentCtrl = TextEditingController();
+  final FocusNode _commentFocusNode = FocusNode();
+  QuestionComment? _editingComment;
 
   static const List<String> _quickEmojis = [
     '❤️',
@@ -50,6 +52,21 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
     );
   }
 
+  void _startEditing(QuestionComment c) {
+    setState(() => _editingComment = c);
+    _commentCtrl.value = TextEditingValue(
+      text: c.body,
+      selection: TextSelection.collapsed(offset: c.body.length),
+    );
+    _commentFocusNode.requestFocus();
+  }
+
+  void _cancelEditing() {
+    setState(() => _editingComment = null);
+    _commentCtrl.clear();
+    _commentFocusNode.unfocus();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +77,8 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
   void didUpdateWidget(covariant QuestionCommentsSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.questionId != widget.questionId) {
+      _editingComment = null;
+      _commentCtrl.clear();
       controller.loadComments(widget.questionId);
     }
   }
@@ -67,12 +86,21 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
   @override
   void dispose() {
     _commentCtrl.dispose();
+    _commentFocusNode.dispose();
     super.dispose();
   }
 
   Future<void> _sendComment() async {
     final text = _commentCtrl.text.trim();
     if (text.isEmpty) return;
+
+    if (_editingComment != null) {
+      final editing = _editingComment!;
+      final ok = await controller.editComment(editing.id, text);
+      if (ok && mounted) _cancelEditing();
+      return;
+    }
+
     final ok = await controller.postComment(
       questionId: widget.questionId,
       body: text,
@@ -163,31 +191,73 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
               ),
               HS(10),
               Expanded(
-                child: TextField(
-                  controller: _commentCtrl,
-                  style: AppText.bodySm,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (_) => _sendComment(),
-                  decoration: InputDecoration(
-                    hintText: 'Add a comment...',
-                    hintStyle: AppText.captionSm,
-                    filled: true,
-                    fillColor: AppColor.cardAlt,
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 11),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(24),
-                      borderSide: BorderSide(color: AppColor.borderFaint),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColor.cardAlt,
+                    borderRadius: BorderRadius.circular(
+                        _editingComment != null ? 16 : 24),
+                    border: Border.all(
+                      color: _editingComment != null
+                          ? AppColor.primary.withValues(alpha: 0.65)
+                          : AppColor.borderFaint,
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(24),
-                      borderSide: BorderSide(color: AppColor.borderFaint),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(24),
-                      borderSide: BorderSide(
-                          color: AppColor.primary.withValues(alpha: 0.65)),
-                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_editingComment != null)
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(14, 7, 10, 7),
+                          decoration: BoxDecoration(
+                            color: AppColor.primary.withValues(alpha: 0.14),
+                            borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(15)),
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                'Editing comment',
+                                style: AppText.captionSm.copyWith(
+                                  color: AppColor.textWhite,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const Spacer(),
+                              InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: _cancelEditing,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(2),
+                                  child: Icon(
+                                    Icons.close_rounded,
+                                    size: 16,
+                                    color: AppColor.textGrey,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      TextField(
+                        controller: _commentCtrl,
+                        focusNode: _commentFocusNode,
+                        style: AppText.bodySm,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _sendComment(),
+                        decoration: InputDecoration(
+                          hintText: _editingComment != null
+                              ? 'Edit your comment...'
+                              : 'Add a comment...',
+                          hintStyle: AppText.captionSm,
+                          filled: false,
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 11),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -217,8 +287,10 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Icon(
-                              Icons.send_rounded,
+                          : Icon(
+                              _editingComment != null
+                                  ? Icons.check_rounded
+                                  : Icons.send_rounded,
                               size: 18,
                               color: Colors.white,
                             ),
@@ -398,7 +470,7 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
                                     size: 16, color: AppColor.textGrey),
                                 padding: EdgeInsets.zero,
                                 onSelected: (val) {
-                                  if (val == 'edit') _showEditDialog(c);
+                                  if (val == 'edit') _startEditing(c);
                                   if (val == 'delete') _showDeleteDialog(c);
                                 },
                                 itemBuilder: (_) => const [
@@ -503,6 +575,12 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
                             label: 'Reply',
                             onTap: () => _showReplyBottomSheet(c),
                           ),
+                          if (c.isOwner)
+                            _textAction(
+                              icon: Icons.edit_outlined,
+                              label: 'Edit',
+                              onTap: () => _startEditing(c),
+                            ),
                           _textAction(
                             icon: Icons.share_outlined,
                             label: 'Share',
@@ -897,34 +975,6 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
         );
       },
     ).whenComplete(textCtrl.dispose);
-  }
-
-  void _showEditDialog(QuestionComment c) {
-    final ctrl = TextEditingController(text: c.body);
-    Get.dialog(
-      AlertDialog(
-        title: const Text('Edit Comment'),
-        content: TextField(
-          controller: ctrl,
-          maxLines: 3,
-          maxLength: 500,
-          decoration: const InputDecoration(
-            border: OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColor.primary),
-            onPressed: () async {
-              final ok = await controller.editComment(c.id, ctrl.text);
-              if (ok) Get.back();
-            },
-            child: const Text('Save', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
   }
 
   void _showDeleteDialog(QuestionComment c) {
