@@ -113,8 +113,7 @@ class ThemeController extends GetxController with WidgetsBindingObserver {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
         statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-        systemNavigationBarColor:
-            dark ? const Color(0xFF000000) : const Color(0xFFF8F9FA),
+        systemNavigationBarColor: Colors.transparent,
         systemNavigationBarIconBrightness:
             dark ? Brightness.light : Brightness.dark,
       ),

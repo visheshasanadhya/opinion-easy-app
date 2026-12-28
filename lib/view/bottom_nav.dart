@@ -120,9 +120,8 @@ class _BottomNavState extends State<BottomNav> {
               return _buildPage(index);
             }),
           ),
-          bottomNavigationBar: bottomNavController.isDrawerOpen.value
-              ? null
-              : _buildNavBar(),
+          bottomNavigationBar:
+              bottomNavController.isDrawerOpen.value ? null : _buildNavBar(),
         ),
       );
     });
@@ -137,75 +136,82 @@ class _BottomNavState extends State<BottomNav> {
           : AppColor.primary.withValues(alpha: 0.12);
       final inactiveColor = isDark ? Colors.grey[400] : Colors.grey[600];
 
-      return SafeArea(
-        top: false,
-        minimum: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        child: Center(
-          heightFactor: 1,
-          child: SizedBox(
-            width: 360,
-            child: Material(
-              color: AppColor.card,
-              elevation: isDark ? 6 : 4,
-              shadowColor: isDark
-                  ? Colors.black.withValues(alpha: 0.45)
-                  : AppColor.primary.withValues(alpha: 0.12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(32),
-                side: BorderSide(
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.18),
+      return Container(
+        color: Colors.transparent,
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+          child: Center(
+            heightFactor: 1,
+            child: SizedBox(
+              width: 360,
+              child: Material(
+                color: AppColor.card,
+                elevation: isDark ? 8 : 4,
+                shadowColor: isDark
+                    ? Colors.black.withValues(alpha: 0.5)
+                    : AppColor.primary.withValues(alpha: 0.15),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(32),
+                  side: BorderSide(
+                    color:
+                        Theme.of(context).dividerColor.withValues(alpha: 0.18),
+                  ),
                 ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
-                child: Row(
-                  children: List.generate(_navItems.length, (index) {
-                    final item = _navItems[index];
-                    final isSelected = selected == index;
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+                  child: Row(
+                    children: List.generate(_navItems.length, (index) {
+                      final item = _navItems[index];
+                      final isSelected = selected == index;
 
-                    return Expanded(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(28),
-                        onTap: () => bottomNavController.changeIndex(index),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOutCubic,
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          decoration: BoxDecoration(
-                            color: isSelected ? selectedFill : Colors.transparent,
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                isSelected ? item.activeIcon : item.icon,
-                                color: isSelected
-                                    ? AppColor.primary
-                                    : inactiveColor,
-                                size: 22,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                item.label,
-                                style: TextStyle(
+                      return Expanded(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(28),
+                          onTap: () => bottomNavController.changeIndex(index),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? selectedFill
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  isSelected ? item.activeIcon : item.icon,
                                   color: isSelected
                                       ? AppColor.primary
                                       : inactiveColor,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  fontSize: 10.5,
+                                  size: 22,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
+                                const SizedBox(height: 2),
+                                Text(
+                                  item.label,
+                                  style: TextStyle(
+                                    color: isSelected
+                                        ? AppColor.primary
+                                        : inactiveColor,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    fontSize: 10.5,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  }),
+                      );
+                    }),
+                  ),
                 ),
               ),
             ),

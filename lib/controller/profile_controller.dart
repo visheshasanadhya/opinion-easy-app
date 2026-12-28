@@ -4,8 +4,9 @@ import 'package:opinion_easy/data/model/points_model.dart';
 import 'package:opinion_easy/data/model/profile_model.dart';
 import 'package:opinion_easy/data/model/streaks_model.dart';
 import 'package:opinion_easy/data/service/postal_pincode_api.dart';
+import 'package:opinion_easy/data/service/points_service.dart';
 import 'package:opinion_easy/data/service/profile_service.dart';
-import 'package:opinion_easy/data/service/stats_service.dart';
+import 'package:opinion_easy/data/service/streaks_service.dart';
 import 'package:opinion_easy/data/service/internet_monitor.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -25,7 +26,8 @@ class ProfileController extends GetxController {
   var profile = Rxn<Data>();
 
   final ProfileService profileService = ProfileService();
-  final StatsService statsService = StatsService();
+  final PointsService pointsService = PointsService();
+  final StreaksService streaksService = StreaksService();
 
   TextEditingController nameController = TextEditingController();
   TextEditingController emailController = TextEditingController();
@@ -398,8 +400,8 @@ class ProfileController extends GetxController {
     _isFetchingStats = true;
     try {
       final results = await Future.wait([
-        statsService.fetchPoints(),
-        statsService.fetchStreaks(),
+        pointsService.fetchPoints(),
+        streaksService.fetchStreaks(),
       ]);
 
       final pointsData = results[0] as PointsModel?;

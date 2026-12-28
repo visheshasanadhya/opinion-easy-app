@@ -1,7 +1,9 @@
 class AdUnits {
   // Set this to 'production', 'testing', or 'no_ads' to switch all ad IDs instantly
+
+  //static const String adMode = 'testing'; // Options: 'production', 'testing', 'no_ads'
   static const String adMode =
-      'testing'; // Options: 'production', 'testing', or 'no_ads'
+      'no_ads'; // Options: 'production', 'testing', 'no_ads'
 
   static bool get isProduction => adMode.toLowerCase() == 'production';
   static bool get isNoAds => adMode.toLowerCase() == 'no_ads';
