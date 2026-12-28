@@ -108,6 +108,7 @@ class Question {
   final int yesCount;
   final int noCount;
   final bool isFlash;
+  final bool isTrending;
   final String? flashTag;
   final int viewsCount;
   final int commentsCount;
@@ -132,6 +133,7 @@ class Question {
     this.yesCount = 0,
     this.noCount = 0,
     this.isFlash = false,
+    this.isTrending = false,
     this.flashTag,
     this.viewsCount = 0,
     this.commentsCount = 0,
@@ -157,6 +159,7 @@ class Question {
     int? yesCount,
     int? noCount,
     bool? isFlash,
+    bool? isTrending,
     String? flashTag,
     int? viewsCount,
     int? commentsCount,
@@ -181,6 +184,7 @@ class Question {
       yesCount: yesCount ?? this.yesCount,
       noCount: noCount ?? this.noCount,
       isFlash: isFlash ?? this.isFlash,
+      isTrending: isTrending ?? this.isTrending,
       flashTag: flashTag ?? this.flashTag,
       viewsCount: viewsCount ?? this.viewsCount,
       commentsCount: commentsCount ?? this.commentsCount,
@@ -216,6 +220,10 @@ class Question {
         json['is_flash'] == 1 ||
         json['is_flash'] == '1';
 
+    final isTrending = json['is_trending'] == true ||
+        json['is_trending'] == 1 ||
+        json['is_trending'] == '1';
+
     return Question(
       id: json['id'] ?? 0,
       categoryId: json['category_id'] as int?,
@@ -238,6 +246,7 @@ class Question {
       yesCount: yes,
       noCount: no,
       isFlash: isFlash,
+      isTrending: isTrending,
       flashTag: cleanString(json['flash_tag']),
       viewsCount: (json['views_count'] is num)
           ? (json['views_count'] as num).toInt()

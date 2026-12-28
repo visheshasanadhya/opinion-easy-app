@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:opinion_easy/controller/category_controller.dart';
 import 'package:opinion_easy/controller/trending_topic_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
@@ -19,10 +18,6 @@ class _TrendingTopicsViewState extends State<TrendingTopicsView> {
       Get.isRegistered<TrendingTopicController>()
           ? Get.find<TrendingTopicController>()
           : Get.put(TrendingTopicController());
-  final CategoryController categoryController =
-      Get.isRegistered<CategoryController>()
-          ? Get.find<CategoryController>()
-          : Get.put(CategoryController());
 
   final TextEditingController _searchCtrl = TextEditingController();
   bool _showSearch = false;
@@ -85,29 +80,6 @@ class _TrendingTopicsViewState extends State<TrendingTopicsView> {
               ),
             ),
 
-          // Category filter chips
-          SizedBox(
-            height: 50,
-            child: Obx(() {
-              final selectedId = controller.selectedCategoryId.value;
-              final cats = categoryController.categories;
-              return ListView(
-                scrollDirection: Axis.horizontal,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                children: [
-                  _chip('All', selectedId == null,
-                      () => controller.filterByCategory(null)),
-                  ...cats.map((c) => _chip(
-                        c.name ?? '',
-                        selectedId == c.id,
-                        () => controller.filterByCategory(c.id),
-                      )),
-                ],
-              );
-            }),
-          ),
-
           // List of trending topics
           Expanded(
             child: Obx(() {
@@ -167,6 +139,35 @@ class _TrendingTopicsViewState extends State<TrendingTopicsView> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFF6B35)
+                                          .withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.local_fire_department_rounded,
+                                          size: 11,
+                                          color: Color(0xFFFF6B35),
+                                        ),
+                                        SizedBox(width: 3),
+                                        Text(
+                                          'Trending',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w700,
+                                            color: Color(0xFFFF6B35),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  VS(6),
                                   Text(
                                     topic.question,
                                     style: AppText.bodySm
@@ -207,30 +208,6 @@ class _TrendingTopicsViewState extends State<TrendingTopicsView> {
             }),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _chip(String label, bool selected, VoidCallback onTap) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        label: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: selected ? Colors.white : AppColor.textGrey,
-          ),
-        ),
-        selected: selected,
-        selectedColor: AppColor.primary,
-        backgroundColor: AppColor.card,
-        showCheckmark: false,
-        side: BorderSide(
-          color: selected ? AppColor.primary : AppColor.borderFaint,
-        ),
-        onSelected: (_) => onTap(),
       ),
     );
   }

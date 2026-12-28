@@ -13,11 +13,13 @@ import 'package:url_launcher/url_launcher.dart';
 class QuestionView extends StatefulWidget {
   final String subCategName;
   final int categInt;
+  final int? initialQuestionId;
 
   const QuestionView({
     super.key,
     required this.subCategName,
     required this.categInt,
+    this.initialQuestionId,
   });
 
   @override
@@ -30,7 +32,11 @@ class _QuestionViewState extends State<QuestionView> {
   @override
   void initState() {
     super.initState();
-    controller.fetchQuestions(widget.subCategName, widget.categInt.toString());
+    controller.fetchQuestions(
+      widget.subCategName,
+      widget.categInt.toString(),
+      initialQuestionId: widget.initialQuestionId,
+    );
   }
 
   @override
@@ -110,38 +116,83 @@ class _QuestionViewState extends State<QuestionView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          // ── Flash Poll Highlight Badge ─────────────────
-                          if (question.isFlash) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColor.red.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: AppColor.red.withValues(alpha: 0.35),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.bolt,
-                                      size: 14, color: AppColor.red),
-                                  HS(4),
-                                  Text(
-                                    question.flashTag ?? '⚡ Flash Poll',
-                                    style: AppText.labelSm.copyWith(
-                                      color: AppColor.red,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 11,
+                          // ── Trending & Flash Badges ───────────────────
+                          if (question.isTrending || question.isFlash) ...[
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              alignment: WrapAlignment.center,
+                              children: [
+                                if (question.isTrending)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFF6B35)
+                                          .withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: const Color(0xFFFF6B35)
+                                            .withValues(alpha: 0.35),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.local_fire_department_rounded,
+                                          size: 14,
+                                          color: Color(0xFFFF6B35),
+                                        ),
+                                        HS(5),
+                                        Text(
+                                          'Trending Now',
+                                          style: AppText.labelSm.copyWith(
+                                            color: const Color(0xFFFF6B35),
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 11.5,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ],
-                              ),
+                                if (question.isFlash)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          AppColor.red.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: AppColor.red
+                                            .withValues(alpha: 0.35),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.bolt,
+                                            size: 14, color: AppColor.red),
+                                        HS(4),
+                                        Text(
+                                          question.flashTag ?? 'Flash Poll',
+                                          style: AppText.labelSm.copyWith(
+                                            color: AppColor.red,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
                             ),
-                            VS(10),
+                            VS(12),
                           ],
 
                           // ── Spend / Earn / Total Votes Row ────────────

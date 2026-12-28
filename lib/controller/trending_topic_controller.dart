@@ -45,6 +45,7 @@ class TrendingTopicController extends GetxController {
     Get.to(() => QuestionView(
           subCategName: topic.subcategoryName ?? topic.categoryName ?? 'Trending',
           categInt: topic.subcategoryId!,
+          initialQuestionId: topic.id,
         ));
   }
 }

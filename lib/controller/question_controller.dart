@@ -33,7 +33,11 @@ class QuestionController extends GetxController {
 
   // ── Data ───────────────────────────────────────────────────
 
-  Future<void> fetchQuestions(String subCategName, String subCategId) async {
+  Future<void> fetchQuestions(
+    String subCategName,
+    String subCategId, {
+    int? initialQuestionId,
+  }) async {
     if (InternetMonitor.isOffline) {
       isLoading(false);
       return;
@@ -50,13 +54,16 @@ class QuestionController extends GetxController {
       final data = await questionService.fetchQuestion(subCategId);
       questions.assignAll(data);
 
-      // If user has already answered some questions, jump to the first unanswered one
-      final firstUnanswered = questions.indexWhere((q) => !q.isAnswered);
-      if (firstUnanswered > 0) {
-        currentIndex.value = firstUnanswered;
+      // Jump to the requested question (e.g. from Trending Topics),
+      // otherwise jump to the first unanswered question.
+      final targetIndex = initialQuestionId != null
+          ? questions.indexWhere((q) => q.id == initialQuestionId)
+          : questions.indexWhere((q) => !q.isAnswered);
+      if (targetIndex > 0) {
+        currentIndex.value = targetIndex;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (pageController.hasClients) {
-            pageController.jumpToPage(firstUnanswered);
+            pageController.jumpToPage(targetIndex);
           }
         });
       }
