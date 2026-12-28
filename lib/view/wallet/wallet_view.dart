@@ -77,7 +77,7 @@ class _WalletViewState extends State<WalletView> {
 
   Widget _buildGamesSection() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -86,8 +86,8 @@ class _WalletViewState extends State<WalletView> {
             children: [
               const Icon(
                 Icons.sports_esports_rounded,
-                color: Color(0xFFA78BFA),
-                size: 22,
+                color: AppColor.primary,
+                size: 21,
               ),
               HS(8),
               Text(
@@ -96,7 +96,7 @@ class _WalletViewState extends State<WalletView> {
               ),
               const Spacer(),
               Text(
-                "Play · Win · Earn More",
+                "Play · Win · Earn",
                 style: AppText.captionSm.copyWith(fontSize: 11),
               ),
             ],
@@ -109,10 +109,9 @@ class _WalletViewState extends State<WalletView> {
               Expanded(
                 child: _GameCard(
                   image: AppAsset.spinningWheel,
-                  title: "LUCKY SPIN",
+                  title: "Lucky Spin",
                   subtitle: "Spin & Win Coins",
                   buttonLabel: "Play Now",
-                  gradient: const [Color(0xFF28125C), Color(0xFF170B36)],
                   onTap: () => Get.to(() => const SpinningWheelView()),
                 ),
               ),
@@ -123,7 +122,6 @@ class _WalletViewState extends State<WalletView> {
                   title: "Free Bonus",
                   subtitle: "Get Free Coins",
                   buttonLabel: "Claim Now",
-                  gradient: const [Color(0xFF2B105A), Color(0xFF1A0B3B)],
                   onTap: freeBonusController.onFreeBonusTap,
                 ),
               ),
@@ -134,33 +132,35 @@ class _WalletViewState extends State<WalletView> {
           // Scratch & Win banner
           InkWell(
             onTap: scratchCardController.onScratchCardTap,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppDeco.radiusLg),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF3B1A78), Color(0xFF5B21B6)],
+                gradient: LinearGradient(
+                  colors: AppColor.gradientPurpleCard,
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppDeco.radiusLg),
                 border: Border.all(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.45),
+                  color: AppColor.primary.withValues(alpha: 0.35),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF6D28D9).withValues(alpha: 0.35),
-                    blurRadius: 14,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
+                boxShadow: AppColor.isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: AppColor.primary.withValues(alpha: 0.08),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
               ),
               child: Row(
                 children: [
                   Image.asset(
                     AppAsset.scratchWin,
-                    width: 62,
-                    height: 62,
+                    width: 58,
+                    height: 58,
                     fit: BoxFit.contain,
                   ),
                   HS(12),
@@ -168,21 +168,16 @@ class _WalletViewState extends State<WalletView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           "Scratch & Win",
-                          style: TextStyle(
-                            fontSize: 17,
+                          style: AppText.h4.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFFFFD54F),
                           ),
                         ),
                         VS(4),
                         Text(
                           "Scratch the card and win guaranteed coins!",
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: Colors.white.withValues(alpha: 0.85),
-                          ),
+                          style: AppText.captionSm.copyWith(fontSize: 11.5),
                         ),
                       ],
                     ),
@@ -190,17 +185,17 @@ class _WalletViewState extends State<WalletView> {
                   HS(10),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
+                        horizontal: 14, vertical: 9),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFD54F),
-                      borderRadius: BorderRadius.circular(24),
+                      color: AppColor.primary,
+                      borderRadius: BorderRadius.circular(22),
                     ),
                     child: const Text(
-                      "Scratch Now",
+                      "Scratch",
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF2E1065),
+                        fontWeight: FontWeight.w700,
+                        color: AppColor.white,
                       ),
                     ),
                   ),
@@ -219,7 +214,6 @@ class _GameCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final String buttonLabel;
-  final List<Color> gradient;
   final VoidCallback onTap;
 
   const _GameCard({
@@ -227,7 +221,6 @@ class _GameCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.buttonLabel,
-    required this.gradient,
     required this.onTap,
   });
 
@@ -235,54 +228,49 @@ class _GameCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppDeco.radiusLg),
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: gradient,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: const Color(0xFF8B5CF6).withValues(alpha: 0.35),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF7C3AED).withValues(alpha: 0.2),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: AppColor.card,
+          borderRadius: BorderRadius.circular(AppDeco.radiusLg),
+          border: Border.all(color: AppColor.borderLight),
+          boxShadow: AppColor.isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         ),
         child: Column(
           children: [
-            Image.asset(
-              image,
-              width: 72,
-              height: 72,
-              fit: BoxFit.contain,
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColor.primary.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Image.asset(
+                image,
+                width: 60,
+                height: 60,
+                fit: BoxFit.contain,
+              ),
             ),
             VS(10),
             Text(
               title,
-              style: const TextStyle(
-                fontSize: 15.5,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFFFFD54F),
-                letterSpacing: 0.3,
-              ),
+              style: AppText.body.copyWith(fontWeight: FontWeight.w800),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             VS(2),
             Text(
               subtitle,
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.72),
-              ),
+              style: AppText.captionSm.copyWith(fontSize: 11),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -290,9 +278,7 @@ class _GameCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF6D28D9), Color(0xFF8B5CF6)],
-                ),
+                color: AppColor.primary,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -301,7 +287,7 @@ class _GameCard extends StatelessWidget {
                   Text(
                     buttonLabel,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColor.white,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -310,7 +296,7 @@ class _GameCard extends StatelessWidget {
                   const Icon(
                     Icons.play_arrow_rounded,
                     size: 14,
-                    color: Colors.white,
+                    color: AppColor.white,
                   ),
                 ],
               ),

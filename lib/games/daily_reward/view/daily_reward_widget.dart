@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:opinion_easy/core/utils/widgets/btn_widget.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:opinion_easy/games/daily_reward/controller/daily_reward_controller.dart';
 import 'package:opinion_easy/games/daily_reward/model/daily_reward_model.dart';
@@ -24,23 +25,25 @@ class DailyRewardWidget extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 20),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF1F1147), Color(0xFF160B35)],
+          gradient: LinearGradient(
+            colors: AppColor.gradientPurpleCard,
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(AppDeco.radiusLg),
           border: Border.all(
-            color: const Color(0xFF8B5CF6).withValues(alpha: 0.45),
+            color: AppColor.primary.withValues(alpha: 0.35),
             width: 1.2,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF7C3AED).withValues(alpha: 0.22),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          boxShadow: AppColor.isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: AppColor.primary.withValues(alpha: 0.08),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,13 +55,16 @@ class DailyRewardWidget extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFC107).withValues(alpha: 0.16),
+                    color: AppColor.primary.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColor.primary.withValues(alpha: 0.25),
+                    ),
                   ),
                   child: const Icon(
                     Icons.card_giftcard_rounded,
-                    color: Color(0xFFFFD54F),
-                    size: 24,
+                    color: AppColor.primary,
+                    size: 22,
                   ),
                 ),
                 HS(12),
@@ -66,22 +72,14 @@ class DailyRewardWidget extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         "Daily Reward",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2,
-                        ),
+                        style: AppText.h4.copyWith(fontWeight: FontWeight.w800),
                       ),
                       VS(2),
                       Text(
                         "Come back daily and claim your coins!",
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.65),
-                          fontSize: 11.5,
-                        ),
+                        style: AppText.captionSm.copyWith(fontSize: 11.5),
                       ),
                     ],
                   ),
@@ -90,28 +88,22 @@ class DailyRewardWidget extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: AppColor.card.withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.35),
-                    ),
+                    border: Border.all(color: AppColor.borderLight),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        "Streak: $streak ${streak == 1 ? 'Day' : 'Days'}",
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        "$streak ${streak == 1 ? 'Day' : 'Days'}",
+                        style: AppText.labelSm.copyWith(fontSize: 11),
                       ),
                       HS(4),
                       const Icon(
                         Icons.local_fire_department_rounded,
                         size: 14,
-                        color: Color(0xFFFF8A3D),
+                        color: AppColor.orange,
                       ),
                     ],
                   ),
@@ -144,69 +136,33 @@ class DailyRewardWidget extends StatelessWidget {
             VS(16),
 
             // ── Claim Button ──────────────────────────────────
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: DecoratedBox(
+            if (isClaiming)
+              Container(
+                width: double.infinity,
+                height: 48,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: claimedToday
-                        ? [const Color(0xFF4C1D95), const Color(0xFF5B21B6)]
-                        : [const Color(0xFF6D28D9), const Color(0xFF8B5CF6)],
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF7C3AED).withValues(alpha: 0.4),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  color: AppColor.primary.withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: ElevatedButton(
-                  onPressed: isClaiming ? null : controller.onClaimTap,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    disabledBackgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+                child: const Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      color: AppColor.white,
+                      strokeWidth: 2.5,
                     ),
                   ),
-                  child: isClaiming
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2.5,
-                          ),
-                        )
-                      : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              claimedToday
-                                  ? Icons.check_circle_rounded
-                                  : Icons.card_giftcard_rounded,
-                              color: Colors.white,
-                              size: 19,
-                            ),
-                            HS(8),
-                            Text(
-                              claimedToday ? "Claimed Today" : "Claim Reward",
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          ],
-                        ),
                 ),
+              )
+            else
+              PrimaryBtnWidget(
+                name: claimedToday ? "Claimed Today" : "Claim Reward",
+                icon: claimedToday
+                    ? Icons.check_circle_rounded
+                    : Icons.card_giftcard_rounded,
+                onTap: controller.onClaimTap,
               ),
-            ),
           ],
         ),
       );
@@ -227,23 +183,13 @@ class _DayTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
       decoration: BoxDecoration(
         color: highlighted
-            ? const Color(0xFF3B1B8C).withValues(alpha: 0.65)
-            : Colors.white.withValues(alpha: 0.05),
+            ? AppColor.primary.withValues(alpha: AppColor.isDark ? 0.25 : 0.14)
+            : AppColor.card.withValues(alpha: AppColor.isDark ? 0.55 : 0.85),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: highlighted
-              ? const Color(0xFFA855F7)
-              : Colors.white.withValues(alpha: 0.12),
+          color: highlighted ? AppColor.primary : AppColor.borderLight,
           width: highlighted ? 1.5 : 1,
         ),
-        boxShadow: [
-          if (highlighted)
-            BoxShadow(
-              color: const Color(0xFF9333EA).withValues(alpha: 0.45),
-              blurRadius: 10,
-              spreadRadius: 0.5,
-            ),
-        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -251,7 +197,7 @@ class _DayTile extends StatelessWidget {
           Text(
             "Day ${day.day}",
             style: TextStyle(
-              color: highlighted ? Colors.white : Colors.white70,
+              color: highlighted ? AppColor.textWhite : AppColor.textGrey,
               fontSize: 9.5,
               fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
             ),
@@ -264,12 +210,12 @@ class _DayTile extends StatelessWidget {
             child: day.isClaimed
                 ? Container(
                     decoration: const BoxDecoration(
-                      color: Color(0xFF7C3AED),
+                      color: AppColor.primary,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.check_rounded,
-                      color: Colors.white,
+                      color: AppColor.white,
                       size: 15,
                     ),
                   )
@@ -278,7 +224,7 @@ class _DayTile extends StatelessWidget {
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => const Icon(
                       Icons.monetization_on_rounded,
-                      color: Color(0xFFFFC107),
+                      color: AppColor.gold,
                       size: 22,
                     ),
                   ),
@@ -290,17 +236,13 @@ class _DayTile extends StatelessWidget {
             children: [
               const Icon(
                 Icons.monetization_on_rounded,
-                color: Color(0xFFFFD54F),
+                color: AppColor.orange,
                 size: 11,
               ),
               const SizedBox(width: 2),
               Text(
                 "${day.points}",
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppText.micro.copyWith(fontSize: 10),
               ),
             ],
           ),
