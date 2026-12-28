@@ -9,13 +9,27 @@ import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_text_field.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 
-class CompleteProfileView extends StatelessWidget {
-  final ProfileController profileController =
-      Get.isRegistered<ProfileController>()
-          ? Get.find<ProfileController>()
-          : Get.put(ProfileController());
+class CompleteProfileView extends StatefulWidget {
+  const CompleteProfileView({super.key});
 
-  CompleteProfileView({super.key});
+  @override
+  State<CompleteProfileView> createState() => _CompleteProfileViewState();
+}
+
+class _CompleteProfileViewState extends State<CompleteProfileView> {
+  late final ProfileController profileController;
+
+  @override
+  void initState() {
+    super.initState();
+    profileController = Get.isRegistered<ProfileController>()
+        ? Get.find<ProfileController>()
+        : Get.put(ProfileController());
+    profileController.ensureControllersActive();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      profileController.fetchProfile();
+    });
+  }
 
   Widget _label(String text) {
     return Padding(
@@ -28,13 +42,6 @@ class CompleteProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = profileController;
     controller.ensureControllersActive();
-    final isNameLocked = controller.nameController.text.trim().isNotEmpty;
-    final isPhoneLocked = controller.phoneController.text.trim().isNotEmpty;
-    final isEmailLocked = controller.emailController.text.trim().isNotEmpty;
-    final isAddressLocked = controller.addressController.text.trim().isNotEmpty;
-    final isPincodeLocked = controller.pincodeController.text.trim().isNotEmpty;
-    final isReferralLocked =
-        controller.referralController.text.trim().isNotEmpty;
 
     return Scaffold(
       backgroundColor: AppColor.scaffold,
@@ -134,24 +141,32 @@ class CompleteProfileView extends StatelessWidget {
                 VS(28),
 
                 // ── Name ────────────────────────────────
-                CustomTextField(
-                  title: "Full Name",
-                  controller: controller.nameController,
-                  readOnly: isNameLocked,
-                  hintText: "e.g. Vishesh Sanadhya",
-                  keyboardType: TextInputType.name,
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Name is required'
-                      : null,
-                ),
+                Obx(() {
+                  final p = controller.profile.value;
+                  final locked = (p?.name ?? '').trim().isNotEmpty ||
+                      controller.nameController.text.trim().isNotEmpty;
+                  return CustomTextField(
+                    title: "Full Name",
+                    controller: controller.nameController,
+                    readOnly: locked,
+                    hintText: "e.g. Vishesh Sanadhya",
+                    keyboardType: TextInputType.name,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Name is required'
+                        : null,
+                  );
+                }),
                 VS(16),
 
                 // ── Phone ────────────────────────────────
-                Obx(
-                  () => CustomTextField(
+                Obx(() {
+                  final p = controller.profile.value;
+                  final locked = (p?.phone ?? '').trim().isNotEmpty ||
+                      controller.phoneController.text.trim().isNotEmpty;
+                  return CustomTextField(
                     title: "Phone Number",
                     controller: controller.phoneController,
-                    readOnly: isPhoneLocked,
+                    readOnly: locked,
                     errorText: controller.phoneError.value,
                     keyboardType: TextInputType.phone,
                     inputFormatters: [
@@ -183,60 +198,70 @@ class CompleteProfileView extends StatelessWidget {
                       }
                       return null;
                     },
-                  ),
-                ),
+                  );
+                }),
                 VS(16),
 
                 // ── Email (Fixed from Google account) ────
-                CustomTextField(
-                  title: "Email Address",
-                  controller: controller.emailController,
-                  readOnly: isEmailLocked,
-                  keyboardType: TextInputType.emailAddress,
-                  hintText: "example@gmail.com",
-                  prefixIcon: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Icon(
-                      Icons.lock_outline_rounded,
-                      color: AppColor.textGrey,
-                      size: 18,
+                Obx(() {
+                  final p = controller.profile.value;
+                  final locked = (p?.email ?? '').trim().isNotEmpty ||
+                      controller.emailController.text.trim().isNotEmpty;
+                  return CustomTextField(
+                    title: "Email Address",
+                    controller: controller.emailController,
+                    readOnly: locked,
+                    keyboardType: TextInputType.emailAddress,
+                    hintText: "example@gmail.com",
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Icon(
+                        Icons.lock_outline_rounded,
+                        color: AppColor.textGrey,
+                        size: 18,
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                }),
                 VS(16),
 
                 // ── Date of Birth ────────────────────────
                 _label("Date of Birth"),
-                GestureDetector(
-                  onTap: () async {
-                    FocusScope.of(context).unfocus();
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: DateTime(2000),
-                      firstDate: DateTime(1900),
-                      lastDate: DateTime.now(),
-                      builder: (context, child) => Theme(
-                        data: Theme.of(context).copyWith(
-                          colorScheme: ColorScheme.dark(
-                            primary: AppColor.white,
-                            onPrimary: AppColor.black,
-                            surface: AppColor.card,
-                            onSurface: AppColor.white,
-                          ),
-                          dialogTheme: DialogThemeData(
-                            backgroundColor: AppColor.card,
-                          ),
-                        ),
-                        child: child!,
-                      ),
-                    );
-                    if (picked != null) {
-                      controller.selectedDob.value =
-                          DateFormat('dd-MM-yyyy').format(picked);
-                    }
-                  },
-                  child: Obx(
-                    () => Container(
+                Obx(() {
+                  final dobVal = controller.selectedDob.value;
+                  final isDobLocked =
+                      dobVal.isNotEmpty && dobVal != "Enter DOB";
+                  return GestureDetector(
+                    onTap: isDobLocked
+                        ? null
+                        : () async {
+                            FocusScope.of(context).unfocus();
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: DateTime(2000),
+                              firstDate: DateTime(1900),
+                              lastDate: DateTime.now(),
+                              builder: (context, child) => Theme(
+                                data: Theme.of(context).copyWith(
+                                  colorScheme: ColorScheme.dark(
+                                    primary: AppColor.white,
+                                    onPrimary: AppColor.black,
+                                    surface: AppColor.card,
+                                    onSurface: AppColor.white,
+                                  ),
+                                  dialogTheme: DialogThemeData(
+                                    backgroundColor: AppColor.card,
+                                  ),
+                                ),
+                                child: child!,
+                              ),
+                            );
+                            if (picked != null) {
+                              controller.selectedDob.value =
+                                  DateFormat('dd-MM-yyyy').format(picked);
+                            }
+                          },
+                    child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -253,20 +278,17 @@ class CompleteProfileView extends StatelessWidget {
                       child: Row(
                         children: [
                           Icon(
-                            Icons.calendar_today_outlined,
+                            isDobLocked
+                                ? Icons.lock_outline_rounded
+                                : Icons.calendar_today_outlined,
                             size: 18,
                             color: AppColor.textGrey,
                           ),
                           HS(10),
                           Text(
-                            controller.selectedDob.value.isEmpty ||
-                                    controller.selectedDob.value == "Enter DOB"
-                                ? "Select Date of Birth"
-                                : controller.selectedDob.value,
+                            !isDobLocked ? "Select Date of Birth" : dobVal,
                             style: AppText.bodyMd.copyWith(
-                              color: controller.selectedDob.value.isEmpty ||
-                                      controller.selectedDob.value ==
-                                          "Enter DOB"
+                              color: !isDobLocked
                                   ? AppColor.textGrey
                                   : AppColor.white,
                             ),
@@ -274,15 +296,15 @@ class CompleteProfileView extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ),
-                ),
+                  );
+                }),
                 VS(16),
 
                 // ── Address ───────────────────────────────
                 CustomTextField(
                   title: "Address",
                   controller: controller.addressController,
-                  readOnly: isAddressLocked,
+                  readOnly: controller.addressController.text.trim().isNotEmpty,
                   maxLines: 2,
                   hintText: "Street, locality, area details",
                   keyboardType: TextInputType.streetAddress,
@@ -294,7 +316,8 @@ class CompleteProfileView extends StatelessWidget {
                   () => CustomTextField(
                     title: "Pincode",
                     controller: controller.pincodeController,
-                    readOnly: isPincodeLocked,
+                    readOnly:
+                        controller.pincodeController.text.trim().isNotEmpty,
                     keyboardType: TextInputType.number,
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
@@ -384,7 +407,8 @@ class CompleteProfileView extends StatelessWidget {
                 CustomTextField(
                   title: "Referral Code",
                   controller: controller.referralController,
-                  readOnly: isReferralLocked,
+                  readOnly:
+                      controller.referralController.text.trim().isNotEmpty,
                   textCapitalization: TextCapitalization.characters,
                   hintText: "Enter Referral Code (optional)",
                   prefixIcon: Padding(
