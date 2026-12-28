@@ -6,12 +6,14 @@ class PrimaryBtnWidget extends StatelessWidget {
   final String name;
   final VoidCallback onTap;
   final double? horizontalPadding;
+  final IconData? icon;
 
   const PrimaryBtnWidget({
     super.key,
     required this.name,
     required this.onTap,
     this.horizontalPadding,
+    this.icon,
   });
 
   @override
@@ -40,13 +42,28 @@ class PrimaryBtnWidget extends StatelessWidget {
           ],
         ),
         child: Center(
-          child: Text(
-            name,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: isDark ? AppColor.black : Colors.white,
-            ),
+          heightFactor: 1.0,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 20,
+                  color: isDark ? AppColor.black : Colors.white,
+                ),
+                const SizedBox(width: 8),
+              ],
+              Text(
+                name,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: isDark ? AppColor.black : Colors.white,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -86,6 +103,7 @@ class SecondaryBtnWidget extends StatelessWidget {
           ),
         ),
         child: Center(
+          heightFactor: 1.0,
           child: Text(
             name,
             style: TextStyle(
