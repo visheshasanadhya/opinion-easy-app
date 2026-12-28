@@ -51,17 +51,15 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                     Text(
                       "Try Your Luck",
                       style: AppText.h2.copyWith(
-                        color: const Color(0xFF9D6EFF),
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
+                        color: AppColor.primary,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.3,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       "Scratch the card to reveal your reward!",
-                      style: AppText.bodySm.copyWith(
-                        color: AppColor.textGrey,
-                      ),
+                      style: AppText.caption,
                     ),
                     const SizedBox(height: 16),
 
@@ -70,26 +68,21 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
-                            color: AppColor.cardAlt,
+                            color: AppColor.card,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: const Color(0xFF9D6EFF)
-                                  .withValues(alpha: 0.3),
+                              color: AppColor.primary.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(Icons.confirmation_number_outlined,
-                                  color: Color(0xFFFFD700), size: 16),
+                                  color: AppColor.orange, size: 16),
                               const SizedBox(width: 8),
                               Text(
                                 "Remaining Today: ${controller.claimsRemaining.value}/${controller.dailyLimit.value}",
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColor.textWhite,
-                                ),
+                                style: AppText.labelSm,
                               ),
                             ],
                           ),
@@ -122,11 +115,10 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                                   value:
                                       (controller.scratchProgress.value / 100.0)
                                           .clamp(0.0, 1.0),
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.15),
+                                  backgroundColor: AppColor.borderLight,
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
-                                          Color(0xFFFFD700)),
+                                          AppColor.primary),
                                   minHeight: 6,
                                 ),
                               ),
@@ -150,15 +142,18 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                         height: 52,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: canClaim
-                                ? const Color(0xFF7C3AED)
-                                : Colors.white.withValues(alpha: 0.15),
-                            foregroundColor: Colors.white,
-                            elevation: canClaim ? 4 : 0,
-                            shadowColor:
-                                const Color(0xFF7C3AED).withValues(alpha: 0.5),
+                            backgroundColor:
+                                canClaim ? AppColor.primary : AppColor.cardAlt,
+                            disabledBackgroundColor: AppColor.cardAlt,
+                            foregroundColor: AppColor.white,
+                            elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(14),
+                              side: BorderSide(
+                                color: canClaim
+                                    ? AppColor.primary
+                                    : AppColor.borderLight,
+                              ),
                             ),
                           ),
                           onPressed:
@@ -169,7 +164,7 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                                   height: 24,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2.5,
-                                    color: Colors.white,
+                                    color: AppColor.white,
                                   ),
                                 )
                               : Text(
@@ -177,11 +172,11 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                                       ? "Claim ${controller.scratchPoints.value} Points"
                                       : "Scratch to Unlock",
                                   style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
                                     color: canClaim
-                                        ? Colors.white
-                                        : Colors.white.withValues(alpha: 0.4),
+                                        ? AppColor.white
+                                        : AppColor.textGrey,
                                   ),
                                 ),
                         ),
@@ -204,22 +199,22 @@ class _ScratchCardViewState extends State<ScratchCardView> {
       width: 280,
       height: 280,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppDeco.radiusLg),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF7C3AED).withValues(alpha: 0.4),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            color: AppColor.primary.withValues(alpha: 0.25),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppDeco.radiusLg),
         child: Scratcher(
           key: scratchKey,
           brushSize: 36,
           threshold: 50,
-          color: const Color(0xFF4C1D95),
+          color: AppColor.primary,
           onChange: (value) {
             controller.onProgressUpdate(value);
           },
@@ -238,75 +233,60 @@ class _ScratchCardViewState extends State<ScratchCardView> {
       width: 280,
       height: 280,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1E1B4B), Color(0xFF312E81)],
+        gradient: LinearGradient(
+          colors: AppColor.gradientPurpleCard,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         border: Border.all(
-          color: const Color(0xFFFFD700),
-          width: 3,
+          color: AppColor.primary.withValues(alpha: 0.45),
+          width: 2.5,
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppDeco.radiusLg),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Golden Coin Badge
+          // Badge
           Container(
             width: 76,
             height: 76,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                colors: [Color(0xFFFFE082), Color(0xFFFFB300)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+              color: AppColor.primary.withValues(alpha: 0.16),
+              border: Border.all(
+                color: AppColor.primary.withValues(alpha: 0.35),
+                width: 2,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFFFB300).withValues(alpha: 0.5),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
             ),
             child: const Center(
               child: Icon(
                 Icons.stars_rounded,
-                color: Color(0xFF5B21B6),
-                size: 48,
+                color: AppColor.primary,
+                size: 44,
               ),
             ),
           ),
           const SizedBox(height: 16),
 
-          const Text(
+          Text(
             "CONGRATULATIONS!",
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFFFFD700),
-              letterSpacing: 1.2,
+            style: AppText.micro.copyWith(
+              fontSize: 12,
+              color: AppColor.primary,
+              letterSpacing: 1.4,
             ),
           ),
           const SizedBox(height: 6),
 
           Obx(() => Text(
                 "+${controller.scratchPoints.value}",
-                style: const TextStyle(
-                  fontSize: 38,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  letterSpacing: -0.5,
-                ),
+                style: AppText.display.copyWith(fontSize: 40),
               )),
-          const Text(
+          Text(
             "POINTS WON",
-            style: TextStyle(
-              fontSize: 12,
+            style: AppText.captionSm.copyWith(
               fontWeight: FontWeight.w700,
-              color: Color(0xFFC4B5FD),
               letterSpacing: 1.0,
             ),
           ),

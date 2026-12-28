@@ -59,7 +59,7 @@ class FreeBonusController extends GetxController {
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
         ),
-        backgroundColor: Colors.redAccent,
+        backgroundColor: AppColor.red,
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
@@ -70,9 +70,9 @@ class FreeBonusController extends GetxController {
         messageText: const Text(
           "Daily Free Bonus limit reached! Come back tomorrow.",
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+          style: TextStyle(color: AppColor.white, fontWeight: FontWeight.w600),
         ),
-        backgroundColor: const Color(0xFF7C4DFF),
+        backgroundColor: AppColor.primary,
         snackPosition: SnackPosition.BOTTOM,
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         borderRadius: 8,
@@ -96,10 +96,16 @@ class FreeBonusController extends GetxController {
   void _showCongratulationsDialog() {
     Get.dialog(
       Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppDeco.radiusLg)),
         backgroundColor: AppColor.card,
         insetPadding: const EdgeInsets.symmetric(horizontal: 36),
-        child: Padding(
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColor.card,
+            borderRadius: BorderRadius.circular(AppDeco.radiusLg),
+            border: Border.all(color: AppColor.borderLight),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -108,32 +114,31 @@ class FreeBonusController extends GetxController {
               Text(
                 "Congratulations!",
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: AppColor.textWhite,
-                ),
+                style: AppText.h2.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
 
               // Subtitle: You Get:
               Text(
                 "You Get:",
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: AppColor.textGrey,
-                ),
+                style: AppText.caption,
               ),
               const SizedBox(height: 18),
 
-              // Light purple square box with points
+              // Adaptive purple square box with points
               Container(
-                width: 80,
-                height: 80,
+                width: 84,
+                height: 84,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3E8FF),
-                  borderRadius: BorderRadius.circular(16),
+                  gradient: LinearGradient(
+                    colors: AppColor.gradientPurpleCard,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: AppColor.primary.withValues(alpha: 0.35),
+                  ),
                 ),
                 child: Center(
                   child: Obx(
@@ -142,7 +147,7 @@ class FreeBonusController extends GetxController {
                       style: const TextStyle(
                         fontSize: 34,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF7C4DFF),
+                        color: AppColor.primary,
                       ),
                     ),
                   ),
@@ -158,15 +163,13 @@ class FreeBonusController extends GetxController {
                   child: ElevatedButton(
                     onPressed: isClaiming.value ? null : () => _executeClaim(),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF7C4DFF),
+                      backgroundColor: AppColor.primary,
                       disabledBackgroundColor:
-                          const Color(0xFF7C4DFF).withValues(alpha: 0.6),
-                      foregroundColor: Colors.white,
-                      elevation: 4,
-                      shadowColor:
-                          const Color(0xFF7C4DFF).withValues(alpha: 0.4),
+                          AppColor.primary.withValues(alpha: 0.55),
+                      foregroundColor: AppColor.white,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     child: isClaiming.value
@@ -174,16 +177,16 @@ class FreeBonusController extends GetxController {
                             width: 22,
                             height: 22,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: AppColor.white,
                               strokeWidth: 2.5,
                             ),
                           )
                         : const Text(
                             "Claim Reward",
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              color: AppColor.white,
                             ),
                           ),
                   ),
@@ -224,7 +227,7 @@ class FreeBonusController extends GetxController {
               fontSize: 15,
             ),
           ),
-          backgroundColor: const Color(0xFF7C4DFF),
+          backgroundColor: AppColor.primary,
           snackPosition: SnackPosition.BOTTOM,
           margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           borderRadius: 10,
@@ -237,9 +240,9 @@ class FreeBonusController extends GetxController {
             result.message ?? "Could not claim bonus",
             textAlign: TextAlign.center,
             style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.w600),
+                color: AppColor.white, fontWeight: FontWeight.w600),
           ),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColor.red,
           snackPosition: SnackPosition.BOTTOM,
         );
       }

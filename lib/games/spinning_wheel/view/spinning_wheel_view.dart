@@ -29,24 +29,17 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = AppColor.isDark ? AppColor.scaffold : const Color(0xFFF5EEFD);
-
     return Scaffold(
-      backgroundColor: bgColor,
-      appBar: CustomAppBar(
+      backgroundColor: AppColor.scaffold,
+      appBar: const CustomAppBar(
         title: "Spin and Win",
         showBackButton: true,
-        backgroundColor: bgColor,
-        bottom: const PreferredSize(
-          preferredSize: Size.zero,
-          child: SizedBox.shrink(),
-        ),
       ),
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value) {
             return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF7C4DFF)),
+              child: CircularProgressIndicator(color: AppColor.primary),
             );
           }
 
@@ -60,28 +53,27 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
                 const SizedBox(height: 10),
 
                 // ── Big Header ──────────────────────────────────────
-                const Text(
+                Text(
                   "Try Your Luck",
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF7C3AED),
-                    letterSpacing: -0.5,
+                  style: AppText.h1.copyWith(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    color: AppColor.primary,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
 
                 // ── Subtitle / Spins Counter ────────────────────────
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 6,
+                    vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColor.cardAlt,
+                    color: AppColor.card,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFF7C4DFF).withValues(alpha: 0.3),
+                      color: AppColor.primary.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
@@ -89,17 +81,13 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
                     children: [
                       const Icon(
                         Icons.rotate_right_rounded,
-                        color: Color(0xFF9D6EFF),
+                        color: AppColor.primary,
                         size: 16,
                       ),
                       const SizedBox(width: 6),
                       Text(
                         "Spins Left Today: ${controller.spinsRemaining.value} / ${controller.maxDailySpins.value}",
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColor.textWhite,
-                        ),
+                        style: AppText.labelSm,
                       ),
                     ],
                   ),
@@ -116,25 +104,25 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
                       segments: wheelSegments,
                       spinDuration: const Duration(seconds: 4),
                       indicatorPosition: IndicatorPosition.top,
-                      indicatorColor: const Color(0xFFFFD700),
-                      frame: WheelFrame.classic(
-                        rimColor: const Color(0xFF5B21B6),
-                        studColor: const Color(0xFFFFD700),
-                        trimColor: const Color(0xFFFFD700),
+                      indicatorColor: AppColor.gold,
+                      frame: const WheelFrame.classic(
+                        rimColor: AppColor.primary,
+                        studColor: AppColor.gold,
+                        trimColor: AppColor.gold,
                       ),
                       sliceBorderWidth: 2,
-                      sliceBorderColor: Colors.white,
+                      sliceBorderColor: AppColor.white,
                       highlightWinner: true,
-                      highlightColor: const Color(0xFFFFD700),
+                      highlightColor: AppColor.gold,
                       centerChild: Container(
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColor.white,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.35),
+                              color: AppColor.blackOp(0.35),
                               blurRadius: 5,
                             ),
                           ],
@@ -144,7 +132,7 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
                             width: 14,
                             height: 14,
                             decoration: const BoxDecoration(
-                              color: Color(0xFF5B21B6),
+                              color: AppColor.primary,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -163,12 +151,11 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
                   const SizedBox(
                     height: 310,
                     child: Center(
-                      child:
-                          CircularProgressIndicator(color: Color(0xFF7C4DFF)),
+                      child: CircularProgressIndicator(color: AppColor.primary),
                     ),
                   ),
 
-                const SizedBox(height: 48),
+                const SizedBox(height: 44),
 
                 // ── Spin Button ─────────────────────────────────────
                 SizedBox(
@@ -180,15 +167,17 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
                         ? null
                         : () => controller.onSpinTap(),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF7C3AED),
-                      disabledBackgroundColor:
-                          const Color(0xFF7C3AED).withValues(alpha: 0.4),
-                      foregroundColor: Colors.white,
-                      elevation: 5,
-                      shadowColor:
-                          const Color(0xFF7C3AED).withValues(alpha: 0.4),
+                      backgroundColor: AppColor.primary,
+                      disabledBackgroundColor: AppColor.cardAlt,
+                      foregroundColor: AppColor.white,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(14),
+                        side: BorderSide(
+                          color: controller.spinsRemaining.value > 0
+                              ? AppColor.primary
+                              : AppColor.borderLight,
+                        ),
                       ),
                     ),
                     child: controller.isSpinning.value
@@ -196,7 +185,7 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
                             width: 24,
                             height: 24,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: AppColor.white,
                               strokeWidth: 2.5,
                             ),
                           )
@@ -204,11 +193,13 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
                             controller.spinsRemaining.value > 0
                                 ? "Spin and Win"
                                 : "No Spins Left Today",
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                              letterSpacing: 0.5,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: controller.spinsRemaining.value > 0
+                                  ? AppColor.white
+                                  : AppColor.textGrey,
+                              letterSpacing: 0.3,
                             ),
                           ),
                   ),
