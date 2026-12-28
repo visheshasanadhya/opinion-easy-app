@@ -30,6 +30,25 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
       : Get.put(CommentController());
   final TextEditingController _commentCtrl = TextEditingController();
 
+  static const List<String> _quickEmojis = [
+    '❤️',
+    '🙌',
+    '🔥',
+    '👏',
+    '😢',
+    '😍',
+    '😮',
+    '😂',
+  ];
+
+  void _appendEmoji(String emoji) {
+    final next = '${_commentCtrl.text}$emoji';
+    _commentCtrl.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -128,6 +147,28 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
           }),
           VS(12),
 
+          // ── Quick Emoji Bar ──
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: _quickEmojis.map((emoji) {
+                return InkWell(
+                  onTap: () => _appendEmoji(emoji),
+                  borderRadius: BorderRadius.circular(20),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    child: Text(
+                      emoji,
+                      style: const TextStyle(fontSize: 22),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          VS(8),
+
           // ── Add Comment Input ──
           Row(
             children: [
@@ -215,11 +256,21 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
             }
             if (controller.comments.isEmpty) {
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: 36),
                 child: Center(
-                  child: Text(
-                    'Be the first to share your opinion!',
-                    style: AppText.captionSm,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'No comments yet',
+                        style: AppText.h3.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      VS(6),
+                      Text(
+                        'Start the conversation.',
+                        style: AppText.captionSm,
+                      ),
+                    ],
                   ),
                 ),
               );
