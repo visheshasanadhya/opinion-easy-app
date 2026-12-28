@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/core/admob/ad_widgets.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:opinion_easy/core/utils/widgets/btn_widget.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
+import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:opinion_easy/games/scratch_card/controller/scratch_card_controller.dart';
 import 'package:scratcher/scratcher.dart';
 
@@ -56,12 +58,12 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                         letterSpacing: 0.3,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const VS(6),
                     Text(
                       "Scratch the card to reveal your reward!",
                       style: AppText.caption,
                     ),
-                    const SizedBox(height: 16),
+                    const VS(16),
 
                     // Claims remaining pill
                     Obx(() => Container(
@@ -79,7 +81,7 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                             children: [
                               const Icon(Icons.confirmation_number_outlined,
                                   color: AppColor.orange, size: 16),
-                              const SizedBox(width: 8),
+                              const HS(8),
                               Text(
                                 "Remaining Today: ${controller.claimsRemaining.value}/${controller.dailyLimit.value}",
                                 style: AppText.labelSm,
@@ -87,11 +89,11 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                             ],
                           ),
                         )),
-                    const SizedBox(height: 28),
+                    const VS(28),
 
                     // Scratch Card Container
                     _buildScratchCard(),
-                    const SizedBox(height: 24),
+                    const VS(24),
 
                     // Scratch progress or instructions
                     Obx(() {
@@ -99,14 +101,10 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                         return Column(
                           children: [
                             Text(
-                              "👆 Scratch with your finger",
-                              style: TextStyle(
-                                color: AppColor.textGrey,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                              ),
+                              "Scratch with your finger",
+                              style: AppText.caption,
                             ),
-                            const SizedBox(height: 8),
+                            const VS(8),
                             SizedBox(
                               width: 180,
                               child: ClipRRect(
@@ -130,59 +128,26 @@ class _ScratchCardViewState extends State<ScratchCardView> {
                       return const SizedBox.shrink();
                     }),
 
-                    const SizedBox(height: 20),
+                    const VS(20),
 
                     // Claim Button
                     Obx(() {
                       final canClaim = controller.isScratched.value &&
                           !controller.hasClaimedCurrent.value;
 
-                      return SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                canClaim ? AppColor.primary : AppColor.cardAlt,
-                            disabledBackgroundColor: AppColor.cardAlt,
-                            foregroundColor: AppColor.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              side: BorderSide(
-                                color: canClaim
-                                    ? AppColor.primary
-                                    : AppColor.borderLight,
-                              ),
-                            ),
-                          ),
-                          onPressed:
-                              canClaim ? () => controller.claimReward() : null,
-                          child: controller.isClaiming.value
-                              ? const SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    color: AppColor.white,
-                                  ),
-                                )
-                              : Text(
-                                  controller.isScratched.value
-                                      ? "Claim ${controller.scratchPoints.value} Points"
-                                      : "Scratch to Unlock",
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: canClaim
-                                        ? AppColor.white
-                                        : AppColor.textGrey,
-                                  ),
-                                ),
-                        ),
+                      return PrimaryBtnWidget(
+                        name: controller.isScratched.value
+                            ? "Claim ${controller.scratchPoints.value} Points"
+                            : "Scratch to Unlock",
+                        icon: controller.isScratched.value
+                            ? Icons.card_giftcard_rounded
+                            : Icons.lock_outline_rounded,
+                        enabled: canClaim,
+                        isLoading: controller.isClaiming.value,
+                        onTap: controller.claimReward,
                       );
                     }),
-                    const SizedBox(height: 20),
+                    const VS(20),
                   ],
                 ),
               ),

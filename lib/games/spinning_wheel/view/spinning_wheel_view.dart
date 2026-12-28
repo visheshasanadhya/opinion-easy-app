@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:opinion_easy/core/utils/widgets/app_loader.dart';
+import 'package:opinion_easy/core/utils/widgets/btn_widget.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
+import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:opinion_easy/games/spinning_wheel/controller/spinning_wheel_controller.dart';
 import 'package:opinion_easy/games/spinning_wheel/model/spinning_wheel_model.dart';
 import 'package:spinning_wheel/spinning_wheel.dart';
@@ -38,9 +41,7 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColor.primary),
-            );
+            return const AppLoader();
           }
 
           final wheelSegments = controller.wheelSegments;
@@ -50,7 +51,7 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const SizedBox(height: 10),
+                const VS(10),
 
                 // ── Big Header ──────────────────────────────────────
                 Text(
@@ -61,7 +62,7 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
                     color: AppColor.primary,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const VS(10),
 
                 // ── Subtitle / Spins Counter ────────────────────────
                 Container(
@@ -84,7 +85,7 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
                         color: AppColor.primary,
                         size: 16,
                       ),
-                      const SizedBox(width: 6),
+                      const HS(6),
                       Text(
                         "Spins Left Today: ${controller.spinsRemaining.value} / ${controller.maxDailySpins.value}",
                         style: AppText.labelSm,
@@ -92,7 +93,7 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 36),
+                const VS(36),
 
                 // ── Spinning Wheel ──────────────────────────────────
                 if (wheelSegments.isNotEmpty)
@@ -150,59 +151,22 @@ class _SpinningWheelViewState extends State<SpinningWheelView> {
                 else
                   const SizedBox(
                     height: 310,
-                    child: Center(
-                      child: CircularProgressIndicator(color: AppColor.primary),
-                    ),
+                    child: AppLoader(),
                   ),
 
-                const SizedBox(height: 44),
+                const VS(44),
 
                 // ── Spin Button ─────────────────────────────────────
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: controller.isSpinning.value ||
-                            controller.spinsRemaining.value <= 0
-                        ? null
-                        : () => controller.onSpinTap(),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColor.primary,
-                      disabledBackgroundColor: AppColor.cardAlt,
-                      foregroundColor: AppColor.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        side: BorderSide(
-                          color: controller.spinsRemaining.value > 0
-                              ? AppColor.primary
-                              : AppColor.borderLight,
-                        ),
-                      ),
-                    ),
-                    child: controller.isSpinning.value
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              color: AppColor.white,
-                              strokeWidth: 2.5,
-                            ),
-                          )
-                        : Text(
-                            controller.spinsRemaining.value > 0
-                                ? "Spin and Win"
-                                : "No Spins Left Today",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: controller.spinsRemaining.value > 0
-                                  ? AppColor.white
-                                  : AppColor.textGrey,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                  ),
+                PrimaryBtnWidget(
+                  name: controller.spinsRemaining.value > 0
+                      ? "Spin and Win"
+                      : "No Spins Left Today",
+                  icon: controller.spinsRemaining.value > 0
+                      ? Icons.casino_rounded
+                      : Icons.block_rounded,
+                  enabled: controller.spinsRemaining.value > 0,
+                  isLoading: controller.isSpinning.value,
+                  onTap: controller.onSpinTap,
                 ),
               ],
             ),

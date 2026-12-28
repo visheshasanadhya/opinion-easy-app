@@ -4,6 +4,8 @@ import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/core/admob/ad_service.dart';
 import 'package:opinion_easy/games/free_bonus/service/free_bonus_service.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
+import 'package:opinion_easy/core/utils/widgets/btn_widget.dart';
+import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FreeBonusController extends GetxController {
@@ -116,14 +118,14 @@ class FreeBonusController extends GetxController {
                 textAlign: TextAlign.center,
                 style: AppText.h2.copyWith(fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 8),
+              const VS(8),
 
               // Subtitle: You Get:
               Text(
                 "You Get:",
                 style: AppText.caption,
               ),
-              const SizedBox(height: 18),
+              const VS(18),
 
               // Adaptive purple square box with points
               Container(
@@ -153,43 +155,15 @@ class FreeBonusController extends GetxController {
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const VS(24),
 
               // Claim Reward Button
               Obx(
-                () => SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: isClaiming.value ? null : () => _executeClaim(),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColor.primary,
-                      disabledBackgroundColor:
-                          AppColor.primary.withValues(alpha: 0.55),
-                      foregroundColor: AppColor.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: isClaiming.value
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              color: AppColor.white,
-                              strokeWidth: 2.5,
-                            ),
-                          )
-                        : const Text(
-                            "Claim Reward",
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: AppColor.white,
-                            ),
-                          ),
-                  ),
+                () => PrimaryBtnWidget(
+                  name: "Claim Reward",
+                  icon: Icons.card_giftcard_rounded,
+                  isLoading: isClaiming.value,
+                  onTap: _executeClaim,
                 ),
               ),
             ],
