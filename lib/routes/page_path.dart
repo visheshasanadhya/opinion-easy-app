@@ -6,6 +6,7 @@ import 'package:opinion_easy/view/deactivated_view.dart';
 import 'package:opinion_easy/view/home/home_view.dart';
 import 'package:opinion_easy/view/home/notification_view.dart';
 import 'package:opinion_easy/view/home/categ_view.dart';
+import 'package:opinion_easy/view/home/trending_topics_view.dart';
 import 'package:opinion_easy/view/home/sub_categ_view.dart';
 import 'package:opinion_easy/view/home/thank_you_view.dart';
 import 'package:opinion_easy/view/profile/profile_content/about_us_view.dart';
@@ -47,5 +48,6 @@ var pagePath = [
   GetPage(name: '/deactivated', page: () => DeactivatedView()),
   GetPage(name: '/thank-you', page: () => ThankYouView()),
   GetPage(name: '/all-categories', page: () => const CategView()),
+  GetPage(name: '/trending-topics', page: () => const TrendingTopicsView()),
   GetPage(name: '/sub-categ', page: () => SubCategView()),
 ];

@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:opinion_easy/controller/banner_controller.dart';
 import 'package:opinion_easy/controller/category_controller.dart';
 import 'package:opinion_easy/controller/flash_poll_controller.dart';
+import 'package:opinion_easy/controller/trending_topic_controller.dart';
+import 'package:opinion_easy/view/home/widgets/trending_topic_section.dart';
 import 'package:opinion_easy/controller/nav_controller.dart';
 import 'package:opinion_easy/controller/notification_controller.dart';
 import 'package:opinion_easy/controller/profile_controller.dart';
@@ -34,6 +36,7 @@ class _HomeViewState extends State<HomeView> {
   late final SubCategController subCategController;
   late final BannerController bannerController;
   late final FlashPollController flashPollController;
+  late final TrendingTopicController trendingTopicController;
   late final ProfileController profileController;
   late final NotificationController notificationController;
 
@@ -47,6 +50,7 @@ class _HomeViewState extends State<HomeView> {
     subCategController = Get.put(SubCategController());
     bannerController = Get.put(BannerController());
     flashPollController = Get.put(FlashPollController());
+    trendingTopicController = Get.put(TrendingTopicController());
     profileController = Get.isRegistered<ProfileController>()
         ? Get.find<ProfileController>()
         : Get.put(ProfileController(), permanent: true);
@@ -75,6 +79,7 @@ class _HomeViewState extends State<HomeView> {
       categoryController.fetchCategories(),
       bannerController.fetchBanners(),
       flashPollController.fetchFlashPolls(),
+      trendingTopicController.fetchTopics(),
     ];
 
     if (!isGuest) {
@@ -147,6 +152,17 @@ class _HomeViewState extends State<HomeView> {
                     VS(20),
                     buildCategories(),
                     VS(20),
+                    Obx(() {
+                      final topics = trendingTopicController.topics.toList();
+                      if (topics.isEmpty) return const SizedBox.shrink();
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TrendingTopicSection(topics: topics),
+                          VS(20),
+                        ],
+                      );
+                    }),
                     Obx(() {
                       final polls = flashPollController.flashPolls.toList();
                       if (polls.isEmpty) return const SizedBox.shrink();

@@ -9,6 +9,7 @@ class ApiEndpoints {
   static String categories = "$baseUrl/categories";
   static String banners = "$baseUrl/banners";
   static String flashPolls = "$baseUrl/flash-polls";
+  static String trendingTopics = "$baseUrl/trending-topics";
   static String faqs = "$baseUrl/faqs";
   static String subCategory = "$baseUrl/subcategories";
   static String questions = "$baseUrl/questions";
