@@ -93,60 +93,72 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── Header + Count ──
-          Obx(() => Row(
+          Obx(() => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.forum_rounded,
-                      size: 18, color: AppColor.primary),
-                  HS(8),
-                  Text(
-                    'Comments (${controller.totalComments.value})',
-                    style: AppText.body.copyWith(fontWeight: FontWeight.w800),
+                  Row(
+                    children: [
+                      const Icon(Icons.chat_bubble_rounded,
+                          size: 17, color: AppColor.primary),
+                      HS(8),
+                      Text(
+                        'Comments (${controller.totalComments.value})',
+                        style: AppText.body.copyWith(
+                          color: AppColor.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                  VS(8),
+                  Container(
+                    height: 2.5,
+                    width: 132,
+                    decoration: BoxDecoration(
+                      color: AppColor.primary,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ],
               )),
-          VS(12),
-
-          // ── Quick Emoji Bar ──
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _quickEmojis.map((emoji) {
-                return InkWell(
-                  onTap: () => _appendEmoji(emoji),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    child: Text(
-                      emoji,
-                      style: const TextStyle(fontSize: 22),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          VS(8),
+          VS(14),
 
           // ── Add Comment Input ──
           Row(
             children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: AppColor.primary.withValues(alpha: 0.16),
-                child: ClipOval(
-                  child: CachedNetworkImage(
-                    imageUrl: profileAvatar ?? '',
-                    width: 36,
-                    height: 36,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, __, ___) => const Icon(
-                      Icons.person_rounded,
-                      size: 18,
-                      color: AppColor.primary,
+              Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 19,
+                    backgroundColor: AppColor.primary.withValues(alpha: 0.16),
+                    child: ClipOval(
+                      child: CachedNetworkImage(
+                        imageUrl: profileAvatar ?? '',
+                        width: 38,
+                        height: 38,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, __, ___) => const Icon(
+                          Icons.person_rounded,
+                          size: 19,
+                          color: AppColor.primary,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: AppColor.green,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColor.card, width: 1.5),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               HS(10),
               Expanded(
@@ -161,7 +173,7 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
                     filled: true,
                     fillColor: AppColor.cardAlt,
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
+                        horizontal: 16, vertical: 11),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
                       borderSide: BorderSide(color: AppColor.borderFaint),
@@ -169,6 +181,11 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
                       borderSide: BorderSide(color: AppColor.borderFaint),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: BorderSide(
+                          color: AppColor.primary.withValues(alpha: 0.65)),
                     ),
                   ),
                 ),
@@ -178,15 +195,22 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
                     onTap: controller.isPosting.value ? null : _sendComment,
                     borderRadius: BorderRadius.circular(22),
                     child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
                         color: AppColor.primary,
                         shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColor.primary.withValues(alpha: 0.35),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
                       child: controller.isPosting.value
                           ? const Padding(
-                              padding: EdgeInsets.all(10),
+                              padding: EdgeInsets.all(11),
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
                                 color: Colors.white,
@@ -201,7 +225,29 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
                   )),
             ],
           ),
-          VS(14),
+          VS(8),
+
+          // ── Quick Emoji Bar ──
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: _quickEmojis.map((emoji) {
+                return InkWell(
+                  onTap: () => _appendEmoji(emoji),
+                  borderRadius: BorderRadius.circular(20),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    child: Text(
+                      emoji,
+                      style: const TextStyle(fontSize: 20),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          VS(10),
 
           // ── Comments List ──
           Obx(() {
@@ -253,7 +299,7 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
 
     return Padding(
       padding: EdgeInsets.only(
-        left: depth > 0 ? 18 : 0,
+        left: depth > 0 ? 14 : 0,
         top: 10,
       ),
       child: Column(
@@ -263,43 +309,50 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: depth > 0
-                  ? AppColor.cardAlt.withValues(alpha: 0.7)
-                  : AppColor.cardAlt,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColor.borderFaint),
+                  ? AppColor.cardAlt.withValues(alpha: 0.45)
+                  : AppColor.cardAlt.withValues(alpha: 0.72),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: depth > 0
+                    ? AppColor.primary.withValues(alpha: 0.14)
+                    : AppColor.borderFaint,
+              ),
             ),
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header: Avatar | Name | Time | Edited | Menu
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 15,
-                      backgroundColor:
-                          AppColor.primary.withValues(alpha: 0.16),
-                      child: ClipOval(
-                        child: CachedNetworkImage(
-                          imageUrl: c.userAvatar ?? '',
-                          width: 30,
-                          height: 30,
-                          fit: BoxFit.cover,
-                          errorWidget: (_, __, ___) => Text(
-                            c.userName.isNotEmpty
-                                ? c.userName[0].toUpperCase()
-                                : 'U',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColor.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                // Avatar
+                CircleAvatar(
+                  radius: depth > 0 ? 15 : 17,
+                  backgroundColor: AppColor.primary.withValues(alpha: 0.16),
+                  child: ClipOval(
+                    child: CachedNetworkImage(
+                      imageUrl: c.userAvatar ?? '',
+                      width: depth > 0 ? 30 : 34,
+                      height: depth > 0 ? 30 : 34,
+                      fit: BoxFit.cover,
+                      errorWidget: (_, __, ___) => Text(
+                        c.userName.isNotEmpty
+                            ? c.userName[0].toUpperCase()
+                            : 'U',
+                        style: TextStyle(
+                          fontSize: depth > 0 ? 11 : 13,
+                          color: AppColor.primary,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
-                    HS(8),
-                    Expanded(
-                      child: Row(
+                  ),
+                ),
+                HS(10),
+
+                // Content column
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Header: Name | You badge | Time | Edited | Menu
+                      Row(
                         children: [
                           Flexible(
                             child: Text(
@@ -310,126 +363,166 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
+                          if (c.isOwner) ...[
+                            HS(6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 1.5),
+                              decoration: BoxDecoration(
+                                color: AppColor.primary,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Text(
+                                'You',
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
                           HS(6),
                           Text(
                             '· ${c.timeAgo}${c.isEdited ? " · Edited" : ""}',
                             style: AppText.captionSm.copyWith(fontSize: 11),
                           ),
+                          const Spacer(),
+                          if (c.isOwner)
+                            SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: PopupMenuButton<String>(
+                                icon: Icon(Icons.more_vert_rounded,
+                                    size: 16, color: AppColor.textGrey),
+                                padding: EdgeInsets.zero,
+                                onSelected: (val) {
+                                  if (val == 'edit') _showEditDialog(c);
+                                  if (val == 'delete') _showDeleteDialog(c);
+                                },
+                                itemBuilder: (_) => const [
+                                  PopupMenuItem(
+                                    value: 'edit',
+                                    child: Row(
+                                      children: [
+                                        Icon(Icons.edit_outlined, size: 16),
+                                        SizedBox(width: 8),
+                                        Text('Edit'),
+                                      ],
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'delete',
+                                    child: Row(
+                                      children: [
+                                        Icon(Icons.delete_outline_rounded,
+                                            size: 16, color: Colors.red),
+                                        SizedBox(width: 8),
+                                        Text('Delete',
+                                            style:
+                                                TextStyle(color: Colors.red)),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
-                    ),
-                    if (c.isOwner)
-                      PopupMenuButton<String>(
-                        icon: Icon(Icons.more_vert_rounded,
-                            size: 16, color: AppColor.textGrey),
-                        padding: EdgeInsets.zero,
-                        onSelected: (val) {
-                          if (val == 'edit') _showEditDialog(c);
-                          if (val == 'delete') _showDeleteDialog(c);
-                        },
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(
-                            value: 'edit',
-                            child: Row(
-                              children: [
-                                Icon(Icons.edit_outlined, size: 16),
-                                SizedBox(width: 8),
-                                Text('Edit'),
-                              ],
+                      VS(4),
+
+                      // Comment body
+                      Text(
+                        c.body,
+                        style: AppText.bodySm.copyWith(height: 1.38),
+                      ),
+
+                      // Optional attached image
+                      if (c.image != null && c.image!.isNotEmpty) ...[
+                        VS(8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: CachedNetworkImage(
+                            imageUrl: c.image!,
+                            height: 150,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ],
+                      VS(10),
+
+                      // Actions: Upvote | Score | Downvote | Reply | Share | Report
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _iconBtn(
+                                icon: c.userVote == 1
+                                    ? Icons.arrow_upward_rounded
+                                    : Icons.arrow_upward_outlined,
+                                color: c.userVote == 1
+                                    ? AppColor.green
+                                    : AppColor.textGrey,
+                                onTap: () => controller.voteComment(c.id, 1),
+                              ),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 2),
+                                child: Text(
+                                  '${c.score}',
+                                  style: AppText.captionSm.copyWith(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: c.userVote == 1
+                                        ? AppColor.green
+                                        : (c.userVote == -1
+                                            ? AppColor.red
+                                            : AppColor.textWhite),
+                                  ),
+                                ),
+                              ),
+                              _iconBtn(
+                                icon: c.userVote == -1
+                                    ? Icons.arrow_downward_rounded
+                                    : Icons.arrow_downward_outlined,
+                                color: c.userVote == -1
+                                    ? AppColor.red
+                                    : AppColor.textGrey,
+                                onTap: () => controller.voteComment(c.id, -1),
+                              ),
+                            ],
+                          ),
+                          _textAction(
+                            icon: Icons.mode_comment_outlined,
+                            label: 'Reply',
+                            onTap: () => Get.to(
+                                () => ReplyComposerView(parentComment: c)),
+                          ),
+                          _textAction(
+                            icon: Icons.share_outlined,
+                            label: 'Share',
+                            onTap: () => SharePlus.instance.share(
+                              ShareParams(
+                                text:
+                                    '"${c.body}" — ${c.userName} on "${widget.questionText}" (Opinion Easy)',
+                              ),
                             ),
                           ),
-                          PopupMenuItem(
-                            value: 'delete',
-                            child: Row(
-                              children: [
-                                Icon(Icons.delete_outline_rounded,
-                                    size: 16, color: Colors.red),
-                                SizedBox(width: 8),
-                                Text('Delete',
-                                    style: TextStyle(color: Colors.red)),
-                              ],
+                          if (!c.isOwner)
+                            _textAction(
+                              icon: Icons.flag_outlined,
+                              label: 'Report',
+                              onTap: () => _showReportDialog(c),
                             ),
-                          ),
                         ],
                       ),
-                  ],
-                ),
-                VS(6),
-
-                // Comment body
-                Text(c.body, style: AppText.bodySm),
-
-                // Optional attached image
-                if (c.image != null && c.image!.isNotEmpty) ...[
-                  VS(8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: CachedNetworkImage(
-                      imageUrl: c.image!,
-                      height: 150,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
+                    ],
                   ),
-                ],
-                VS(8),
-
-                // Actions: Upvote | Score | Downvote | Reply | Share | Report
-                Row(
-                  children: [
-                    _iconBtn(
-                      icon: Icons.arrow_upward_rounded,
-                      color: c.userVote == 1
-                          ? AppColor.green
-                          : AppColor.textGrey,
-                      onTap: () => controller.voteComment(c.id, 1),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Text(
-                        '${c.score}',
-                        style: AppText.captionSm.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: c.userVote == 1
-                              ? AppColor.green
-                              : (c.userVote == -1
-                                  ? AppColor.red
-                                  : AppColor.textWhite),
-                        ),
-                      ),
-                    ),
-                    _iconBtn(
-                      icon: Icons.arrow_downward_rounded,
-                      color:
-                          c.userVote == -1 ? AppColor.red : AppColor.textGrey,
-                      onTap: () => controller.voteComment(c.id, -1),
-                    ),
-                    HS(12),
-                    _textAction(
-                      icon: Icons.chat_bubble_outline_rounded,
-                      label: 'Reply',
-                      onTap: () =>
-                          Get.to(() => ReplyComposerView(parentComment: c)),
-                    ),
-                    HS(12),
-                    _textAction(
-                      icon: Icons.share_outlined,
-                      label: 'Share',
-                      onTap: () => SharePlus.instance.share(
-                        ShareParams(
-                          text:
-                              '"${c.body}" — ${c.userName} on "${widget.questionText}" (Opinion Easy)',
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    if (!c.isOwner)
-                      _textAction(
-                        icon: Icons.flag_outlined,
-                        label: 'Report',
-                        onTap: () => _showReportDialog(c),
-                      ),
-                  ],
                 ),
               ],
             ),
@@ -439,12 +532,12 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
           if (hasReplies) ...[
             if (isExpanded)
               Container(
-                margin: const EdgeInsets.only(left: 10),
+                margin: const EdgeInsets.only(left: 16),
                 decoration: BoxDecoration(
                   border: Border(
                     left: BorderSide(
-                      color: AppColor.primary.withValues(alpha: 0.35),
-                      width: 1.5,
+                      color: AppColor.primary.withValues(alpha: 0.4),
+                      width: 1.8,
                     ),
                   ),
                 ),
@@ -454,31 +547,42 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
                       .toList(),
                 ),
               ),
-            VS(6),
+            VS(8),
             InkWell(
               borderRadius: BorderRadius.circular(20),
               onTap: () => controller.toggleReplies(c.id),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 7),
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
-                  color: AppColor.primary.withValues(alpha: 0.12),
+                  color: AppColor.primary.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: AppColor.primary.withValues(alpha: 0.25),
+                    color: AppColor.primary.withValues(alpha: 0.3),
                   ),
                 ),
-                child: Center(
-                  child: Text(
-                    isExpanded
-                        ? 'Hide replies'
-                        : 'View more replies (${c.replies.length})',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      isExpanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      size: 16,
                       color: AppColor.primary,
                     ),
-                  ),
+                    HS(4),
+                    Text(
+                      isExpanded
+                          ? 'Hide replies'
+                          : 'View more replies (${c.replies.length})',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColor.primary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
