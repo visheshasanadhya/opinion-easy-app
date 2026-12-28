@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/trending_topic_controller.dart';
@@ -16,16 +15,18 @@ class TrendingTopicSection extends StatelessWidget {
     if (topics.isEmpty) return const SizedBox.shrink();
     final controller = Get.find<TrendingTopicController>();
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Header: 🔥 Trending Topics   See All → ──
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
             children: [
-              const Icon(Icons.local_fire_department_rounded,
-                  color: Color(0xFFFF6B35), size: 22),
+              const Icon(
+                Icons.local_fire_department_rounded,
+                color: Color(0xFFFF6B35),
+                size: 20,
+              ),
               HS(6),
               Text(
                 'Trending Topics',
@@ -52,146 +53,240 @@ class TrendingTopicSection extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 2),
-                      const Icon(Icons.arrow_forward_rounded,
-                          size: 14, color: AppColor.primary),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 14,
+                        color: AppColor.primary,
+                      ),
                     ],
                   ),
                 ),
               ),
             ],
           ),
-          VS(12),
-
-          // ── Featured Trending Card (top item) ──
-          _TrendingCard(
-            topic: topics.first,
-            onTap: () => controller.openTopic(topics.first),
+        ),
+        VS(12),
+        SizedBox(
+          height: 172,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            scrollDirection: Axis.horizontal,
+            itemCount: topics.length,
+            separatorBuilder: (_, __) => HS(14),
+            itemBuilder: (context, index) {
+              final topic = topics[index];
+              return TrendingTopicCard(
+                topic: topic,
+                onTap: () => controller.openTopic(topic),
+              );
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _TrendingCard extends StatelessWidget {
+class TrendingTopicCard extends StatelessWidget {
   final TrendingTopicModel topic;
   final VoidCallback onTap;
 
-  const _TrendingCard({required this.topic, required this.onTap});
+  const TrendingTopicCard({
+    super.key,
+    required this.topic,
+    required this.onTap,
+  });
+
+  String _formatRemaining() {
+    final expiry = topic.expiryDate;
+    if (expiry == null) {
+      return '${topic.totalVotes} votes';
+    }
+    final diff = expiry.difference(DateTime.now());
+    if (diff.isNegative || diff == Duration.zero) return 'Ended';
+    final hours = diff.inHours;
+    final mins = diff.inMinutes.remainder(60);
+    final secs = diff.inSeconds.remainder(60);
+    if (hours > 0) {
+      return '${hours}h ${mins}m ${secs}s';
+    }
+    return '${mins}m ${secs}s';
+  }
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
+    final isDark = AppColor.isDark;
+    const accent = Color(0xFFFF6B35);
+    final badgeLabel = (topic.categoryName?.isNotEmpty == true)
+        ? topic.categoryName!.toUpperCase()
+        : 'TRENDING';
+
+    return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        width: 290,
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColor.card,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColor.primary.withValues(alpha: 0.22)),
-        ),
-        child: Row(
-          children: [
-            // Thumbnail
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                width: 82,
-                height: 82,
-                color: AppColor.primary.withValues(alpha: 0.14),
-                child: topic.bannerImage != null &&
-                        topic.bannerImage!.isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: topic.bannerImage!,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) => const Icon(
-                          Icons.local_fire_department_rounded,
-                          color: AppColor.primary,
-                          size: 32,
-                        ),
-                      )
-                    : const Icon(
-                        Icons.local_fire_department_rounded,
-                        color: AppColor.primary,
-                        size: 32,
-                      ),
-              ),
+          color: isDark ? const Color(0xFF1B1824) : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: accent.withValues(alpha: 0.35),
+            width: 1.2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: accent.withValues(alpha: isDark ? 0.16 : 0.08),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
             ),
-            HS(12),
-            // Content
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: AppColor.primary.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFEF4444),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 5),
-                        const Text(
-                          'Live',
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColor.primary,
-                          ),
-                        ),
-                      ],
-                    ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            // ── Header Tag & Timer / Votes ─────────────────────
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  VS(6),
-                  Text(
-                    topic.question,
-                    style: AppText.bodySm.copyWith(fontWeight: FontWeight.w700),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  VS(8),
-                  Row(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.people_outline_rounded,
-                          size: 13, color: AppColor.textGrey),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${topic.totalVotes} votes',
-                        style: AppText.captionSm.copyWith(fontSize: 11),
+                      const Icon(
+                        Icons.local_fire_department_rounded,
+                        size: 12,
+                        color: accent,
                       ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: AppColor.primary,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Text(
-                          'Vote →',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
+                      HS(4),
+                      Text(
+                        badgeLabel,
+                        style: const TextStyle(
+                          color: accent,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
                   ),
-                ],
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.black45 : const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        topic.expiryDate != null
+                            ? Icons.timer_outlined
+                            : Icons.people_outline_rounded,
+                        size: 13,
+                        color: AppColor.primary,
+                      ),
+                      HS(4),
+                      Text(
+                        _formatRemaining(),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AppColor.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            // ── Question Title ─────────────────────────────────
+            Text(
+              topic.question,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: isDark ? Colors.white : const Color(0xFF1E293B),
+                height: 1.3,
               ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+
+            // ── Footer: Reward Points & Action ────────────────
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.stars_rounded,
+                        size: 14,
+                        color: Color(0xFF10B981),
+                      ),
+                      HS(4),
+                      Text(
+                        '+${topic.points} Pts',
+                        style: const TextStyle(
+                          color: Color(0xFF10B981),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: topic.hasAnswered
+                          ? [Colors.grey.shade600, Colors.grey.shade700]
+                          : [accent, AppColor.primary],
+                    ),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        topic.hasAnswered ? 'Answered' : 'Vote Now',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (!topic.hasAnswered) ...[
+                        HS(4),
+                        const Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 13,
+                          color: Colors.white,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
           ],
         ),
