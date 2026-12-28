@@ -31,7 +31,10 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
       : Get.put(CommentController());
   final TextEditingController _commentCtrl = TextEditingController();
   final FocusNode _commentFocusNode = FocusNode();
+  final ImagePicker _picker = ImagePicker();
   QuestionComment? _editingComment;
+  QuestionComment? _replyingTo;
+  File? _selectedImage;
 
   static const List<String> _quickEmojis = [
     '❤️',
@@ -53,7 +56,11 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
   }
 
   void _startEditing(QuestionComment c) {
-    setState(() => _editingComment = c);
+    setState(() {
+      _replyingTo = null;
+      _selectedImage = null;
+      _editingComment = c;
+    });
     _commentCtrl.value = TextEditingValue(
       text: c.body,
       selection: TextSelection.collapsed(offset: c.body.length),
@@ -61,10 +68,38 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
     _commentFocusNode.requestFocus();
   }
 
-  void _cancelEditing() {
-    setState(() => _editingComment = null);
+  void _startReplying(QuestionComment c) {
+    final mention = '@${c.userName.replaceAll(' ', '')} ';
+    setState(() {
+      _editingComment = null;
+      _replyingTo = c;
+    });
+    _commentCtrl.value = TextEditingValue(
+      text: mention,
+      selection: TextSelection.collapsed(offset: mention.length),
+    );
+    _commentFocusNode.requestFocus();
+  }
+
+  void _cancelComposerMode() {
+    setState(() {
+      _editingComment = null;
+      _replyingTo = null;
+      _selectedImage = null;
+    });
     _commentCtrl.clear();
     _commentFocusNode.unfocus();
+  }
+
+  Future<void> _pickImage() async {
+    final picked = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 75,
+      maxWidth: 1200,
+    );
+    if (picked != null && mounted) {
+      setState(() => _selectedImage = File(picked.path));
+    }
   }
 
   @override
@@ -78,6 +113,8 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.questionId != widget.questionId) {
       _editingComment = null;
+      _replyingTo = null;
+      _selectedImage = null;
       _commentCtrl.clear();
       controller.loadComments(widget.questionId);
     }
@@ -97,15 +134,17 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
     if (_editingComment != null) {
       final editing = _editingComment!;
       final ok = await controller.editComment(editing.id, text);
-      if (ok && mounted) _cancelEditing();
+      if (ok && mounted) _cancelComposerMode();
       return;
     }
 
     final ok = await controller.postComment(
       questionId: widget.questionId,
       body: text,
+      parentId: _replyingTo?.id,
+      imageFile: _selectedImage,
     );
-    if (ok) _commentCtrl.clear();
+    if (ok && mounted) _cancelComposerMode();
   }
 
   @override
@@ -152,153 +191,56 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
               )),
           VS(14),
 
-          // ── Add Comment Input ──
-          Row(
-            children: [
-              Stack(
+          // ── Inline Composer Status Bar (Replying to / Editing) ──
+          if (_replyingTo != null || _editingComment != null) ...[
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+              decoration: BoxDecoration(
+                color: AppColor.cardAlt,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                    color: AppColor.primary.withValues(alpha: 0.3)),
+              ),
+              child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 19,
-                    backgroundColor: AppColor.primary.withValues(alpha: 0.16),
-                    child: ClipOval(
-                      child: CachedNetworkImage(
-                        imageUrl: profileAvatar ?? '',
-                        width: 38,
-                        height: 38,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) => const Icon(
-                          Icons.person_rounded,
-                          size: 19,
-                          color: AppColor.primary,
-                        ),
+                  Icon(
+                    _editingComment != null
+                        ? Icons.edit_outlined
+                        : Icons.reply_rounded,
+                    size: 15,
+                    color: AppColor.primary,
+                  ),
+                  HS(8),
+                  Expanded(
+                    child: Text(
+                      _editingComment != null
+                          ? 'Editing comment'
+                          : 'Replying to ${_replyingTo!.userName}',
+                      style: AppText.captionSm.copyWith(
+                        color: AppColor.textWhite,
+                        fontWeight: FontWeight.w600,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: AppColor.green,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColor.card, width: 1.5),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: _cancelComposerMode,
+                    child: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 17,
+                        color: AppColor.textGrey,
                       ),
                     ),
                   ),
                 ],
               ),
-              HS(10),
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColor.cardAlt,
-                    borderRadius: BorderRadius.circular(
-                        _editingComment != null ? 16 : 24),
-                    border: Border.all(
-                      color: _editingComment != null
-                          ? AppColor.primary.withValues(alpha: 0.65)
-                          : AppColor.borderFaint,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_editingComment != null)
-                        Container(
-                          padding: const EdgeInsets.fromLTRB(14, 7, 10, 7),
-                          decoration: BoxDecoration(
-                            color: AppColor.primary.withValues(alpha: 0.14),
-                            borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(15)),
-                          ),
-                          child: Row(
-                            children: [
-                              Text(
-                                'Editing comment',
-                                style: AppText.captionSm.copyWith(
-                                  color: AppColor.textWhite,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const Spacer(),
-                              InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: _cancelEditing,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(2),
-                                  child: Icon(
-                                    Icons.close_rounded,
-                                    size: 16,
-                                    color: AppColor.textGrey,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      TextField(
-                        controller: _commentCtrl,
-                        focusNode: _commentFocusNode,
-                        style: AppText.bodySm,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (_) => _sendComment(),
-                        decoration: InputDecoration(
-                          hintText: _editingComment != null
-                              ? 'Edit your comment...'
-                              : 'Add a comment...',
-                          hintStyle: AppText.captionSm,
-                          filled: false,
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 11),
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              HS(8),
-              Obx(() => InkWell(
-                    onTap: controller.isPosting.value ? null : _sendComment,
-                    borderRadius: BorderRadius.circular(22),
-                    child: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: AppColor.primary,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColor.primary.withValues(alpha: 0.35),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: controller.isPosting.value
-                          ? const Padding(
-                              padding: EdgeInsets.all(11),
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Icon(
-                              _editingComment != null
-                                  ? Icons.check_rounded
-                                  : Icons.send_rounded,
-                              size: 18,
-                              color: Colors.white,
-                            ),
-                    ),
-                  )),
-            ],
-          ),
-          VS(8),
+            ),
+            VS(8),
+          ],
 
           // ── Quick Emoji Bar ──
           SingleChildScrollView(
@@ -320,7 +262,188 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
               }).toList(),
             ),
           ),
-          VS(10),
+          VS(8),
+
+          // ── Selected Image Preview ──
+          if (_selectedImage != null) ...[
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.file(
+                    _selectedImage!,
+                    width: 84,
+                    height: 66,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                Positioned(
+                  top: 3,
+                  right: 3,
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selectedImage = null),
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: const BoxDecoration(
+                        color: Colors.black87,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 12,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            VS(8),
+          ],
+
+          // ── Add Comment / Reply Input ──
+          Row(
+            children: [
+              if (_editingComment == null)
+                InkWell(
+                  onTap: _pickImage,
+                  borderRadius: BorderRadius.circular(20),
+                  child: Stack(
+                    children: [
+                      CircleAvatar(
+                        radius: 19,
+                        backgroundColor:
+                            AppColor.primary.withValues(alpha: 0.16),
+                        child: ClipOval(
+                          child: CachedNetworkImage(
+                            imageUrl: profileAvatar ?? '',
+                            width: 38,
+                            height: 38,
+                            fit: BoxFit.cover,
+                            errorWidget: (_, __, ___) => const Icon(
+                              Icons.add_rounded,
+                              size: 20,
+                              color: AppColor.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: Container(
+                          width: 14,
+                          height: 14,
+                          decoration: BoxDecoration(
+                            color: AppColor.primary,
+                            shape: BoxShape.circle,
+                            border:
+                                Border.all(color: AppColor.card, width: 1.5),
+                          ),
+                          child: const Icon(
+                            Icons.add_rounded,
+                            size: 10,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                CircleAvatar(
+                  radius: 19,
+                  backgroundColor: AppColor.primary.withValues(alpha: 0.16),
+                  child: ClipOval(
+                    child: CachedNetworkImage(
+                      imageUrl: profileAvatar ?? '',
+                      width: 38,
+                      height: 38,
+                      fit: BoxFit.cover,
+                      errorWidget: (_, __, ___) => const Icon(
+                        Icons.person_rounded,
+                        size: 19,
+                        color: AppColor.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              HS(10),
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColor.cardAlt,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: (_editingComment != null || _replyingTo != null)
+                          ? AppColor.primary.withValues(alpha: 0.65)
+                          : AppColor.borderFaint,
+                    ),
+                  ),
+                  child: TextField(
+                    controller: _commentCtrl,
+                    focusNode: _commentFocusNode,
+                    style: AppText.bodySm,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => _sendComment(),
+                    decoration: InputDecoration(
+                      hintText: _editingComment != null
+                          ? 'Edit your comment...'
+                          : (_replyingTo != null
+                              ? 'Reply to ${_replyingTo!.userName}...'
+                              : 'Add a comment...'),
+                      hintStyle: AppText.captionSm,
+                      filled: false,
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 11),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                    ),
+                  ),
+                ),
+              ),
+              HS(8),
+              Obx(() => InkWell(
+                    onTap: controller.isPosting.value ? null : _sendComment,
+                    borderRadius: BorderRadius.circular(22),
+                    child: Container(
+                      width: 44,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: AppColor.primary,
+                        borderRadius: BorderRadius.circular(19),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColor.primary.withValues(alpha: 0.35),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: controller.isPosting.value
+                          ? const Center(
+                              child: SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            )
+                          : Icon(
+                              _editingComment != null
+                                  ? Icons.check_rounded
+                                  : Icons.arrow_upward_rounded,
+                              size: 20,
+                              color: Colors.white,
+                            ),
+                    ),
+                  )),
+            ],
+          ),
+          VS(12),
 
           // ── Comments List ──
           Obx(() {
@@ -573,7 +696,7 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
                           _textAction(
                             icon: Icons.mode_comment_outlined,
                             label: 'Reply',
-                            onTap: () => _showReplyBottomSheet(c),
+                            onTap: () => _startReplying(c),
                           ),
                           if (c.isOwner)
                             _textAction(
@@ -705,276 +828,6 @@ class _QuestionCommentsSectionState extends State<QuestionCommentsSection> {
         ),
       ),
     );
-  }
-
-  void _showReplyBottomSheet(QuestionComment parent) {
-    final textCtrl = TextEditingController();
-    final picker = ImagePicker();
-    File? selectedImage;
-    bool showEmojis = false;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColor.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetCtx) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            Future<void> pickImage() async {
-              final picked = await picker.pickImage(
-                source: ImageSource.gallery,
-                imageQuality: 75,
-                maxWidth: 1200,
-              );
-              if (picked != null) {
-                setSheetState(() => selectedImage = File(picked.path));
-              }
-            }
-
-            Future<void> submit() async {
-              final text = textCtrl.text.trim();
-              if (text.isEmpty) return;
-              final ok = await controller.postComment(
-                questionId: parent.questionId,
-                body: text,
-                parentId: parent.id,
-                imageFile: selectedImage,
-              );
-              if (ok && sheetCtx.mounted) Navigator.pop(sheetCtx);
-            }
-
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                12,
-                16,
-                MediaQuery.of(ctx).viewInsets.bottom + 16,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Handle bar
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColor.borderFaint,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  VS(12),
-
-                  // Header
-                  Row(
-                    children: [
-                      Text(
-                        'Replying to ${parent.userName}',
-                        style: AppText.bodySm
-                            .copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      const Spacer(),
-                      InkWell(
-                        onTap: () => Navigator.pop(sheetCtx),
-                        child: Icon(Icons.close_rounded,
-                            size: 20, color: AppColor.textGrey),
-                      ),
-                    ],
-                  ),
-                  VS(8),
-
-                  // Quoted parent comment
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                    decoration: BoxDecoration(
-                      color: AppColor.cardAlt,
-                      borderRadius: BorderRadius.circular(10),
-                      border: const Border(
-                        left: BorderSide(color: AppColor.primary, width: 3),
-                      ),
-                    ),
-                    child: Text(
-                      parent.body,
-                      style: AppText.captionSm,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  VS(10),
-
-                  // Selected image preview
-                  if (selectedImage != null) ...[
-                    Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.file(
-                            selectedImage!,
-                            width: 90,
-                            height: 70,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        Positioned(
-                          top: 2,
-                          right: 2,
-                          child: GestureDetector(
-                            onTap: () =>
-                                setSheetState(() => selectedImage = null),
-                            child: Container(
-                              padding: const EdgeInsets.all(2),
-                              decoration: const BoxDecoration(
-                                color: Colors.black87,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.close_rounded,
-                                size: 12,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    VS(8),
-                  ],
-
-                  // Emoji bar (toggleable)
-                  if (showEmojis) ...[
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: _quickEmojis
-                            .map((e) => InkWell(
-                                  borderRadius: BorderRadius.circular(16),
-                                  onTap: () {
-                                    final next = '${textCtrl.text}$e';
-                                    textCtrl.value = TextEditingValue(
-                                      text: next,
-                                      selection: TextSelection.collapsed(
-                                          offset: next.length),
-                                    );
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 4),
-                                    child: Text(e,
-                                        style: const TextStyle(fontSize: 20)),
-                                  ),
-                                ))
-                            .toList(),
-                      ),
-                    ),
-                    VS(6),
-                  ],
-
-                  // Input + Send button
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: textCtrl,
-                          autofocus: true,
-                          maxLines: 3,
-                          minLines: 1,
-                          maxLength: 500,
-                          style: AppText.bodySm,
-                          decoration: InputDecoration(
-                            hintText: 'Write your reply...',
-                            hintStyle: AppText.captionSm,
-                            counterText: '',
-                            filled: true,
-                            fillColor: AppColor.cardAlt,
-                            contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 10),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              borderSide:
-                                  BorderSide(color: AppColor.borderFaint),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              borderSide:
-                                  BorderSide(color: AppColor.borderFaint),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              borderSide: BorderSide(
-                                  color:
-                                      AppColor.primary.withValues(alpha: 0.7)),
-                            ),
-                          ),
-                        ),
-                      ),
-                      HS(8),
-                      Obx(() => InkWell(
-                            onTap: controller.isPosting.value ? null : submit,
-                            borderRadius: BorderRadius.circular(22),
-                            child: Container(
-                              width: 40,
-                              height: 40,
-                              decoration: const BoxDecoration(
-                                color: AppColor.primary,
-                                shape: BoxShape.circle,
-                              ),
-                              child: controller.isPosting.value
-                                  ? const Padding(
-                                      padding: EdgeInsets.all(10),
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Icon(
-                                      Icons.send_rounded,
-                                      size: 18,
-                                      color: Colors.white,
-                                    ),
-                            ),
-                          )),
-                    ],
-                  ),
-                  VS(4),
-
-                  // Bottom toolbar: Image + Emoji
-                  Row(
-                    children: [
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        icon: Icon(Icons.image_outlined,
-                            size: 20, color: AppColor.textGrey),
-                        onPressed: pickImage,
-                      ),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        icon: Icon(
-                          showEmojis
-                              ? Icons.keyboard_alt_outlined
-                              : Icons.emoji_emotions_outlined,
-                          size: 20,
-                          color: showEmojis
-                              ? AppColor.primary
-                              : AppColor.textGrey,
-                        ),
-                        onPressed: () =>
-                            setSheetState(() => showEmojis = !showEmojis),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    ).whenComplete(textCtrl.dispose);
   }
 
   void _showDeleteDialog(QuestionComment c) {
