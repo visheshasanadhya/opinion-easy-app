@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:opinion_easy/controller/daily_reward_controller.dart';
+import 'package:opinion_easy/games/daily_reward/controller/daily_reward_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
-import 'package:opinion_easy/data/model/daily_reward_model.dart';
+import 'package:opinion_easy/games/daily_reward/model/daily_reward_model.dart';
 
 class DailyRewardWidget extends StatelessWidget {
   const DailyRewardWidget({super.key});

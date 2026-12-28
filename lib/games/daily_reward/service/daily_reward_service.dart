@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:opinion_easy/core/api_contstant/api_constant.dart';
-import 'package:opinion_easy/data/model/daily_reward_model.dart';
-import 'api_client.dart';
+import 'package:opinion_easy/games/daily_reward/model/daily_reward_model.dart';
+import 'package:opinion_easy/data/service/api_client.dart';
 
 class DailyRewardService {
   Future<DailyRewardModel> getStatus() async {

@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/banner_controller.dart';
 import 'package:opinion_easy/controller/category_controller.dart';
-import 'package:opinion_easy/controller/daily_reward_controller.dart';
+import 'package:opinion_easy/games/daily_reward/controller/daily_reward_controller.dart';
 import 'package:opinion_easy/controller/history_controller.dart';
 import 'package:opinion_easy/controller/leaderboard_controller.dart';
 import 'package:opinion_easy/controller/notification_controller.dart';

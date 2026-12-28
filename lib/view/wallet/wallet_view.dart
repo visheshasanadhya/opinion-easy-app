@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:opinion_easy/controller/daily_reward_controller.dart';
+import 'package:opinion_easy/games/daily_reward/controller/daily_reward_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/app_refresh.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/games/free_bonus/controller/free_bonus_controller.dart';
 import 'package:opinion_easy/games/scratch_card/controller/scratch_card_controller.dart';
 import 'package:opinion_easy/games/spinning_wheel/view/spinning_wheel_view.dart';
-import 'package:opinion_easy/view/reward/widgets/daily_reward_widget.dart';
+import 'package:opinion_easy/games/daily_reward/view/daily_reward_widget.dart';
 
 class WalletView extends StatefulWidget {
   const WalletView({super.key});
