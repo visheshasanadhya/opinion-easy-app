@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/trending_topic_controller.dart';
+import 'package:opinion_easy/core/admob/ad_widgets.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/spacing_widget.dart';
@@ -207,6 +208,7 @@ class _TrendingTopicsViewState extends State<TrendingTopicsView> {
               );
             }),
           ),
+          const AppBannerAd(),
         ],
       ),
     );

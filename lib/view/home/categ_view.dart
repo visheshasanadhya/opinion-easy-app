@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opinion_easy/controller/nav_controller.dart';
 import 'package:opinion_easy/controller/category_controller.dart';
+import 'package:opinion_easy/core/admob/ad_widgets.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/app_search_bar.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
@@ -116,6 +117,7 @@ class _CategViewState extends State<CategView> {
               );
             }),
           ),
+          const AppBannerAd(),
         ],
       ),
     );
