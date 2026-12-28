@@ -1,5 +1,6 @@
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/data/model/reward_model.dart';
+import 'package:opinion_easy/data/service/points_service.dart';
 import 'package:opinion_easy/data/service/reward_service.dart';
 import 'package:opinion_easy/data/service/internet_monitor.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,13 +11,30 @@ class RewardController extends GetxController {
   var isRedeeming = (-1).obs;
   var rewards = Rxn<RewardModel>();
   var remainingRedemption = 0.obs;
+  var userPoints = 0.obs;
 
   final RewardService rewardService = RewardService();
+  final PointsService pointsService = PointsService();
 
   @override
   onInit() {
     super.onInit();
     fetchRewards();
+    fetchPoints();
+  }
+
+  Future<void> fetchPoints() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('is_guest') == true) return;
+    if (InternetMonitor.isOffline) return;
+    try {
+      final result = await pointsService.fetchPoints();
+      if (result != null) {
+        userPoints.value = result.points;
+      }
+    } catch (e) {
+      if (InternetMonitor.isNetworkError(e)) return;
+    }
   }
 
   Future<void> fetchRewards() async {

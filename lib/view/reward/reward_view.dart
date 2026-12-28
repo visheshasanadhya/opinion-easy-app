@@ -1,6 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:opinion_easy/core/admob/ad_widgets.dart';
-import 'package:opinion_easy/controller/profile_controller.dart';
 import 'package:opinion_easy/controller/reward_controller.dart';
 import 'package:opinion_easy/core/utils/app_constants.dart';
 import 'package:opinion_easy/core/utils/widgets/custom_app_bar.dart';
@@ -20,10 +19,6 @@ class _RewardViewState extends State<RewardView> {
   final RewardController rewardController = Get.isRegistered<RewardController>()
       ? Get.find<RewardController>()
       : Get.put(RewardController());
-  final ProfileController profileController =
-      Get.isRegistered<ProfileController>()
-          ? Get.find<ProfileController>()
-          : Get.put(ProfileController());
 
   @override
   void initState() {
@@ -36,7 +31,7 @@ class _RewardViewState extends State<RewardView> {
   Future<void> _refreshData() async {
     await Future.wait([
       rewardController.fetchRewards(),
-      profileController.fetchProfile(),
+      rewardController.fetchPoints(),
     ]);
   }
 
@@ -159,7 +154,7 @@ class _RewardViewState extends State<RewardView> {
                     children: [
                       Flexible(
                         child: Text(
-                          "${profileController.profile.value?.points ?? 0}",
+                          "${rewardController.userPoints.value}",
                           style: AppText.display,
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
@@ -211,7 +206,7 @@ class _RewardViewState extends State<RewardView> {
   // ── Reward card ─────────────────────────────────────────────
 
   Widget _buildRewardCard(BuildContext context, dynamic reward) {
-    final userPts = profileController.profile.value?.points ?? 0;
+    final userPts = rewardController.userPoints.value;
     final canAfford = userPts >= (reward.points ?? 0);
 
     return Container(
@@ -473,7 +468,7 @@ class _RewardViewState extends State<RewardView> {
                             borderRadius: 14,
                             snackPosition: SnackPosition.TOP,
                           );
-                          profileController.fetchProfile();
+                          rewardController.fetchPoints();
                         }
                       },
                       style: ElevatedButton.styleFrom(
