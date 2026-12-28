@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../../../core/utils/widgets/custom_app_bar.dart';
 import '../../../core/utils/widgets/app_loader.dart';
 import '../../../core/utils/widgets/app_refresh.dart';
+import '../../../core/utils/widgets/btn_widget.dart';
 import '../../../controller/bank_controller.dart';
 import 'edit_bank_details_view.dart';
 
@@ -59,35 +60,13 @@ class _BankDetailsViewState extends State<BankDetailsView> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: SizedBox(
-            width: double.infinity,
-            height: 55,
-            child: ElevatedButton.icon(
-              onPressed: () {
-                controller.clearForm();
-                _showBankFormBottomSheet(context, controller, isEdit: false);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    AppColor.isDark ? AppColor.white : AppColor.primary,
-                foregroundColor:
-                    AppColor.isDark ? AppColor.black : Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              icon: Icon(
-                Icons.add_rounded,
-                color: AppColor.isDark ? AppColor.black : Colors.white,
-              ),
-              label: Text(
-                "Add Bank Account",
-                style: TextStyle(
-                  color: AppColor.isDark ? AppColor.black : Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
+          child: PrimaryBtnWidget(
+            name: "Add Bank Account",
+            icon: Icons.add_rounded,
+            onTap: () {
+              controller.clearForm();
+              _showBankFormBottomSheet(context, controller, isEdit: false);
+            },
           ),
         ),
       ),

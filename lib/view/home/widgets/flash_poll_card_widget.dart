@@ -45,21 +45,29 @@ class FlashPollSection extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFF3366), Color(0xFFFF8800)],
-                  ),
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                child: const Text(
-                  "2X POINTS",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => Get.toNamed('/flash-polls'),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'See All',
+                        style: AppText.bodySm.copyWith(
+                          color: AppColor.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 14,
+                        color: AppColor.primary,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -112,6 +120,7 @@ class FlashPollCard extends StatelessWidget {
           () => QuestionView(
             subCategName: poll.subcategoryName ?? "Flash Poll",
             categInt: poll.subcategoryId ?? 0,
+            initialQuestionId: poll.id,
           ),
         );
       },
@@ -127,7 +136,8 @@ class FlashPollCard extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFFF3366).withValues(alpha: isDark ? 0.18 : 0.08),
+              color: const Color(0xFFFF3366)
+                  .withValues(alpha: isDark ? 0.18 : 0.08),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -142,7 +152,8 @@ class FlashPollCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFF3366).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
@@ -157,7 +168,8 @@ class FlashPollCard extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: isDark ? Colors.black45 : const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(8),
@@ -202,7 +214,8 @@ class FlashPollCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
                     color: const Color(0xFF10B981).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
@@ -230,7 +243,8 @@ class FlashPollCard extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: poll.hasAnswered

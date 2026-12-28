@@ -62,7 +62,8 @@ class AppDrawer extends StatelessWidget {
             // ── Header: Avatar, Name, Phone/Email, Points ──
             Obx(() {
               final user = profileController.profile.value;
-              final name = (user?.name ?? '').isNotEmpty ? user!.name! : 'Guest';
+              final name =
+                  (user?.name ?? '').isNotEmpty ? user!.name! : 'Guest';
               final sub = (user?.email ?? '').isNotEmpty
                   ? user!.email!
                   : (user?.phone ?? 'Welcome to Opinion Easy');
@@ -165,7 +166,8 @@ class AppDrawer extends StatelessWidget {
             // ── Menu Items ──
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 children: [
                   _drawerItem(
                     icon: Icons.home_rounded,
@@ -208,7 +210,8 @@ class AppDrawer extends StatelessWidget {
                     },
                   ),
                   Divider(
-                    color: Theme.of(context).dividerColor.withValues(alpha: 0.15),
+                    color:
+                        Theme.of(context).dividerColor.withValues(alpha: 0.15),
                     height: 20,
                   ),
                   _drawerItem(
@@ -245,7 +248,8 @@ class AppDrawer extends StatelessWidget {
                   ),
                   VS(8),
                   Divider(
-                    color: Theme.of(context).dividerColor.withValues(alpha: 0.15),
+                    color:
+                        Theme.of(context).dividerColor.withValues(alpha: 0.15),
                   ),
                   buildThemeOption(),
                   VS(4),
@@ -346,24 +350,65 @@ class AppDrawer extends StatelessWidget {
 
   void _showLogoutDialog(
       BuildContext context, ProfileController profileController) {
-    Get.dialog(
-      AlertDialog(
-        title: const Text("Logout"),
-        content: const Text("Are you sure you want to logout?"),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text("Cancel"),
+    showDialog(
+      context: context,
+      barrierColor: AppColor.blackOp(0.65),
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColor.card,
+            borderRadius: BorderRadius.circular(AppDeco.radiusLg),
+            border: Border.all(color: AppColor.borderLight),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            onPressed: () {
-              Get.back();
-              profileController.logout();
-            },
-            child: const Text("Logout", style: TextStyle(color: Colors.white)),
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: AppDeco.circleBorder,
+                child: const Icon(
+                  Icons.logout_rounded,
+                  color: AppColor.red,
+                  size: 28,
+                ),
+              ),
+              VS(16),
+              Text("Logout?", style: AppText.h1),
+              VS(8),
+              Text(
+                "Are you sure you want to logout from your account?",
+                textAlign: TextAlign.center,
+                style: AppText.caption,
+              ),
+              VS(22),
+              Row(
+                children: [
+                  Expanded(
+                    child: SecondaryBtnWidget(
+                      name: "Cancel",
+                      onTap: () => Get.back(),
+                      horizontalPadding: 0,
+                    ),
+                  ),
+                  HS(12),
+                  Expanded(
+                    child: Obx(
+                      () => PrimaryBtnWidget(
+                        name: profileController.isLoading.value
+                            ? "..."
+                            : "Logout",
+                        onTap: () async => await profileController.logout(),
+                        horizontalPadding: 0,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

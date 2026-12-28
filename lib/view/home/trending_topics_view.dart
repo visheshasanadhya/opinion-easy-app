@@ -178,8 +178,8 @@ class _TrendingTopicsViewState extends State<TrendingTopicsView> {
                                   VS(6),
                                   Text(
                                     '${topic.totalVotes} votes · ${topic.timeAgo}',
-                                    style:
-                                        AppText.captionSm.copyWith(fontSize: 11),
+                                    style: AppText.captionSm
+                                        .copyWith(fontSize: 11),
                                   ),
                                 ],
                               ),

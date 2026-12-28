@@ -392,19 +392,19 @@ class _EditProfileViewState extends State<EditProfileView> {
                   }
                   return const SizedBox.shrink();
                 }),
-                VS(32),
-
-                // ── Save Button ───────────────────────────
-                Obx(
-                  () => PrimaryBtnWidget(
-                    name: controller.isLoading.value
-                        ? "Saving..."
-                        : "Save Changes",
-                    onTap: () async => await controller.updateProfile(),
-                  ),
-                ),
-                VS(24),
+                VS(16),
               ],
+            ),
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Obx(
+            () => PrimaryBtnWidget(
+              name: controller.isLoading.value ? "Saving..." : "Save Changes",
+              onTap: () async => await controller.updateProfile(),
             ),
           ),
         ),
